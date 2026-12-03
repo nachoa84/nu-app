@@ -1,7 +1,7 @@
-const CACHE="nuapp-v182-lumispa-boost-cover";
+const CACHE="nuapp-v183-lumispa-boost-scale";
 
 const CORE=[
-  "./estrategia-europa.css?v=lumi-boost-cover-2",
+  "./estrategia-europa.css?v=lumi-boost-scale-3",
   "./biblioteca-internacional-data.js?v=lumi-boost-1",
   "./biblioteca-internacional-iris.js?v=lumi-boost-1",
   "./product-routine-config.js?v=5",
