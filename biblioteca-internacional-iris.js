@@ -30,9 +30,9 @@
   const create=(tag,cls,label)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(label!==undefined)el.textContent=label;return el;};
   const button=(label,click,cls)=>{const el=create("button",cls,label);el.type="button";el.onclick=click;return el;};
   const entries=(id,day)=>window.NuInternationalLibraryData?.[id+"/"+day]||[];
-  const isValid=item=>item&&/^(image|video)$/.test(item.type)&&/^\/api\/international-assets\/[a-z0-9-]+\/\d+\/\d+(?:\?v=[a-z0-9-]+)?$/.test(item.src);
-  const duration=id=>(id==="lumispa-collagen/es"||id==="collagen/pt")?7:10;
-  const title=id=>id==="collagen/pt"?"Collagen+ · Portugal":id==="lumispa-collagen/es"?"LumiSpa + Colágeno · España":id==="collagen/es"?"Collagen+ · España":id==="collagen/it"?"Collagen+ · Italia":"Lumi · Italia";
+  const isValid=item=>item&&/^(image|video)$/.test(item.type)&&/^\/api\/(?:international-assets\/[a-z0-9-]+|lumispa-boost-assets)\/\d+\/\d+(?:\?v=[a-z0-9-]+)?$/.test(item.src);
+  const duration=id=>id==="lumispa-boost/ar"?5:(id==="lumispa-collagen/es"||id==="collagen/pt")?7:10;
+  const title=id=>id==="lumispa-boost/ar"?"LumiSpa + Boost":id==="collagen/pt"?"Collagen+ · Portugal":id==="lumispa-collagen/es"?"LumiSpa + Colágeno · España":id==="collagen/es"?"Collagen+ · España":id==="collagen/it"?"Collagen+ · Italia":"Lumi · Italia";
   const isItalian=id=>id.endsWith("/it");
   const isPortuguese=id=>id.endsWith("/pt");
   const locale=id=>isPortuguese(id)?"pt":isItalian(id)?"it":"es";
@@ -126,7 +126,8 @@
     }
   }
   function showDays(id){
-    const list=frame(title(id),ui(id,"Elegí uno de los "+duration(id)+" días","Scegli uno dei "+duration(id)+" giorni"),showGroups,locale(id));
+    const list=frame(title(id),ui(id,"Elegí uno de los "+duration(id)+" días","Scegli uno dei "+duration(id)+" giorni"),
+      id==="lumispa-boost/ar"?()=>activateMainView("hoy"):showGroups,locale(id));
     if(!list)return;
     const days=create("div","nu-il-days");
     for(let day=1;day<=duration(id);day++)days.append(button(ui(id,"Día ","Giorno ")+day,()=>showDay(id,day),"nu-il-day"));
@@ -520,9 +521,14 @@
     activateMainView("europa");
     showGroups();
   };
+  window.openLumiBoostStrategy=()=>{
+    activateMainView("europa");
+    showDays("lumispa-boost/ar");
+  };
   // Enlaces de conversaciones anteriores siguen llegando al nuevo destino.
   window.openInternationalLibrary=window.openEuropeStrategy;
   document.getElementById("openEuropeBtn").onclick=window.openEuropeStrategy;
+  document.getElementById("openLumiBoostBtn").onclick=window.openLumiBoostStrategy;
   document.addEventListener("click",event=>{
     const anchor=event.target.closest?.('a[href*="biblioteca-internacional.html"]');
     if(anchor){event.preventDefault();window.openEuropeStrategy();}

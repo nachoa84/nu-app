@@ -882,5 +882,99 @@
       "filename": "6.jpg",
       "type": "image"
     }
+  ],
+  "lumispa-boost/ar/1": [
+    {
+      "filename": "01.mp4",
+      "type": "video"
+    },
+    {
+      "filename": "02.jpg",
+      "type": "image"
+    },
+    {
+      "filename": "03.jpg",
+      "type": "image"
+    }
+  ],
+  "lumispa-boost/ar/2": [
+    {
+      "filename": "01.mp4",
+      "type": "video"
+    },
+    {
+      "filename": "02.mp4",
+      "type": "video"
+    },
+    {
+      "filename": "03.mp4",
+      "type": "video"
+    },
+    {
+      "filename": "04.mp4",
+      "type": "video"
+    },
+    {
+      "filename": "05.jpg",
+      "type": "image"
+    }
+  ],
+  "lumispa-boost/ar/3": [
+    {
+      "filename": "01.mp4",
+      "type": "video"
+    },
+    {
+      "filename": "02.mp4",
+      "type": "video"
+    },
+    {
+      "filename": "03.jpg",
+      "type": "image"
+    },
+    {
+      "filename": "04.jpg",
+      "type": "image"
+    }
+  ],
+  "lumispa-boost/ar/4": [
+    {
+      "filename": "01.jpg",
+      "type": "image"
+    },
+    {
+      "filename": "02.jpg",
+      "type": "image"
+    },
+    {
+      "filename": "03.jpg",
+      "type": "image"
+    },
+    {
+      "filename": "04.jpg",
+      "type": "image"
+    }
+  ],
+  "lumispa-boost/ar/5": [
+    {
+      "filename": "01.mp4",
+      "type": "video"
+    },
+    {
+      "filename": "02.mp4",
+      "type": "video"
+    },
+    {
+      "filename": "03.mp4",
+      "type": "video"
+    },
+    {
+      "filename": "04.mp4",
+      "type": "video"
+    },
+    {
+      "filename": "05.mp4",
+      "type": "video"
+    }
   ]
 }

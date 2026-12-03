@@ -1,9 +1,9 @@
-const CACHE="nuapp-v180-europe-portugal";
+const CACHE="nuapp-v181-lumispa-boost";
 
 const CORE=[
-  "./estrategia-europa.css?v=4",
-  "./biblioteca-internacional-data.js?v=europe-portugal-1",
-  "./biblioteca-internacional-iris.js?v=europe-portugal-1",
+  "./estrategia-europa.css?v=lumi-boost-1",
+  "./biblioteca-internacional-data.js?v=lumi-boost-1",
+  "./biblioteca-internacional-iris.js?v=lumi-boost-1",
   "./product-routine-config.js?v=5",
   "./supplements-content.js?v=7",
   "./supplements-view.js?v=supplements-release-review-1",
@@ -332,7 +332,8 @@ self.addEventListener("fetch",event=>{
     isSameOriginApi &&
     (
       requestUrl.pathname.startsWith("/api/routine-assets/") ||
-      requestUrl.pathname.startsWith("/api/international-assets/")
+      requestUrl.pathname.startsWith("/api/international-assets/") ||
+      requestUrl.pathname.startsWith("/api/lumispa-boost-assets/")
     );
 
   if (isRoutineMediaApi && !req.headers.has("Authorization")) {

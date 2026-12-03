@@ -4852,6 +4852,23 @@ app.get("/api/portugal-collagen-status", async (req, res, next) => {
   }
 });
 
+// Estrategia LumiSpa + Boost: servir solo los 21 archivos enumerados en el catálogo.
+// sendFile permite solicitar fragmentos de video y preserva la descarga original.
+app.use("/api/lumispa-boost-assets/:day/:index", (req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return res.status(405).set("Allow", "GET, HEAD").end();
+  const day = Number(req.params.day);
+  const index = Number(req.params.index);
+  if (!Number.isInteger(day) || day < 1 || day > 5 || !Number.isInteger(index) || index < 1) return res.status(404).end();
+  const item = internationalLibraryCatalog[`lumispa-boost/ar/${day}`]?.[index - 1];
+  if (!item || !/^[0-9]{2}\.(?:jpg|mp4)$/.test(item.filename)) return res.status(404).end();
+  if (Object.prototype.hasOwnProperty.call(req.query, "poster") ||
+      Object.prototype.hasOwnProperty.call(req.query, "variant")) return res.status(404).end();
+  res.set("Cache-Control", "public, max-age=86400");
+  res.sendFile(path.join(__dirname, "assets", "lumi-boost", `day-${String(day).padStart(2, "0")}`, item.filename), error => {
+    if (error && !res.headersSent) next(error);
+  });
+});
+
 app.use("/api/international-assets/:collection/:day/:index", async (req, res, next) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     return res.status(405).set("Allow", "GET, HEAD").end();
