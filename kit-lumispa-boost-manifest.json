@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "days": 5,
+  "count": 21,
+  "prefix": "routines/library/v1/kits/lumispa-boost",
+  "files": [
+    {
+      "day": 1,
+      "index": 1,
+      "name": "01.mp4",
+      "bytes": 1685904,
+      "sha256": "55c79719e4b58025f7521521815698bac6cf6fa3c5573ee6a373dbf4d8ea1c6c",
+      "md5": "Ty6adYOb+8yO7ZwT8kNopw==",
+      "contentType": "video/mp4"
+    },
+    {
+      "day": 1,
+      "index": 2,
+      "name": "02.jpg",
+      "bytes": 180659,
+      "sha256": "750e2e3df7cba77ece5cf570c9a18b789c067437ed63e41b74ba5be5c00121f3",
+      "md5": "lCyyBP7Dodlazn++CQ+Bhg==",
+      "contentType": "image/jpeg"
+    },
+    {
+      "day": 1,
+      "index": 3,
+      "name": "03.jpg",
+      "bytes": 150792,
+      "sha256": "23797011a5a83a116c20f9171406049d3d681901dfebd5884839e93a29e5f08e",
+      "md5": "pbu2YAwnB2cV95L1DxCStQ==",
+      "contentType": "image/jpeg"
+    },
+    {
+      "day": 2,
+      "index": 1,
+      "name": "01.mp4",
+      "bytes": 2949414,
+      "sha256": "59d524016c7fafc6fae24e9e4f1f8cb7dbd694882cfce9405523a66a5d370ab6",
+      "md5": "uNZ2p8SWtCHk+on+L/+Vhg==",
+      "contentType": "video/mp4"
+    },
+    {
+      "day": 2,
+      "index": 2,
+      "name": "02.mp4",
+      "bytes": 2520068,
+      "sha256": "c07bdb49c11f0baa85e8844eaa985965cd32369dc17c7cccd2e7d918a7925849",
+      "md5": "i9jAdyTUrgEjVrJgmTC2qg==",
+      "contentType": "video/mp4"
+    },
+    {
+      "day": 2,
+      "index": 3,
+      "name": "03.mp4",
+      "bytes": 3803889,
+      "sha256": "62df47314723011ce37df5b59eb2b19aba6a53fc891734449fc44eb0ef4efa83",
+      "md5": "8OL2wPH+VItRoxsg6AJkhA==",
+      "contentType": "video/mp4"
+    },
+    {
+      "day": 2,
+      "index": 4,
+      "name": "04.mp4",
+      "bytes": 8273968,
+      "sha256": "d2d1851591209ec609e1b467c3050f7370cdb4b5a3f6bbab24e9836657157ff3",
+      "md5": "iJ3Ky2aOVg8Mi5RIxKXTuw==",
+      "contentType": "video/mp4"
+    },
+    {
+      "day": 2,
+      "index": 5,
+      "name": "05.jpg",
+      "bytes": 209528,
+      "sha256": "d115390ac58c2ae8e297f054056d1a33a94fc689ba0b2519e810d01ffd46ee06",
+      "md5": "oyTPw1lyFE07PTzq43ihww==",
+      "contentType": "image/jpeg"
+    },
+    {
+      "day": 3,
+      "index": 1,
+      "name": "01.mp4",
+      "bytes": 2086679,
+      "sha256": "e9be96ecc24097d8132869cdcfacedf0143f959e7937e378b26b0e1fa1382164",
+      "md5": "eBhPLioiC44F7jN62m6oXw==",
+      "contentType": "video/mp4"
+    },
+    {
+      "day": 3,
+      "index": 2,
+      "name": "02.mp4",
+      "bytes": 1840381,
+      "sha256": "8c81f2f1120fe1bfa9a4191bade759030e7f69a8152486813ea79c24b622b727",
+      "md5": "vrsXEAy+kAv4q7cTI1uglQ==",
+      "contentType": "video/mp4"
+    },
+    {
+      "day": 3,
+      "index": 3,
+      "name": "03.jpg",
+      "bytes": 183299,
+      "sha256": "ed16441ec94eccc453a266213222ffe6e6eeccde069beab7bcf18e287efcb1ff",
+      "md5": "RoYsikt/6miVL2a5+Tjf5Q==",
+      "contentType": "image/jpeg"
+    },
+    {
+      "day": 3,
+      "index": 4,
+      "name": "04.jpg",
+      "bytes": 135118,
+      "sha256": "4767298d84a6eeb6dae6637714e8401768adb82e752fb89b660a3989632fd718",
+      "md5": "av66keKVHMYJO9ZtXCKN8A==",
+      "contentType": "image/jpeg"
+    },
+    {
+      "day": 4,
+      "index": 1,
+      "name": "01.jpg",
+      "bytes": 151597,
+      "sha256": "2506df444dc371582914421b8f0f311a775331e79c5793ec06f9e1f4feb20553",
+      "md5": "PfJxDsFEMmvvifDHkw1c9w==",
+      "contentType": "image/jpeg"
+    },
+    {
+      "day": 4,
+      "index": 2,
+      "name": "02.jpg",
+      "bytes": 151538,
+      "sha256": "e49e612850b9d752d0558e942c84882d21144edac59f0afad2ab19d2f3f47447",
+      "md5": "HdH0XX2GqrGl5sv9bMktSA==",
+      "contentType": "image/jpeg"
+    },
+    {
+      "day": 4,
+      "index": 3,
+      "name": "03.jpg",
+      "bytes": 196515,
+      "sha256": "8da1dbb57b27a3877a73e33c928dd7d165427ad6ec214c2e07d29a5d0d03b176",
+      "md5": "IMmfWzgXPKYTz56CnfKM2Q==",
+      "contentType": "image/jpeg"
+    },
+    {
+      "day": 4,
+      "index": 4,
+      "name": "04.jpg",
+      "bytes": 169854,
+      "sha256": "2cc5e3793f3d4e9debf0a7fbf23ba6d95a30a6cf25b5a31a8636cf52777c1c21",
+      "md5": "0lMZjNnd/4qiCKNs6bGpow==",
+      "contentType": "image/jpeg"
+    },
+    {
+      "day": 5,
+      "index": 1,
+      "name": "01.mp4",
+      "bytes": 2309915,
+      "sha256": "2b6a1526618d476f522a4534f9fd749aa11938cc1f6fb04ec5e4d2db2a555a0f",
+      "md5": "w5YiUlVLtEhIpeIXfsw6WQ==",
+      "contentType": "video/mp4"
+    },
+    {
+      "day": 5,
+      "index": 2,
+      "name": "02.mp4",
+      "bytes": 8129208,
+      "sha256": "592378d8de45000302f022544f6042471ad416d8afaa5734a901dd647d27ff9b",
+      "md5": "gue2cm+GmhWka5PAWg/9kQ==",
+      "contentType": "video/mp4"
+    },
+    {
+      "day": 5,
+      "index": 3,
+      "name": "03.mp4",
+      "bytes": 8392880,
+      "sha256": "311373de361c4058a1230b172d77cd31810238579e326eb01c4e300a6cbdd745",
+      "md5": "e97SnlxuBBr8Pn0YIqOabQ==",
+      "contentType": "video/mp4"
+    },
+    {
+      "day": 5,
+      "index": 4,
+      "name": "04.mp4",
+      "bytes": 856820,
+      "sha256": "ad5bd2c053f0c5fafb36db0f40ecde43b46cba72ac7f9da7df47623c3a6684f8",
+      "md5": "u6ONb+XmkGqG1QnRH+hxEQ==",
+      "contentType": "video/mp4"
+    },
+    {
+      "day": 5,
+      "index": 5,
+      "name": "05.mp4",
+      "bytes": 8279718,
+      "sha256": "63374fbfb3503631cd35e9cb5a47f6b816d466cc79dfb25d70bc675655e223fa",
+      "md5": "tY4WWhazgtsi1hwqrzl6OA==",
+      "contentType": "video/mp4"
+    }
+  ]
+}

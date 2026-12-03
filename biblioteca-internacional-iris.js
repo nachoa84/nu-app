@@ -528,7 +528,14 @@
   // Enlaces de conversaciones anteriores siguen llegando al nuevo destino.
   window.openInternationalLibrary=window.openEuropeStrategy;
   document.getElementById("openEuropeBtn").onclick=window.openEuropeStrategy;
-  document.getElementById("openLumiBoostBtn").onclick=window.openLumiBoostStrategy;
+  const lumiBoostEntry=document.getElementById("lumiBoostHomeEntry");
+  document.getElementById("openLumiBoostBtn")?.addEventListener("click",window.openLumiBoostStrategy);
+  if(lumiBoostEntry){
+    fetch("/api/lumispa-boost-status",{cache:"no-store",credentials:"same-origin"})
+      .then(response=>{if(!response.ok)throw Error("Estado no disponible");return response.json();})
+      .then(status=>{lumiBoostEntry.hidden=status.ready!==true;})
+      .catch(()=>{lumiBoostEntry.hidden=true;});
+  }
   document.addEventListener("click",event=>{
     const anchor=event.target.closest?.('a[href*="biblioteca-internacional.html"]');
     if(anchor){event.preventDefault();window.openEuropeStrategy();}

@@ -1,6 +1,7 @@
 /* Europa comparte la identidad del Inicio; sus estilos quedan aislados. */
 #view-hoy #europeHomeEntry { margin-top: 14px; }
 #view-hoy #lumiBoostHomeEntry { margin-top: 14px; }
+#view-hoy #lumiBoostHomeEntry[hidden] { display: none !important; }
 #lumiBoostHomeEntry .home-routine-cover img { padding: 6px; object-fit: cover; object-position: center 36%; }
 #europeHomeEntry .europe-globe { width: 70px; height: 70px; color: #0b2058; stroke-width: 2; }
 #europeHomeEntry .europe-globe-orbit { stroke: #ff552a; stroke-width: 3; }

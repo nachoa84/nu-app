@@ -4798,6 +4798,7 @@ function createStorageAssetHandlerV108(prefix, logLabel, resolveOrganized = null
 // Biblioteca Internacional: ruta de solo lectura, aislada de los assets existentes.
 // Los índices se resuelven contra una lista cerrada de materiales aprobados.
 const internationalLibraryCatalog = require("./biblioteca-internacional-catalog.json");
+const lumiBoostKit = require("./kit-lumispa-boost");
 const europeComboEs = require("./international-combo-es");
 const portugalCollagen = require("./international-collagen-pt");
 const organizedEurope = require("./international-asset-layout");
@@ -4852,21 +4853,51 @@ app.get("/api/portugal-collagen-status", async (req, res, next) => {
   }
 });
 
-// Estrategia LumiSpa + Boost: servir solo los 21 archivos enumerados en el catálogo.
-// sendFile permite solicitar fragmentos de video y preserva la descarga original.
-app.use("/api/lumispa-boost-assets/:day/:index", (req, res, next) => {
+// La tarjeta aparece solo después de organizar y verificar los 21 archivos en Replit.
+app.get("/api/lumispa-boost-status", async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    const marker = await getAssetFileV108(lumiBoostKit.readyPath);
+    return res.json({ ready: marker.totalSize > 0 });
+  } catch (error) {
+    if (Number(error?.code) === 404 || Number(error?.status) === 404) return res.json({ ready: false });
+    return next(error);
+  }
+});
+
+app.use("/api/lumispa-boost-assets/:day/:index", async (req, res, next) => {
   if (req.method !== "GET" && req.method !== "HEAD") return res.status(405).set("Allow", "GET, HEAD").end();
   const day = Number(req.params.day);
   const index = Number(req.params.index);
   if (!Number.isInteger(day) || day < 1 || day > 5 || !Number.isInteger(index) || index < 1) return res.status(404).end();
-  const item = internationalLibraryCatalog[`lumispa-boost/ar/${day}`]?.[index - 1];
-  if (!item || !/^[0-9]{2}\.(?:jpg|mp4)$/.test(item.filename)) return res.status(404).end();
+  const item = lumiBoostKit.manifest.files.find(file => file.day === day && file.index === index);
+  if (!item) return res.status(404).end();
   if (Object.prototype.hasOwnProperty.call(req.query, "poster") ||
       Object.prototype.hasOwnProperty.call(req.query, "variant")) return res.status(404).end();
-  res.set("Cache-Control", "public, max-age=86400");
-  res.sendFile(path.join(__dirname, "assets", "lumi-boost", `day-${String(day).padStart(2, "0")}`, item.filename), error => {
-    if (error && !res.headersSent) next(error);
-  });
+  try {
+    const marker = await getAssetFileV108(lumiBoostKit.readyPath);
+    if (!(marker.totalSize > 0)) return res.status(404).end();
+    const { file, totalSize, contentType, etag } = await getAssetFileV108(lumiBoostKit.remotePath(item));
+    res.set({ "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=86400", "Content-Type": contentType });
+    if (etag) res.set("ETag", etag);
+    if (shouldReturnNotModifiedV114(req, etag)) return res.status(304).end();
+    if (req.headers.range && shouldHonorRangeV114(req, etag)) {
+      const range = parseBotAssetRange(req.headers.range, totalSize);
+      if (!range || range.unsatisfiable) return res.status(416).set("Content-Range", `bytes */${totalSize}`).end();
+      res.status(206).set({
+        "Content-Range": `bytes ${range.start}-${range.end}/${totalSize}`,
+        "Content-Length": String(range.end - range.start + 1)
+      });
+      if (req.method === "HEAD") return res.end();
+      return pipeAssetStreamV108(file.createReadStream({ start: range.start, end: range.end, decompress: false }), res, next);
+    }
+    res.status(200).set("Content-Length", String(totalSize));
+    if (req.method === "HEAD") return res.end();
+    return pipeAssetStreamV108(file.createReadStream({ decompress: false }), res, next);
+  } catch (error) {
+    if (Number(error?.code) === 404 || Number(error?.status) === 404) return res.status(404).end();
+    return next(error);
+  }
 });
 
 app.use("/api/international-assets/:collection/:day/:index", async (req, res, next) => {
