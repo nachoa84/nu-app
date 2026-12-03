@@ -390,4 +390,9 @@ renderRoutineCardsV92a = function renderRoutineCardsV124() {
   });
 
   existing.forEach(card => card.remove());
+  // Esta estrategia utiliza el mismo tamaño de portada y queda justo después
+  // de Galvanic Spa, antes de la tarjeta de suplementos.
+  const galvCard = container.querySelector('[data-routine-id="galvanicspa-10"]');
+  const lumiBoostCard = document.getElementById("lumiBoostHomeEntry");
+  if (galvCard && lumiBoostCard) galvCard.after(lumiBoostCard);
 };

@@ -1,8 +1,17 @@
 /* Europa comparte la identidad del Inicio; sus estilos quedan aislados. */
 #view-hoy #europeHomeEntry { margin-top: 14px; }
-#view-hoy #lumiBoostHomeEntry { margin-top: 14px; }
+#view-hoy #lumiBoostHomeEntry { margin-top: 0; }
 #view-hoy #lumiBoostHomeEntry[hidden] { display: none !important; }
-#lumiBoostHomeEntry .home-routine-cover img { padding: 6px; object-fit: cover; object-position: center 36%; }
+#view-hoy #lumiBoostHomeEntry .home-routine-cover { display: flex; }
+#view-hoy #lumiBoostHomeEntry .home-routine-cover img {
+  flex: 0 0 50%;
+  width: 50%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+  object-position: center;
+}
 #europeHomeEntry .europe-globe { width: 70px; height: 70px; color: #0b2058; stroke-width: 2; }
 #europeHomeEntry .europe-globe-orbit { stroke: #ff552a; stroke-width: 3; }
 

@@ -1,7 +1,7 @@
-const CACHE="nuapp-v181-lumispa-boost";
+const CACHE="nuapp-v182-lumispa-boost-cover";
 
 const CORE=[
-  "./estrategia-europa.css?v=lumi-boost-1",
+  "./estrategia-europa.css?v=lumi-boost-cover-2",
   "./biblioteca-internacional-data.js?v=lumi-boost-1",
   "./biblioteca-internacional-iris.js?v=lumi-boost-1",
   "./product-routine-config.js?v=5",
@@ -40,7 +40,9 @@ const CORE=[
   "./ui-core.js?v=europe-home-1",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
-  "./routine-products-v92.js?v=supplements-pilot-1",
+  "./routine-products-v92.js?v=lumi-boost-order-2",
+  "./assets/custom/lumispa-boost-home-lumispa.webp",
+  "./assets/custom/lumispa-boost-home-boost.webp",
   "./multiroutine-v92.css?v=106e-lumispa-interior-image",
   "./routine-state.js?v=supplements-pilot-1",
   "./routine-sync.js?v=supplements-pilot-1",
