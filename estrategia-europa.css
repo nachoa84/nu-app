@@ -13,6 +13,7 @@
   object-position: center;
 }
 #view-hoy #lumiBoostHomeEntry .home-routine-cover img:first-child { transform: scale(1.41); }
+#view-hoy #lumiBoostHomeEntry .home-routine-cover img:last-child { transform: scale(.9); }
 #europeHomeEntry .europe-globe { width: 70px; height: 70px; color: #0b2058; stroke-width: 2; }
 #europeHomeEntry .europe-globe-orbit { stroke: #ff552a; stroke-width: 3; }
 

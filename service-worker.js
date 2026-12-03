@@ -1,9 +1,9 @@
-const CACHE="nuapp-v184-lumispa-boost-proportion";
+const CACHE="nuapp-v185-lumispa-boost-progress";
 
 const CORE=[
-  "./estrategia-europa.css?v=lumi-boost-scale-4",
+  "./estrategia-europa.css?v=lumi-boost-progress-5",
   "./biblioteca-internacional-data.js?v=lumi-boost-1",
-  "./biblioteca-internacional-iris.js?v=lumi-boost-1",
+  "./biblioteca-internacional-iris.js?v=lumi-boost-progress-2",
   "./product-routine-config.js?v=5",
   "./supplements-content.js?v=7",
   "./supplements-view.js?v=supplements-release-review-1",

@@ -32,6 +32,20 @@
   const entries=(id,day)=>window.NuInternationalLibraryData?.[id+"/"+day]||[];
   const isValid=item=>item&&/^(image|video)$/.test(item.type)&&/^\/api\/(?:international-assets\/[a-z0-9-]+|lumispa-boost-assets)\/\d+\/\d+(?:\?v=[a-z0-9-]+)?$/.test(item.src);
   const duration=id=>id==="lumispa-boost/ar"?5:(id==="lumispa-collagen/es"||id==="collagen/pt")?7:10;
+  const lumiBoostDayKey="nu-lumispa-boost-current-day";
+  function lumiBoostSavedDay(){
+    try { return Math.max(1,Math.min(5,Number(localStorage.getItem(lumiBoostDayKey))||1)); }
+    catch { return 1; }
+  }
+  function syncLumiBoostProgress(day,save=false){
+    const card=document.getElementById("lumiBoostHomeEntry");
+    if(!card)return;
+    const current=save?Math.max(lumiBoostSavedDay(),day):lumiBoostSavedDay();
+    if(save){try{localStorage.setItem(lumiBoostDayKey,String(current));}catch{}}
+    card.querySelector(".home-routine-day").textContent=`Día ${current} de 5`;
+    card.querySelector(".home-routine-percent").textContent=`${current*20}%`;
+    card.querySelector(".home-routine-progress span").style.width=`${current*20}%`;
+  }
   const title=id=>id==="lumispa-boost/ar"?"LumiSpa + Boost":id==="collagen/pt"?"Collagen+ · Portugal":id==="lumispa-collagen/es"?"LumiSpa + Colágeno · España":id==="collagen/es"?"Collagen+ · España":id==="collagen/it"?"Collagen+ · Italia":"Lumi · Italia";
   const isItalian=id=>id.endsWith("/it");
   const isPortuguese=id=>id.endsWith("/pt");
@@ -148,6 +162,7 @@
       },"nu-il-action"));
       return;
     }
+    if(id==="lumispa-boost/ar")syncLumiBoostProgress(day,true);
     files.forEach((file,index)=>{
       if(!isValid(file))return;
       const row=button("",()=>showCanonicalGallery(id,day,index),"nu-il-media-row");
@@ -529,6 +544,7 @@
   window.openInternationalLibrary=window.openEuropeStrategy;
   document.getElementById("openEuropeBtn").onclick=window.openEuropeStrategy;
   const lumiBoostEntry=document.getElementById("lumiBoostHomeEntry");
+  if(lumiBoostEntry)syncLumiBoostProgress();
   document.getElementById("openLumiBoostBtn")?.addEventListener("click",window.openLumiBoostStrategy);
   if(lumiBoostEntry){
     fetch("/api/lumispa-boost-status",{cache:"no-store",credentials:"same-origin"})
