@@ -40,8 +40,9 @@
   function syncLumiBoostProgress(day,save=false){
     const card=document.getElementById("lumiBoostHomeEntry");
     if(!card)return;
-    const current=save?Math.max(lumiBoostSavedDay(),day):lumiBoostSavedDay();
-    if(save){try{localStorage.setItem(lumiBoostDayKey,String(current));}catch{}}
+    const replay=window.NuRoutineReplayV1?.state("lumispa-boost/ar");
+    const current=replay?.currentDay || (save?Math.max(lumiBoostSavedDay(),day):lumiBoostSavedDay());
+    if(save&&!replay){try{localStorage.setItem(lumiBoostDayKey,String(current));}catch{}}
     card.querySelector(".home-routine-day").textContent=`Día ${current} de 5`;
     card.querySelector(".home-routine-percent").textContent=`${current*20}%`;
     card.querySelector(".home-routine-progress span").style.width=`${current*20}%`;
@@ -52,6 +53,7 @@
   const locale=id=>isPortuguese(id)?"pt":isItalian(id)?"it":"es";
   const portugueseLabels={
     "Material ":"Material ","Día ":"Dia ","Imagen":"Imagem","Sin vista previa":"Sem pré-visualização",
+    "Marcar día como hecho":"Marcar dia como concluído",
     "Primer fotograma del video":"Primeiro fotograma do vídeo","Primer fotograma":"Primeiro fotograma",
     "No se pudo cargar el contenido.":"Não foi possível carregar o conteúdo.",
     "Cargando materiales…":"A carregar materiais…","Reintentar":"Tentar novamente",
@@ -143,6 +145,16 @@
     const list=frame(title(id),ui(id,"Elegí uno de los "+duration(id)+" días","Scegli uno dei "+duration(id)+" giorni"),
       id==="lumispa-boost/ar"?()=>activateMainView("hoy"):showGroups,locale(id));
     if(!list)return;
+    const replay=window.NuRoutineReplayV1?.state(id);
+    if(replay){
+      const progress=create("div","nu-il-replay-progress");
+      const percent=Math.round(replay.currentDay/duration(id)*100);
+      progress.append(create("strong","",ui(id,"Día ","Giorno ")+replay.currentDay+(isItalian(id)?" di ":" de ")+duration(id)),
+        create("span","",percent+"%"));
+      const track=create("div","nu-il-replay-track");
+      const fill=create("span");fill.style.width=percent+"%";track.append(fill);
+      list.append(progress,track);
+    }
     const days=create("div","nu-il-days");
     for(let day=1;day<=duration(id);day++)days.append(button(ui(id,"Día ","Giorno ")+day,()=>showDay(id,day),"nu-il-day"));
     list.append(days);
@@ -195,6 +207,15 @@
       copy.append(create("strong","",ui(id,"Material ","Materiale ")+(index+1)),create("small","",file.type==="video"?(isPortuguese(id)?"Vídeo":"Video"):ui(id,"Imagen","Immagine")));
       row.append(thumb,copy,create("span","nu-il-chevron","›"));list.append(row);
     });
+    const replay=window.NuRoutineReplayV1?.state(id);
+    if(replay&&day===Number(replay.currentDay)){
+      const done=button(ui(id,"Marcar día como hecho","Segna il giorno come completato"),async()=>{
+        done.disabled=true;
+        try{await window.NuRoutineReplayV1.complete(id,day);showDays(id);}
+        catch(error){done.disabled=false;list.append(create("p","nu-il-notice",error.message));}
+      },"nu-il-action");
+      list.append(done);
+    }
   }
   function firstFrame(src,cls){
     // Vista de primer fotograma: solo se solicita metadata/fragmento inicial.
@@ -530,14 +551,18 @@
       });
     return portugalStatusRequest;
   }
-  window.openEuropeStrategy=()=>{
+  window.openEuropeStrategy=async()=>{
     refreshComboAvailability();
     refreshPortugalAvailability();
     activateMainView("europa");
+    try{await window.NuRoutineReplayV1?.refresh();}catch(error){console.warn(error);}
+    if(document.body.dataset.activeView!=="europa")return;
     showGroups();
   };
-  window.openLumiBoostStrategy=()=>{
+  window.openLumiBoostStrategy=async()=>{
     activateMainView("europa");
+    try{await window.NuRoutineReplayV1?.refresh();}catch(error){console.warn(error);}
+    if(document.body.dataset.activeView!=="europa")return;
     showDays("lumispa-boost/ar");
   };
   // Enlaces de conversaciones anteriores siguen llegando al nuevo destino.
@@ -545,6 +570,7 @@
   document.getElementById("openEuropeBtn").onclick=window.openEuropeStrategy;
   const lumiBoostEntry=document.getElementById("lumiBoostHomeEntry");
   if(lumiBoostEntry)syncLumiBoostProgress();
+  window.addEventListener("nu-routine-replay-updated",()=>syncLumiBoostProgress());
   document.getElementById("openLumiBoostBtn")?.addEventListener("click",window.openLumiBoostStrategy);
   if(lumiBoostEntry){
     fetch("/api/lumispa-boost-status",{cache:"no-store",credentials:"same-origin"})

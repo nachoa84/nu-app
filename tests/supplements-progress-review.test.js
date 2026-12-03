@@ -9,14 +9,14 @@ const vm = require("node:vm");
 const source = fs.readFileSync(path.join(__dirname, "..", "progress-view.js"), "utf8");
 const { isReviewModeAllowed } = require("../review-mode");
 
-function renderSupplementProgress(completed = []) {
+function renderSupplementProgress(completed = [], replay = null) {
   const elements = [];
   const grid = { append(...children) { this.children = children; } };
   const kicker = {};
   const makeElement = () => {
     const element = {
       style: {},
-      classList: { add() {} },
+      classList: { add(...classes) { (element.classes ||= []).push(...classes); } },
       setAttribute() {},
       append(...children) { this.children = children; },
       appendChild(child) { (this.children ||= []).push(child); },
@@ -36,6 +36,8 @@ function renderSupplementProgress(completed = []) {
       createElement: makeElement
     },
     getActiveRoutineConfig: () => ({ title: "Prysm iO", category: "supplements" }),
+    getActiveRoutineId: () => "prysm-5",
+    window: { NuRoutineReplayV1: { state: () => replay } },
     getRoutineState: () => ({ currentDay: 1 }),
     isDayComplete: day => completed.includes(day),
     advanceRoutineIfEligible() {},
@@ -48,7 +50,8 @@ function renderSupplementProgress(completed = []) {
     isPreviewMode: false
   };
   vm.runInNewContext(source + "\nrenderDays();", context);
-  return { progress: grid.children[0].innerHTML, today: grid.children[1].innerHTML };
+  return { progress: grid.children[0].innerHTML, today: grid.children[1].innerHTML,
+    days: grid.children[2].children[1].children };
 }
 
 test("supplement calendar counts confirmed completions and has no optimistic check-in", () => {
@@ -61,6 +64,14 @@ test("supplement calendar counts confirmed completions and has no optimistic che
   const completed = renderSupplementProgress([1]);
   assert.match(completed.progress, /1 de 5 días completados/);
   assert.match(completed.progress, /Progreso 20%/);
+});
+
+test("after completion the next lap starts at day 1 with all five days accessible", () => {
+  const replay = { cycle: 2, currentDay: 1, completedDays: [] };
+  const result = renderSupplementProgress([1, 2, 3, 4, 5], replay);
+  assert.match(result.progress, /Día 1 de 5/);
+  assert.match(result.today, /Continuar día 1/);
+  assert.deepEqual(result.days.map(day => day.disabled), [undefined, undefined, undefined, undefined, undefined]);
 });
 
 test("published environments close the day-preview and demo gates", () => {

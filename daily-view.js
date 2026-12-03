@@ -395,7 +395,8 @@ function createBlock(block) {
     const card = document.createElement("div");
     card.className = "complete-card";
 
-    const done = isDayComplete(selectedDay);
+    const replay = window.NuRoutineReplayV1?.state(getActiveRoutineId());
+    const done = replay ? replay.completedDays.includes(Number(selectedDay)) : isDayComplete(selectedDay);
 
     const renderDoneState = ({ animate = false } = {}) => {
       card.classList.add("done");
@@ -415,6 +416,10 @@ function createBlock(block) {
       renderDoneState();
       return card;
     }
+    if (replay && Number(selectedDay) !== Number(replay.currentDay)) {
+      card.innerHTML = "<h3>Material disponible</h3><p>Podés consultarlo en cualquier momento. Para avanzar en esta vuelta, completá el día actual.</p>";
+      return card;
+    }
 
     card.innerHTML = `
       <h3>¿Lo hiciste?</h3>
@@ -429,7 +434,16 @@ function createBlock(block) {
     helper.className = "complete-helper";
     helper.textContent = "Solo registra tu avance";
 
-    btn.onclick = () => {
+    btn.onclick = async () => {
+      if (replay) {
+        btn.disabled = true;
+        try {
+          await window.NuRoutineReplayV1.complete(getActiveRoutineId(), Number(selectedDay));
+          renderDoneState({ animate: true });
+          renderDays();
+        } catch (error) { btn.disabled = false; toast(error.message); }
+        return;
+      }
       setDayComplete(selectedDay, true);
       if (navigator.vibrate) navigator.vibrate(12);
       renderDoneState({ animate: true });
@@ -1257,7 +1271,7 @@ function selectDay(day, showImmediately = false) {
   if (!isPreviewMode) {
     const state = getRoutineState();
 
-    if (day > state.currentDay) {
+    if (day > state.currentDay && !window.NuRoutineReplayV1?.state(getActiveRoutineId())) {
       toast("Este día todavía no está disponible.");
       return;
     }

@@ -118,6 +118,18 @@ CREATE TABLE IF NOT EXISTS product_routine_day_progress (
 CREATE INDEX IF NOT EXISTS idx_product_routine_progress_user
   ON product_routine_day_progress(user_id, routine_id, day);
 
+-- Una vuelta nueva conserva el progreso canónico original. Los días ya
+-- completados quedan consultables mientras este contador vuelve al día 1.
+CREATE TABLE IF NOT EXISTS routine_replay_states (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  routine_id TEXT NOT NULL,
+  cycle INTEGER NOT NULL DEFAULT 1 CHECK (cycle >= 1),
+  current_day INTEGER NOT NULL DEFAULT 1 CHECK (current_day >= 1),
+  completed_days JSONB NOT NULL DEFAULT '[]'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, routine_id)
+);
+
 -- NU APP · PROGRAMACIÓN UNIFICADA DE RUTINAS V101
 -- En V101 se registran los avisos de las rutinas de producto.
 -- V101a incorporará Collagen+ al envío agrupado usando esta misma cola.

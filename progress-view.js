@@ -19,24 +19,28 @@ function renderDays() {
   grid.className = "app-routine";
 
   const isSupplement = getActiveRoutineConfig().category === "supplements";
+  const replay = typeof window !== "undefined"
+    ? window.NuRoutineReplayV1?.state(getActiveRoutineId()) : null;
+  const activeDay = replay ? Number(replay.currentDay) : Number(state.currentDay);
   const completedDays = isSupplement
-    ? Array.from({ length: TOTAL_PROGRAM_DAYS }, (_, index) => index + 1)
-      .filter(isDayComplete).length
+    ? replay ? replay.completedDays.length
+      : Array.from({ length: TOTAL_PROGRAM_DAYS }, (_, index) => index + 1)
+        .filter(isDayComplete).length
     : null;
   const progressValue = Math.min(
     100,
-    Math.round(((isSupplement ? completedDays : state.currentDay) / TOTAL_PROGRAM_DAYS) * 100)
+    Math.round(((isSupplement ? completedDays : activeDay) / TOTAL_PROGRAM_DAYS) * 100)
   );
 
-  const currentComplete = isDayComplete(state.currentDay);
+  const currentComplete = replay ? replay.completedDays.includes(activeDay) : isDayComplete(activeDay);
 
   const progressCard = document.createElement("section");
   progressCard.className = "app-progress-card";
   progressCard.innerHTML = `
     <div class="app-progress-row">
       <div>
-        <span class="app-label">TU PROGRESO</span>
-        <strong>${isSupplement ? `${completedDays} de ${TOTAL_PROGRAM_DAYS} días completados` : `Día ${state.currentDay} de ${TOTAL_PROGRAM_DAYS}`}</strong>
+        <span class="app-label">TU PROGRESO${replay ? ` · VUELTA ${replay.cycle}` : ""}</span>
+        <strong>${isSupplement && !replay ? `${completedDays} de ${TOTAL_PROGRAM_DAYS} días completados` : `Día ${activeDay} de ${TOTAL_PROGRAM_DAYS}`}</strong>
       </div>
       <span class="app-progress-percent">${progressValue}%</span>
     </div>
@@ -56,12 +60,12 @@ function renderDays() {
   const todayCard = document.createElement("section");
   todayCard.className = "app-today-card";
   todayCard.innerHTML = `
-    <button type="button" class="app-today-main" aria-label="Continuar día ${state.currentDay}">
+    <button type="button" class="app-today-main" aria-label="Continuar día ${activeDay}">
       <span class="app-today-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5V7Z"/></svg>
       </span>
       <span class="app-today-copy">
-        <strong>Continuar día ${state.currentDay}</strong>
+        <strong>Continuar día ${activeDay}</strong>
         <small>${isSupplement ? "Tus materiales del día" : "Tu acción del día"}</small>
       </span>
       <span class="app-today-arrow" aria-hidden="true">${ICONS.arrow}</span>
@@ -75,19 +79,25 @@ function renderDays() {
   `;
 
   todayCard.querySelector(".app-today-main").onclick = () => {
-    selectDay(state.currentDay, true);
+    selectDay(activeDay, true);
   };
 
   const checkinBtn = todayCard.querySelector(".app-checkin-btn");
   if (checkinBtn && !currentComplete) {
-    checkinBtn.onclick = () => {
+    checkinBtn.onclick = async () => {
+      if (replay) {
+        checkinBtn.disabled = true;
+        try { await window.NuRoutineReplayV1.complete(getActiveRoutineId(), activeDay); renderDays(); }
+        catch (error) { checkinBtn.disabled = false; toast(error.message); }
+        return;
+      }
       if (navigator.vibrate) navigator.vibrate([10, 30, 10]);
-      setDayComplete(state.currentDay, true);
+      setDayComplete(activeDay, true);
       renderDays();
 
       if (window.BackendAPI && isBackendManagedRoutine()) {
         window.BackendAPI
-          .completeDay(state.currentDay)
+          .completeDay(activeDay)
           .catch(error => {
             console.warn(
               "No se pudo sincronizar el completado con el backend.",
@@ -104,7 +114,7 @@ function renderDays() {
   }
 
   const weekCards = weeks.map(week => {
-    const weekHasAvailableDay = isPreviewMode || week.start <= state.currentDay;
+    const weekHasAvailableDay = Boolean(replay) || isPreviewMode || week.start <= state.currentDay;
 
     const card = document.createElement("section");
     card.className =
@@ -128,9 +138,9 @@ function renderDays() {
 
     for (let day = week.start; day <= week.end; day++) {
       const hasContent = Boolean(days[day]);
-      const available = hasContent && (isPreviewMode || day <= state.currentDay);
-      const complete = isDayComplete(day);
-      const current = day === state.currentDay;
+      const available = hasContent && (replay || isPreviewMode || day <= state.currentDay);
+      const complete = replay ? replay.completedDays.includes(day) : isDayComplete(day);
+      const current = day === activeDay;
 
       const dayButton = document.createElement("button");
       dayButton.type = "button";

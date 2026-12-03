@@ -14,6 +14,9 @@
 }
 #view-hoy #lumiBoostHomeEntry .home-routine-cover img:first-child { transform: scale(1.41); }
 #view-hoy #lumiBoostHomeEntry .home-routine-cover img:last-child { transform: scale(.9); }
+.nu-il-replay-progress { display: flex; justify-content: space-between; align-items: center; color: #0b2058; margin: 4px 0 6px; }
+.nu-il-replay-track { height: 5px; border-radius: 999px; overflow: hidden; background: #edf0f5; margin-bottom: 16px; }
+.nu-il-replay-track span { display: block; height: 100%; border-radius: inherit; background: #ff552a; }
 #europeHomeEntry .europe-globe { width: 70px; height: 70px; color: #0b2058; stroke-width: 2; }
 #europeHomeEntry .europe-globe-orbit { stroke: #ff552a; stroke-width: 3; }
 

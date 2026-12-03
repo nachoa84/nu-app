@@ -33,16 +33,20 @@ function renderSupplements() {
       card.querySelector(".home-routine-heading h2").textContent = "Colágeno · 10 días";
     }
     const state = getRoutineCardStateV92b(config);
+    const replay = window.NuRoutineReplayV1?.state(config.id);
     let completed = 0;
-    for (let day = 1; day <= config.totalDays; day++) {
+    if (replay) completed = replay.completedDays.length;
+    else for (let day = 1; day <= config.totalDays; day++) {
       if (localStorage.getItem(window.NuProductStorage.completeKey(config.id, day)) === "1") completed++;
     }
     const percent = Math.round(completed / config.totalDays * 100);
-    card.querySelector(".home-routine-day").textContent = `${completed} de ${config.totalDays} días completados`;
+    card.querySelector(".home-routine-day").textContent = replay
+      ? `Día ${replay.currentDay} de ${config.totalDays}`
+      : `${completed} de ${config.totalDays} días completados`;
     card.querySelector(".home-routine-percent").textContent = `${percent}%`;
     card.querySelector(".home-routine-progress span").style.width = `${percent}%`;
-    card.querySelector(".home-routine-continue span").textContent = completed === config.totalDays
-      ? "Ver programa completado" : `Ver día ${Math.min(Number(state.currentDay || 1), config.totalDays)}`;
+    card.querySelector(".home-routine-continue span").textContent = !replay && completed === config.totalDays
+      ? "Ver programa completado" : `Ver día ${replay?.currentDay || Math.min(Number(state.currentDay || 1), config.totalDays)}`;
     cards.appendChild(card);
   });
   products.appendChild(cards);
@@ -108,6 +112,29 @@ function createSupplementCompletion() {
     card.classList.add("done");
     card.innerHTML = `<div class="complete-done-copy"><h3><span class="complete-done-inline-check" aria-hidden="true">${ICONS.check}</span><span>${day === totalDays ? "Programa completado" : "Día completado"}</span></h3><p>Tu avance quedó registrado.</p></div>`;
   };
+  const replay = window.NuRoutineReplayV1?.state(routineId);
+  if (replay) {
+    if (replay.completedDays.includes(day)) { showDone(); return card; }
+    if (day !== Number(replay.currentDay)) {
+      card.innerHTML = "<h3>Material disponible</h3><p>Podés consultarlo en cualquier momento. Para avanzar en esta vuelta, completá el día actual.</p>";
+      return card;
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "primary complete-day-btn";
+    button.textContent = "Marcar como hecho";
+    button.onclick = async () => {
+      button.disabled = true;
+      try {
+        await window.NuRoutineReplayV1.complete(routineId, day);
+        if (card.isConnected) showDone();
+        renderSupplements();
+        renderDays();
+      } catch (error) { button.disabled = false; toast(error.message); }
+    };
+    card.append(button);
+    return card;
+  }
   if (isDayComplete(day)) { showDone(); return card; }
   if (isPreviewMode && day > Number(getRoutineState().currentDay || 1)) {
     card.className = "supplement-preview-card";

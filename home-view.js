@@ -33,7 +33,7 @@ function setupHomeGuideProgressSync() {
 }
 
 function renderHomeRoutineSummary(dayNumber, dayData) {
-  const safeDayNumber = Number(dayNumber || 1);
+  const safeDayNumber = Number(window.NuRoutineReplayV1?.state(getActiveRoutineId())?.currentDay || dayNumber || 1);
   const progressValue = Math.min(
     100,
     Math.round((safeDayNumber / TOTAL_PROGRAM_DAYS) * 100)

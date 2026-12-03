@@ -3716,6 +3716,99 @@ app.post("/api/product-routines/complete", async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+// Las segundas vueltas tienen su propio contador. La primera vuelta y sus
+// completados permanecen en las tablas canónicas, sin sobrescribirse.
+const LIBRARY_REPLAY_DAYS = Object.freeze({
+  "collagen/es": 10,
+  "lumispa-collagen/es": 7,
+  "collagen/pt": 7,
+  "collagen/it": 10,
+  "lumispa/it": 10,
+  "lumispa-boost/ar": 5
+});
+const replayDuration = id => id === "collagen-30" ? MAX_DAY
+  : PRODUCT_ROUTINE_CONFIG[id]?.totalDays || LIBRARY_REPLAY_DAYS[id] || null;
+
+app.get("/api/routine-replay/state/:userId", async (req, res, next) => {
+  try {
+    const userId = String(req.params.userId || "").trim();
+    const states = await withTransaction(async client => {
+      await assertProductRoutineUserV98(client, userId);
+      const collagen = await client.query(
+        `SELECT 1 FROM day_progress WHERE user_id = $1 AND day = $2
+         AND completed_at IS NOT NULL LIMIT 1`, [userId, MAX_DAY]
+      );
+      const products = await client.query(
+        `SELECT routine_id, day FROM product_routine_day_progress
+         WHERE user_id = $1 AND completed_at IS NOT NULL`, [userId]
+      );
+      const eligible = new Set(Object.keys(LIBRARY_REPLAY_DAYS));
+      if (collagen.rowCount) eligible.add("collagen-30");
+      for (const row of products.rows) {
+        if (Number(row.day) === PRODUCT_ROUTINE_CONFIG[row.routine_id]?.totalDays) {
+          eligible.add(row.routine_id);
+        }
+      }
+      for (const routineId of eligible) {
+        await client.query(
+          `INSERT INTO routine_replay_states (user_id, routine_id, cycle)
+           VALUES ($1, $2, $3) ON CONFLICT (user_id, routine_id) DO NOTHING`,
+          [userId, routineId, LIBRARY_REPLAY_DAYS[routineId] ? 1 : 2]
+        );
+      }
+      const result = await client.query(
+        `SELECT routine_id, cycle, current_day, completed_days
+         FROM routine_replay_states WHERE user_id = $1`, [userId]
+      );
+      return Object.fromEntries(result.rows.filter(row => replayDuration(row.routine_id))
+        .map(row => [row.routine_id, {
+          cycle: Number(row.cycle), currentDay: Number(row.current_day),
+          completedDays: row.completed_days
+        }]));
+    });
+    res.set("Cache-Control", "no-store").json({ ok: true, userId, states });
+  } catch (error) { next(error); }
+});
+
+app.post("/api/routine-replay/complete", async (req, res, next) => {
+  try {
+    const userId = String(req.body.userId || "").trim();
+    const routineId = String(req.body.routineId || "").trim();
+    const day = Number(req.body.day);
+    const total = replayDuration(routineId);
+    if (!total || !Number.isInteger(day) || day < 1 || day > total) {
+      return res.status(400).json({ ok: false, error: "Día o rutina no válida." });
+    }
+    const state = await withTransaction(async client => {
+      await assertProductRoutineUserV98(client, userId);
+      const result = await client.query(
+        `SELECT cycle, current_day, completed_days FROM routine_replay_states
+         WHERE user_id = $1 AND routine_id = $2 FOR UPDATE`, [userId, routineId]
+      );
+      if (!result.rowCount || Number(result.rows[0].current_day) !== day) {
+        const error = new Error("Actualizá el progreso e intentá de nuevo.");
+        error.status = 409;
+        throw error;
+      }
+      const previous = result.rows[0];
+      const finished = day === total;
+      const completedDays = finished ? [] : [...previous.completed_days, day];
+      const updated = await client.query(
+        `UPDATE routine_replay_states SET cycle = $3, current_day = $4,
+         completed_days = $5::jsonb, updated_at = NOW()
+         WHERE user_id = $1 AND routine_id = $2
+         RETURNING cycle, current_day, completed_days`,
+        [userId, routineId, Number(previous.cycle) + (finished ? 1 : 0),
+          finished ? 1 : day + 1, JSON.stringify(completedDays)]
+      );
+      const row = updated.rows[0];
+      return { cycle: Number(row.cycle), currentDay: Number(row.current_day),
+        completedDays: row.completed_days };
+    });
+    res.set("Cache-Control", "no-store").json({ ok: true, userId, routineId, state });
+  } catch (error) { next(error); }
+});
+
 
 // NU APP · SINCRONIZACIÓN DURABLE DE PROGRESO V1
 // El cliente conserva una outbox local y sólo elimina operaciones

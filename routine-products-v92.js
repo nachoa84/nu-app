@@ -175,7 +175,8 @@ function getRoutineDayObjectiveV92a(dayNumber, collagenFallback) {
 function openRoutineFromCardV92a(routineId) {
   setActiveRoutineV92(routineId);
   const state = getRoutineState();
-  const day = Math.max(1, Math.min(Number(state.currentDay || 1), TOTAL_PROGRAM_DAYS));
+  const replay = window.NuRoutineReplayV1?.state(routineId);
+  const day = Math.max(1, Math.min(Number(replay?.currentDay || state.currentDay || 1), TOTAL_PROGRAM_DAYS));
   selectDay(day, true);
 }
 
@@ -238,7 +239,8 @@ setActiveRoutineV92 = function setActiveRoutineV92a(routineId) {
   CURRENT_ROUTINE_ID = routineId;
   CURRENT_ROUTINE_TITLE = getActiveRoutineConfig().title;
   const state = getRoutineState();
-  selectedDay = Math.max(1, Math.min(Number(state.currentDay || 1), TOTAL_PROGRAM_DAYS));
+  const replay = window.NuRoutineReplayV1?.state(routineId);
+  selectedDay = Math.max(1, Math.min(Number(replay?.currentDay || state.currentDay || 1), TOTAL_PROGRAM_DAYS));
   localStorage.setItem(`selectedDay:${routineId}`, String(selectedDay));
   const nativeTitle = document.querySelector(".daily-native-title strong");
   if (nativeTitle) nativeTitle.textContent = getActiveRoutineConfig().title;
@@ -277,6 +279,8 @@ const ROUTINE_CARD_ORDER_V92B = [
 ];
 
 function getRoutineCardStateV92b(config) {
+  const replay = window.NuRoutineReplayV1?.state(config.id);
+  if (replay) return replay;
   try {
     const key = config.backend ? "routineState" : window.NuProductStorage.stateKey(config.id);
     return JSON.parse(localStorage.getItem(key) || "null") || { currentDay: 1 };

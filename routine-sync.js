@@ -65,8 +65,9 @@ function applyBackendRoutineState(serverState) {
   );
 
   if (!isPreviewMode) {
+    const replay = window.NuRoutineReplayV1?.state("collagen-30");
     selectedDay =
-      localState.currentDay;
+      replay?.currentDay || localState.currentDay;
 
     localStorage.setItem(
       "selectedDay",
