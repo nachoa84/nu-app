@@ -408,13 +408,6 @@
       "source": "pharmanex_products/Nutricionales/LifePak.pdf"
     },
     {
-      "title": "LifePak Elements",
-      "category": "Suplementos",
-      "language": "es-AR",
-      "url": "/assets/iris/fichas-tecnicas/lifepak-elements.pdf",
-      "source": "Nu App"
-    },
-    {
       "title": "NaPCA Moisture Mist",
       "category": "Cuidado personal",
       "language": "es-AR",
@@ -426,7 +419,7 @@
       "category": "Suplementos",
       "language": "es-AR",
       "url": "/assets/iris/fichas-tecnicas/nu-biome.pdf",
-      "source": "Nu App"
+      "source": "https://media.nuskin.com/m/6e0262282ed01eee/original/Pharmanex-Nu-Biome-PIP-AR-pdf.pdf"
     },
     {
       "title": "Nutricentials In Balance pH Balance Toner",

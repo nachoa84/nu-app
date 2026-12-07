@@ -6,10 +6,20 @@
   const count = document.getElementById("count");
   const results = document.getElementById("results");
   const more = document.getElementById("more");
+  const viewer = document.getElementById("viewer");
+  const viewerTitle = document.getElementById("viewer-title");
+  const viewerFrame = document.getElementById("viewer-frame");
+  const viewerClose = document.getElementById("viewer-close");
+  const viewerShare = document.getElementById("viewer-share");
+  const viewerDownload = document.getElementById("viewer-download");
+  const viewerExternal = document.getElementById("viewer-external");
+  const shareStatus = document.getElementById("share-status");
   const labels = { "es-AR": "Argentina · Español", it: "Italiano", en: "Inglés", pt: "Portugués" };
   let documents = [];
   let language = "all";
   let shown = 30;
+  let currentDocument = null;
+  let previousFocus = null;
 
   const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const element = (tag, text, className) => {
@@ -18,6 +28,79 @@
     if (className) node.className = className;
     return node;
   };
+
+  const pdfUrl = doc => new URL(doc.url, window.location.href).href;
+
+  function showViewer(doc) {
+    if (viewer.hidden) previousFocus = document.activeElement;
+    currentDocument = doc;
+    viewerTitle.textContent = `${doc.title} · ${labels[doc.language]}`;
+    viewerFrame.title = `Ficha técnica: ${doc.title}`;
+    viewerFrame.src = doc.url;
+    viewerDownload.href = doc.url;
+    viewerDownload.download = doc.url.split("/").pop();
+    viewerExternal.href = doc.url;
+    shareStatus.hidden = true;
+    viewer.hidden = false;
+    document.querySelector("main").inert = true;
+    document.querySelector("header").inert = true;
+    document.body.style.overflow = "hidden";
+    viewerClose.focus();
+  }
+
+  function hideViewer() {
+    if (viewer.hidden) return;
+    viewer.hidden = true;
+    viewerFrame.removeAttribute("src");
+    currentDocument = null;
+    document.querySelector("main").inert = false;
+    document.querySelector("header").inert = false;
+    document.body.style.overflow = "";
+    if (previousFocus?.isConnected) previousFocus.focus();
+    previousFocus = null;
+  }
+
+  function openViewer(doc) {
+    showViewer(doc);
+    history.pushState({ irisFichaViewer: doc.url }, "", window.location.href);
+  }
+
+  function closeViewer() {
+    const hasViewerHistory = history.state?.irisFichaViewer === currentDocument?.url;
+    hideViewer();
+    if (hasViewerHistory) history.back();
+  }
+
+  async function share(doc, status = shareStatus) {
+    const url = pdfUrl(doc);
+    status.hidden = true;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `Ficha técnica: ${doc.title}`, url });
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = "Enlace copiado. Ya podés pegarlo en WhatsApp o donde quieras.";
+      status.hidden = false;
+    } catch {
+      window.prompt("Copiá el enlace de la ficha para compartirlo:", url);
+    }
+  }
+
+  viewerClose.addEventListener("click", closeViewer);
+  viewerShare.addEventListener("click", () => { if (currentDocument) share(currentDocument); });
+  window.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !viewer.hidden) closeViewer();
+  });
+  window.addEventListener("popstate", event => {
+    const doc = documents.find(item => item.url === event.state?.irisFichaViewer);
+    if (doc) showViewer(doc);
+    else hideViewer();
+  });
 
   function render() {
     const query = normalize(search.value.trim());
@@ -34,15 +117,20 @@
       const meta = element("div", `${labels[doc.language]} · ${doc.category}`, "meta");
       if (doc.availabilityNote) meta.append(element("span", ` · ${doc.availabilityNote}`));
       const actions = element("div", undefined, "actions");
-      const view = element("a", "Ver ficha");
-      view.href = doc.url;
-      view.target = "_blank";
-      view.rel = "noopener noreferrer";
+      const view = element("button", "Ver ficha");
+      view.type = "button";
+      view.addEventListener("click", () => openViewer(doc));
+      const shareButton = element("button", "Compartir");
+      shareButton.type = "button";
+      const cardShareStatus = element("p", "", "share-status");
+      cardShareStatus.hidden = true;
+      cardShareStatus.setAttribute("role", "status");
+      shareButton.addEventListener("click", () => share(doc, cardShareStatus));
       const download = element("a", "Descargar PDF");
       download.href = doc.url;
       download.download = doc.url.split("/").pop();
-      actions.append(view, download);
-      card.append(title, meta, actions);
+      actions.append(view, shareButton, download);
+      card.append(title, meta, actions, cardShareStatus);
       fragment.append(card);
     }
     results.replaceChildren(fragment);
@@ -61,7 +149,7 @@
   category.addEventListener("change", () => { shown = 30; render(); });
   more.addEventListener("click", () => { shown += 30; render(); });
 
-  fetch("/fichas-tecnicas-catalog.json?v=2")
+  fetch("/fichas-tecnicas-catalog.json?v=3")
     .then(response => {
       if (!response.ok) throw new Error("Catálogo no disponible");
       return response.json();

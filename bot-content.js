@@ -1899,7 +1899,7 @@
     "keywords": ["fichas tecnicas", "documentacion tecnica", "fichas de producto"],
     "blocks": [
       {"type": "text", "content": "Buscá la ficha de un producto y elegí el idioma que necesitás: español de Argentina, italiano, inglés o portugués."},
-      {"type": "link", "title": "Buscar fichas técnicas", "url": "/fichas-tecnicas.html", "description": "Filtrá por producto, idioma o categoría, y abrí o descargá el PDF.", "actionLabel": "Abrir biblioteca", "resourceKind": "document"}
+      {"type": "link", "title": "Buscar fichas técnicas", "url": "/fichas-tecnicas.html", "description": "Filtrá por producto, idioma o categoría; mirá, compartí o descargá la ficha.", "actionLabel": "Abrir biblioteca", "resourceKind": "document"}
     ],
     "sourceFlow": "FICHAS TECNICAS",
     "hidden": true

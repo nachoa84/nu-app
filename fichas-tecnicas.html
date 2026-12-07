@@ -28,16 +28,31 @@
     .card h2 { font-size:1.04rem; margin:0; line-height:1.3; overflow-wrap:anywhere; }
     .meta { color:var(--muted); font-size:.87rem; }
     .actions { display:flex; flex-wrap:wrap; gap:14px; margin-top:auto; }
+    .actions button { border:0; padding:0; background:none; color:var(--blue); font:inherit; font-weight:650; cursor:pointer; }
+    .actions button:hover { text-decoration:underline; }
     a { color:var(--blue); font-weight:650; text-decoration:none; }
     a:hover { text-decoration:underline; }
     .more { display:block; margin:20px auto 0; color:var(--blue); font-weight:650; }
     .notice { font-size:.87rem; margin-top:24px; }
+    .viewer[hidden] { display:none; }
+    .viewer { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; background:var(--bg); padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
+    .viewer-bar { background:white; border-bottom:1px solid var(--line); padding:10px 16px; display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; }
+    .viewer-title { flex:1 1 180px; min-width:0; margin:0; font-size:1rem; overflow-wrap:anywhere; }
+    .viewer-actions { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
+    .viewer-actions button,.viewer-actions a { display:inline-block; border:1px solid var(--line); border-radius:10px; background:white; color:var(--blue); padding:9px 11px; font:inherit; font-weight:650; cursor:pointer; text-decoration:none; }
+    .viewer-actions button:hover,.viewer-actions a:hover { background:#edf4ff; text-decoration:none; }
+    .viewer-actions .close { background:var(--blue); border-color:var(--blue); color:white; }
+    .viewer-actions .close:hover { background:#1557c5; }
+    .viewer-frame { border:0; flex:1; width:100%; background:white; }
+    .viewer-foot { background:white; border-top:1px solid var(--line); padding:7px 16px; font-size:.85rem; color:var(--muted); }
+    .viewer-foot a { white-space:nowrap; }
+    .share-status { margin:0; font-size:.85rem; color:var(--muted); }
   </style>
 </head>
 <body>
   <header><small>Nu Comunidad</small><h1>Fichas técnicas</h1></header>
   <main>
-    <p class="intro">Encontrá la ficha por producto, categoría e idioma. Podés abrirla o descargar el PDF para compartirlo.</p>
+    <p class="intro">Encontrá la ficha por producto, categoría e idioma. Podés verla, compartir su enlace o descargar el PDF.</p>
     <section class="controls" aria-label="Buscar fichas">
       <label for="search">Buscar producto</label>
       <input id="search" type="search" placeholder="Por ejemplo, Collagen, LumiSpa o LifePak" autocomplete="off">
@@ -56,6 +71,19 @@
     <button type="button" class="more" id="more" hidden>Mostrar más fichas</button>
     <p class="notice">Las fichas corresponden al idioma y la presentación indicados. Consultá la disponibilidad y la versión del producto en el mercado donde vayas a compartirlas.</p>
   </main>
-  <script src="/fichas-tecnicas.js?v=2" defer></script>
+  <section id="viewer" class="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title" hidden>
+    <div class="viewer-bar">
+      <h2 id="viewer-title" class="viewer-title"></h2>
+      <div class="viewer-actions">
+        <button type="button" id="viewer-close" class="close" aria-label="Cerrar ficha y volver a la biblioteca">← Volver a las fichas</button>
+        <button type="button" id="viewer-share">Compartir</button>
+        <a id="viewer-download" href="#" download>Descargar PDF</a>
+      </div>
+      <p class="share-status" id="share-status" role="status" aria-live="polite" hidden></p>
+    </div>
+    <iframe id="viewer-frame" class="viewer-frame" title="Vista de la ficha técnica"></iframe>
+    <div class="viewer-foot">Si el PDF no aparece en tu dispositivo, <a id="viewer-external" href="#" target="_blank" rel="noopener noreferrer">abrilo en el navegador</a>.</div>
+  </section>
+  <script src="/fichas-tecnicas.js?v=3" defer></script>
 </body>
 </html>
