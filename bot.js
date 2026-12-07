@@ -352,6 +352,7 @@ function botResourceRoutineDay(block) {
 
 function botResourceKindLabel(block) {
   if (block.type === "document") return "Documento";
+  if (block.resourceKind === "ficha-tecnica") return "Ficha técnica";
   if (block.type === "download-image") return "Guía visual";
   if (block.type === "media") {
     return block.mediaType === "video" ? "Video" : "Imagen";
@@ -959,7 +960,7 @@ function createBotResourceCard(block) {
     const card = document.createElement("a");
     card.className = "bot-resource-card bot-resource-link";
     card.href = block.url || "#";
-    card.target = "_blank";
+    if (block.resourceKind !== "ficha-tecnica") card.target = "_blank";
     card.rel = "noopener noreferrer";
 
     const icon = document.createElement("span");
@@ -1697,9 +1698,80 @@ function searchBotLibrary(query) {
   };
 }
 
-function resolveBotAnswer(q) {
+let botFichasCatalogPromise;
+
+function loadBotFichasCatalog() {
+  if (!botFichasCatalogPromise) {
+    botFichasCatalogPromise = fetch("/fichas-tecnicas-catalog.json?v=4")
+      .then(response => {
+        if (!response.ok) throw new Error("Catálogo de fichas no disponible");
+        return response.json();
+      })
+      .then(data => Array.isArray(data.documents) ? data.documents : [])
+      .catch(() => []);
+  }
+  return botFichasCatalogPromise;
+}
+
+async function resolveBotFichaAnswer(query, search, winner) {
+  const normalized = normalizeBotText(query);
+  const asksForFicha = /\b(fichas?|pips?|documentacion tecnica)\b/.test(normalized);
+  if (winner && !asksForFicha) return null;
+
+  const product = removeBotCountryFromQuery(normalized, search.explicitCountry)
+    .replace(/\b(fichas?|tecnicas?|pips?|de|del|producto|documentacion|quiero|ver|buscar|necesito|la|el|una|un)\b/g, " ")
+    .replace(/\s+/g, " ").trim();
+  if (product.length < 4) return null;
+
+  const documents = await loadBotFichasCatalog();
+  const exact = documents.filter(doc => normalizeBotText(doc.title) === product);
+  const partial = documents.filter(doc =>
+    normalizeBotText(doc.title).includes(product)
+  );
+  const productTerms = product.split(" ").filter(term => term.length > 1);
+  const matches = exact.length ? exact : partial.length ? partial : documents.filter(doc => {
+    const titleTerms = normalizeBotText(doc.title).split(" ");
+    return productTerms.every(term => titleTerms.includes(term));
+  });
+  if (!matches.length) return null;
+
+  const requestedLanguage = search.explicitCountry === "Argentina" ? "es-AR" : null;
+  const available = requestedLanguage
+    ? matches.filter(doc => doc.language === requestedLanguage)
+    : matches;
+  const selected = available.length ? available : matches;
+  const preferred = selected.sort((a, b) =>
+    Number(b.language === "es-AR") - Number(a.language === "es-AR")
+  );
+  const label = { "es-AR": "Argentina · Español", en: "Inglés", it: "Italiano", pt: "Portugués" };
+  const missingArgentina = !matches.some(doc => doc.language === "es-AR");
+  const productTitle = exact[0]?.title || product;
+  const note = missingArgentina
+    ? `Encontré fichas de ${productTitle} en otros idiomas. La ficha de la presentación argentina todavía no está cargada.`
+    : `Encontré ${matches.length === 1 ? "esta ficha" : "estas fichas"} de ${productTitle}. Abrí la que necesites para verla, compartirla o descargarla.`;
+  const blocks = [
+    { type: "text", content: note },
+    ...preferred.slice(0, 5).map(doc => ({
+      type: "link",
+      title: doc.title,
+      description: [label[doc.language] || doc.language, doc.availabilityNote].filter(Boolean).join(" · "),
+      resourceKind: "ficha-tecnica",
+      url: `/fichas-tecnicas.html?q=${encodeURIComponent(doc.title)}&doc=${encodeURIComponent(doc.url)}`
+    }))
+  ];
+  if (matches.length > 5) blocks.push({
+    type: "link", title: "Ver todas las fichas encontradas",
+    resourceKind: "ficha-tecnica",
+    url: `/fichas-tecnicas.html?q=${encodeURIComponent(product)}`
+  });
+  return { topicId: "fichas-tecnicas", topicTitle: "Fichas técnicas", blocks };
+}
+
+async function resolveBotAnswer(q) {
   const search = searchBotLibrary(q);
   const winner = search.results[0]?.topic || null;
+  const fichaAnswer = await resolveBotFichaAnswer(q, search, winner);
+  if (fichaAnswer) return fichaAnswer;
 
   if (!winner) {
     const marketText = search.explicitCountry
@@ -1796,7 +1868,7 @@ async function botAsk(q) {
   renderBotConversation({ scroll: true });
   showBotTyping();
 
-  const response = resolveBotAnswer(question);
+  const response = await resolveBotAnswer(question);
   let finalResponse = response;
 
   const irisEscalation =

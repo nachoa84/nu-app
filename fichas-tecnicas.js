@@ -20,6 +20,8 @@
   let shown = 30;
   let currentDocument = null;
   let previousFocus = null;
+  const initialQuery = new URLSearchParams(window.location.search);
+  if (initialQuery.get("q")) search.value = initialQuery.get("q");
 
   const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const element = (tag, text, className) => {
@@ -162,6 +164,8 @@
         category.append(option);
       }
       render();
+      const requestedDoc = documents.find(doc => doc.url === initialQuery.get("doc"));
+      if (requestedDoc) openViewer(requestedDoc);
     })
     .catch(() => { count.textContent = "No pudimos cargar las fichas. Volvé a intentar más tarde."; });
 })();

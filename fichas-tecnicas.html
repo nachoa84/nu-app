@@ -11,6 +11,7 @@
     body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; }
     header { background:#fff; border-bottom:1px solid var(--line); padding:18px max(20px,calc((100vw - 800px)/2)); }
     header small { color:var(--blue); font-weight:750; letter-spacing:.06em; text-transform:uppercase; }
+    header .back-iris { display:inline-block; margin-bottom:8px; font-size:.9rem; }
     h1 { font-size:1.4rem; margin:3px 0 0; }
     main { max-width:800px; margin:auto; padding:22px 16px 70px; }
     p { margin:0 0 18px; }
@@ -50,7 +51,7 @@
   </style>
 </head>
 <body>
-  <header><small>Nu Comunidad</small><h1>Fichas técnicas</h1></header>
+  <header><a class="back-iris" href="/">← Volver a Iris</a><br><small>Nu Comunidad</small><h1>Fichas técnicas</h1></header>
   <main>
     <p class="intro">Encontrá la ficha por producto, categoría e idioma. Podés verla, compartir su enlace o descargar el PDF.</p>
     <section class="controls" aria-label="Buscar fichas">
@@ -84,6 +85,6 @@
     <iframe id="viewer-frame" class="viewer-frame" title="Vista de la ficha técnica"></iframe>
     <div class="viewer-foot">Si el PDF no aparece en tu dispositivo, <a id="viewer-external" href="#" target="_blank" rel="noopener noreferrer">abrilo en el navegador</a>.</div>
   </section>
-  <script src="/fichas-tecnicas.js?v=3" defer></script>
+  <script src="/fichas-tecnicas.js?v=4" defer></script>
 </body>
 </html>
