@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Fichas técnicas · Nu Comunidad</title>
+  <style>
+    :root { color-scheme:light; --blue:#2769d8; --ink:#263448; --muted:#64748b; --line:#e2e9f2; --bg:#f6f9fd; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; }
+    header { background:#fff; border-bottom:1px solid var(--line); padding:18px max(20px,calc((100vw - 800px)/2)); }
+    header small { color:var(--blue); font-weight:750; letter-spacing:.06em; text-transform:uppercase; }
+    h1 { font-size:1.4rem; margin:3px 0 0; }
+    main { max-width:800px; margin:auto; padding:22px 16px 70px; }
+    p { margin:0 0 18px; }
+    .intro,.notice,.count,.empty { color:var(--muted); }
+    .controls { background:white; border:1px solid var(--line); padding:16px; border-radius:16px; margin:20px 0; }
+    label { display:block; font-weight:650; margin:0 0 7px; }
+    input,select { display:block; width:100%; padding:12px; border:1px solid #bccbdc; border-radius:10px; background:white; color:var(--ink); font:inherit; }
+    input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible { outline:3px solid #a7c5ff; outline-offset:2px; }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; margin:15px 0; }
+    .filters button,.more { cursor:pointer; border:1px solid var(--line); background:white; color:var(--ink); font:inherit; padding:9px 13px; border-radius:12px; }
+    .filters button[aria-pressed="true"] { background:var(--blue); border-color:var(--blue); color:white; }
+    .count { font-size:.9rem; margin-bottom:12px; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr)); gap:12px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:15px; padding:17px; display:flex; flex-direction:column; gap:11px; }
+    .card h2 { font-size:1.04rem; margin:0; line-height:1.3; overflow-wrap:anywhere; }
+    .meta { color:var(--muted); font-size:.87rem; }
+    .actions { display:flex; flex-wrap:wrap; gap:14px; margin-top:auto; }
+    a { color:var(--blue); font-weight:650; text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .more { display:block; margin:20px auto 0; color:var(--blue); font-weight:650; }
+    .notice { font-size:.87rem; margin-top:24px; }
+  </style>
+</head>
+<body>
+  <header><small>Nu Comunidad</small><h1>Fichas técnicas</h1></header>
+  <main>
+    <p class="intro">Encontrá la ficha por producto, categoría e idioma. Podés abrirla o descargar el PDF para compartirlo.</p>
+    <section class="controls" aria-label="Buscar fichas">
+      <label for="search">Buscar producto</label>
+      <input id="search" type="search" placeholder="Por ejemplo, Collagen, LumiSpa o LifePak" autocomplete="off">
+      <div class="filters" role="group" aria-label="Idioma o mercado">
+        <button type="button" data-lang="all" aria-pressed="true">Todos</button>
+        <button type="button" data-lang="es-AR" aria-pressed="false">Argentina · Español</button>
+        <button type="button" data-lang="it" aria-pressed="false">Italiano</button>
+        <button type="button" data-lang="en" aria-pressed="false">Inglés</button>
+        <button type="button" data-lang="pt" aria-pressed="false">Portugués</button>
+      </div>
+      <label for="category">Categoría</label>
+      <select id="category"><option value="all">Todas las categorías</option></select>
+    </section>
+    <p class="count" id="count" role="status" aria-live="polite">Cargando fichas…</p>
+    <div class="cards" id="results"></div>
+    <button type="button" class="more" id="more" hidden>Mostrar más fichas</button>
+    <p class="notice">Las fichas corresponden al idioma y la presentación indicados. Consultá la disponibilidad y la versión del producto en el mercado donde vayas a compartirlas.</p>
+  </main>
+  <script src="/fichas-tecnicas.js?v=2" defer></script>
+</body>
+</html>
