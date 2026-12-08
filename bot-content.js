@@ -1898,8 +1898,7 @@
     "phrases": ["quiero ver las fichas técnicas", "dónde están las fichas técnicas", "buscar ficha de producto", "fichas en italiano", "fichas en inglés", "fichas en portugués"],
     "keywords": ["fichas tecnicas", "documentacion tecnica", "fichas de producto"],
     "blocks": [
-      {"type": "text", "content": "Buscá la ficha por nombre de producto. Si necesitás otra versión, entrá en Otros idiomas."},
-      {"type": "link", "title": "Buscar fichas técnicas", "url": "/fichas-tecnicas.html", "description": "Filtrá por producto, idioma o categoría; mirá, compartí o descargá la ficha.", "actionLabel": "Abrir biblioteca", "resourceKind": "ficha-tecnica"}
+      {"type": "text", "content": "Escribí el nombre del producto, por ejemplo Collagen+, LifePak o LumiSpa. Iris te muestra la ficha y los otros idiomas si están disponibles."}
     ],
     "sourceFlow": "FICHAS TECNICAS",
     "hidden": true

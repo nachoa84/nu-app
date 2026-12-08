@@ -121,7 +121,7 @@ function isBotResponseSaveable(message) {
   if (!message || typeof message !== "object") return false;
 
   const blocks = Array.isArray(message.blocks) ? message.blocks.filter(Boolean) : [];
-  const hasResource = blocks.some(block => ["document", "link", "media"].includes(block?.type));
+  const hasResource = blocks.some(block => ["document", "link", "media", "ficha", "ficha-folder"].includes(block?.type));
   const hasTopic = Boolean(message.topicId);
   const plainText = normalizeBotText(botMessagePlainText(message));
 
@@ -233,6 +233,18 @@ function botMessagePlainText(message) {
       const title = block.title || "Enlace";
       const url = block.url || "";
       chunks.push(`${title}${url ? `\n${url}` : ""}`);
+      return;
+    }
+
+    if (block.type === "ficha") {
+      chunks.push(`${block.title || "Ficha técnica"}\n${new URL(block.url, location.href).href}`);
+      return;
+    }
+
+    if (block.type === "ficha-folder") {
+      (block.items || []).forEach(item => {
+        if (item?.url) chunks.push(`${item.title || "Ficha técnica"} (${item.languageLabel || "otro idioma"})\n${new URL(item.url, location.href).href}`);
+      });
       return;
     }
 
@@ -351,6 +363,7 @@ function botResourceRoutineDay(block) {
 }
 
 function botResourceKindLabel(block) {
+  if (block.type === "ficha") return "Ficha técnica";
   if (block.type === "document") return "Documento";
   if (block.resourceKind === "ficha-tecnica") return "Ficha técnica";
   if (block.type === "download-image") return "Guía visual";
@@ -925,6 +938,65 @@ function openOpportunityPreview(items, options = {}) {
 function createBotResourceCard(block) {
   if (!block) return null;
 
+  if (block.type === "ficha") {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "bot-resource-card bot-resource-document";
+    const icon = document.createElement("span");
+    icon.className = "bot-resource-icon";
+    icon.innerHTML = ICONS.folder;
+    const copy = document.createElement("span");
+    copy.className = "bot-resource-copy";
+    const kind = document.createElement("small");
+    kind.textContent = "FICHA TÉCNICA";
+    const title = document.createElement("strong");
+    title.textContent = block.title || "Ver ficha";
+    copy.append(kind, title);
+    if (block.description) {
+      const description = document.createElement("span");
+      description.textContent = block.description;
+      copy.append(description);
+    }
+    const arrow = document.createElement("span");
+    arrow.className = "bot-resource-arrow";
+    arrow.innerHTML = ICONS.arrow;
+    card.append(icon, copy, arrow);
+    card.onclick = () => window.IrisFichaViewer?.open(block);
+    return card;
+  }
+
+  if (block.type === "ficha-folder") {
+    const folder = document.createElement("details");
+    folder.className = "bot-ficha-folder";
+    const summary = document.createElement("summary");
+    summary.className = "bot-resource-card";
+    const icon = document.createElement("span");
+    icon.className = "bot-resource-icon";
+    icon.innerHTML = ICONS.folder;
+    const copy = document.createElement("span");
+    copy.className = "bot-resource-copy";
+    const title = document.createElement("strong");
+    title.textContent = block.title || "Otros idiomas";
+    copy.append(title);
+    if (block.description) {
+      const description = document.createElement("span");
+      description.textContent = block.description;
+      copy.append(description);
+    }
+    const arrow = document.createElement("span");
+    arrow.className = "bot-resource-arrow";
+    arrow.textContent = "⌄";
+    summary.append(icon, copy, arrow);
+    const items = document.createElement("div");
+    items.className = "bot-ficha-folder-items";
+    (block.items || []).forEach(item => {
+      const card = createBotResourceCard(item);
+      if (card) items.append(card);
+    });
+    folder.append(summary, items);
+    return folder;
+  }
+
   if (block.type === "opportunity-gallery") {
     const button = document.createElement("button");
     button.type = "button";
@@ -957,6 +1029,20 @@ function createBotResourceCard(block) {
 
 
   if (block.type === "link") {
+    if (block.resourceKind === "ficha-tecnica" && block.url?.includes("doc=")) {
+      const pdf = new URL(block.url, location.href).searchParams.get("doc");
+      if (pdf?.startsWith("/assets/iris/fichas-tecnicas/") && pdf.endsWith(".pdf")) {
+        return createBotResourceCard({ type: "ficha", title: block.title, description: block.description, url: pdf });
+      }
+    }
+    if (block.resourceKind === "ficha-tecnica" && block.url?.startsWith("/fichas-tecnicas.html")) {
+      const prompt = document.createElement("button");
+      prompt.type = "button";
+      prompt.className = "bot-resource-card bot-resource-document";
+      prompt.textContent = "Escribí el nombre del producto para ver su ficha";
+      prompt.onclick = () => document.getElementById("botInput")?.focus();
+      return prompt;
+    }
     const card = document.createElement("a");
     card.className = "bot-resource-card bot-resource-link";
     card.href = block.url || "#";
@@ -1734,11 +1820,21 @@ async function resolveBotFichaAnswer(query, search, winner) {
     normalizeBotText(doc.title).includes(product)
   );
   const productTerms = product.split(" ").filter(term => term.length > 1);
-  const matches = exact.length ? exact : partial.length ? partial : documents.filter(doc => {
+  let matches = exact.length ? exact : partial.length ? partial : documents.filter(doc => {
     const titleTerms = normalizeBotText(doc.title).split(" ");
     return productTerms.every(term => titleTerms.includes(term));
   });
   if (!matches.length) return null;
+
+  // A short search such as "collagen+" can match a different product with the
+  // same ingredient in its name. Prefer the Spanish product's exact title for
+  // the other-language versions when that title exists in the catalog.
+  if (!exact.length && matches.some(doc => doc.language === "es-AR")) {
+    const spanishTitle = normalizeBotText(matches.find(doc => doc.language === "es-AR").title);
+    if (matches.some(doc => doc.language !== "es-AR" && normalizeBotText(doc.title) === spanishTitle)) {
+      matches = matches.filter(doc => normalizeBotText(doc.title) === spanishTitle);
+    }
+  }
 
   const label = { "es-AR": "Español", en: "Inglés", it: "Italiano", pt: "Portugués" };
   const primaryLanguage = requestedLanguage || "es-AR";
@@ -1753,25 +1849,29 @@ async function resolveBotFichaAnswer(query, search, winner) {
   const blocks = [
     { type: "text", content: note },
     ...primary.slice(0, 4).map(doc => ({
-      type: "link",
+      type: "ficha",
       title: doc.title,
       description: [doc.language === "es-AR" ? "" : label[doc.language] || doc.language, doc.availabilityNote].filter(Boolean).join(" · "),
-      resourceKind: "ficha-tecnica",
-      url: `/fichas-tecnicas.html?q=${encodeURIComponent(doc.title)}&doc=${encodeURIComponent(doc.url)}`
+      language: doc.language,
+      languageLabel: label[doc.language],
+      url: doc.url
     }))
   ];
+  const asFicha = doc => ({
+    type: "ficha", title: doc.title,
+    description: [label[doc.language], doc.availabilityNote].filter(Boolean).join(" · "),
+    language: doc.language, languageLabel: label[doc.language], url: doc.url
+  });
   if (primary.length > 4) blocks.push({
-    type: "link", title: `Ver todas las fichas en ${label[primaryLanguage]}`,
-    resourceKind: "ficha-tecnica",
-    url: `/fichas-tecnicas.html?q=${encodeURIComponent(product)}&lang=${encodeURIComponent(primaryLanguage)}`
+    type: "ficha-folder", title: "Más fichas", items: primary.slice(4).map(asFicha)
   });
   if (secondary.length) blocks.push({
-    type: "link", title: primary.length ? "Ver opciones en otros idiomas" : "Ver fichas en otros idiomas",
+    type: "ficha-folder",
+    title: "Otros idiomas",
     description: [...new Set(secondary.map(doc => label[doc.language] || doc.language))].join(" · "),
-    resourceKind: "ficha-tecnica",
-    url: `/fichas-tecnicas.html?q=${encodeURIComponent(product)}&lang=all`
+    items: secondary.map(asFicha)
   });
-  return { topicId: "fichas-tecnicas", topicTitle: "Fichas técnicas", blocks };
+  return { topicId: `ficha-${product.replace(/\s+/g, "-")}`, topicTitle: "Fichas técnicas", blocks };
 }
 
 async function resolveBotAnswer(q) {
