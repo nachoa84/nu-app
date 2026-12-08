@@ -136,7 +136,7 @@
       fragment.append(card);
     }
     results.replaceChildren(fragment);
-    count.textContent = `${filtered.length} ${filtered.length === 1 ? "ficha disponible" : "fichas disponibles"}`;
+    count.textContent = `${filtered.length} ${filtered.length === 1 ? "ficha encontrada" : "fichas encontradas"}`;
     if (!filtered.length) results.append(element("p", "No encontramos fichas con esos filtros. Probá con otro nombre o idioma.", "empty"));
     more.hidden = filtered.length <= shown;
   }
