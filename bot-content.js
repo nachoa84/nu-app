@@ -1898,7 +1898,7 @@
     "phrases": ["quiero ver las fichas técnicas", "dónde están las fichas técnicas", "buscar ficha de producto", "fichas en italiano", "fichas en inglés", "fichas en portugués"],
     "keywords": ["fichas tecnicas", "documentacion tecnica", "fichas de producto"],
     "blocks": [
-      {"type": "text", "content": "Buscá la ficha de un producto y elegí el idioma que necesitás: español de Argentina, italiano, inglés o portugués."},
+      {"type": "text", "content": "Buscá por nombre de producto. Primero vas a ver las fichas de Argentina en español; los demás están en Otros idiomas."},
       {"type": "link", "title": "Buscar fichas técnicas", "url": "/fichas-tecnicas.html", "description": "Filtrá por producto, idioma o categoría; mirá, compartí o descargá la ficha.", "actionLabel": "Abrir biblioteca", "resourceKind": "ficha-tecnica"}
     ],
     "sourceFlow": "FICHAS TECNICAS",

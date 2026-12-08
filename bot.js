@@ -1718,8 +1718,13 @@ async function resolveBotFichaAnswer(query, search, winner) {
   const asksForFicha = /\b(fichas?|pips?|documentacion tecnica)\b/.test(normalized);
   if (winner && !asksForFicha) return null;
 
+  const requestedLanguage = search.explicitCountry === "Argentina" ? "es-AR"
+    : /\b(italiano|italiana|italia)\b/.test(normalized) ? "it"
+    : /\b(ingles|english)\b/.test(normalized) ? "en"
+    : /\b(portugues|portuguesa|portugal)\b/.test(normalized) ? "pt"
+    : null;
   const product = removeBotCountryFromQuery(normalized, search.explicitCountry)
-    .replace(/\b(fichas?|tecnicas?|pips?|de|del|producto|documentacion|quiero|ver|buscar|necesito|la|el|una|un)\b/g, " ")
+    .replace(/\b(fichas?|tecnicas?|pips?|de|del|producto|documentacion|quiero|ver|buscar|necesito|la|el|una|un|italiano|italiana|italia|ingles|english|portugues|portuguesa|portugal)\b/g, " ")
     .replace(/\s+/g, " ").trim();
   if (product.length < 4) return null;
 
@@ -1735,23 +1740,19 @@ async function resolveBotFichaAnswer(query, search, winner) {
   });
   if (!matches.length) return null;
 
-  const requestedLanguage = search.explicitCountry === "Argentina" ? "es-AR" : null;
-  const available = requestedLanguage
-    ? matches.filter(doc => doc.language === requestedLanguage)
-    : matches;
-  const selected = available.length ? available : matches;
-  const preferred = selected.sort((a, b) =>
-    Number(b.language === "es-AR") - Number(a.language === "es-AR")
-  );
   const label = { "es-AR": "Argentina · Español", en: "Inglés", it: "Italiano", pt: "Portugués" };
-  const missingArgentina = !matches.some(doc => doc.language === "es-AR");
+  const primaryLanguage = requestedLanguage || "es-AR";
+  const primary = matches.filter(doc => doc.language === primaryLanguage);
+  const secondary = matches.filter(doc => doc.language !== primaryLanguage);
   const productTitle = exact[0]?.title || product;
-  const note = missingArgentina
-    ? `Encontré fichas de ${productTitle} en otros idiomas. La ficha de la presentación argentina todavía no está cargada.`
-    : `Encontré ${matches.length === 1 ? "esta ficha" : "estas fichas"} de ${productTitle}. Abrí la que necesites para verla, compartirla o descargarla.`;
+  const note = primary.length
+    ? `Encontré ${primary.length === 1 ? "una ficha" : "fichas"} de ${productTitle} en ${label[primaryLanguage]}. Podés ${primary.length === 1 ? "verla, compartirla o descargarla" : "verlas, compartirlas o descargarlas"}.`
+    : primaryLanguage === "es-AR"
+      ? `La ficha de ${productTitle} para Argentina todavía no está cargada. Hay versiones en otros idiomas.`
+      : `No encontré la ficha de ${productTitle} en ${label[primaryLanguage]}. Hay versiones en otros idiomas.`;
   const blocks = [
     { type: "text", content: note },
-    ...preferred.slice(0, 5).map(doc => ({
+    ...primary.slice(0, 4).map(doc => ({
       type: "link",
       title: doc.title,
       description: [label[doc.language] || doc.language, doc.availabilityNote].filter(Boolean).join(" · "),
@@ -1759,10 +1760,16 @@ async function resolveBotFichaAnswer(query, search, winner) {
       url: `/fichas-tecnicas.html?q=${encodeURIComponent(doc.title)}&doc=${encodeURIComponent(doc.url)}`
     }))
   ];
-  if (matches.length > 5) blocks.push({
-    type: "link", title: "Ver todas las fichas encontradas",
+  if (primary.length > 4) blocks.push({
+    type: "link", title: `Ver todas las fichas en ${label[primaryLanguage]}`,
     resourceKind: "ficha-tecnica",
-    url: `/fichas-tecnicas.html?q=${encodeURIComponent(product)}`
+    url: `/fichas-tecnicas.html?q=${encodeURIComponent(product)}&lang=${encodeURIComponent(primaryLanguage)}`
+  });
+  if (secondary.length) blocks.push({
+    type: "link", title: primary.length ? "Ver opciones en otros idiomas" : "Ver fichas en otros idiomas",
+    description: [...new Set(secondary.map(doc => label[doc.language] || doc.language))].join(" · "),
+    resourceKind: "ficha-tecnica",
+    url: `/fichas-tecnicas.html?q=${encodeURIComponent(product)}&lang=all`
   });
   return { topicId: "fichas-tecnicas", topicTitle: "Fichas técnicas", blocks };
 }

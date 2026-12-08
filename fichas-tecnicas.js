@@ -3,7 +3,9 @@
   const search = document.getElementById("search");
   const category = document.getElementById("category");
   const filters = document.querySelectorAll("[data-lang]");
+  const otherLanguages = document.getElementById("other-languages");
   const count = document.getElementById("count");
+  const suggestions = document.getElementById("suggestions");
   const results = document.getElementById("results");
   const more = document.getElementById("more");
   const viewer = document.getElementById("viewer");
@@ -16,7 +18,7 @@
   const shareStatus = document.getElementById("share-status");
   const labels = { "es-AR": "Argentina · Español", it: "Italiano", en: "Inglés", pt: "Portugués" };
   let documents = [];
-  let language = "all";
+  let language = "es-AR";
   let shown = 30;
   let currentDocument = null;
   let previousFocus = null;
@@ -104,13 +106,24 @@
     else hideViewer();
   });
 
+  function selectLanguage(nextLanguage, shouldRender = true) {
+    language = nextLanguage;
+    filters.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.lang === language)));
+    otherLanguages.open = language !== "es-AR";
+    shown = 30;
+    if (shouldRender) render();
+  }
+
   function render() {
     const query = normalize(search.value.trim());
     const selectedCategory = category.value;
-    const filtered = documents.filter(doc =>
-      (language === "all" || doc.language === language) &&
+    const queryMatches = documents.filter(doc =>
       (selectedCategory === "all" || doc.category === selectedCategory) &&
       normalize(`${doc.title} ${doc.category} ${labels[doc.language]}`).includes(query)
+    );
+    const filtered = queryMatches.filter(doc => language === "all" || doc.language === language);
+    if (language === "all") filtered.sort((a, b) =>
+      Number(b.language === "es-AR") - Number(a.language === "es-AR")
     );
     const fragment = document.createDocumentFragment();
     for (const doc of filtered.slice(0, shown)) {
@@ -136,22 +149,39 @@
       fragment.append(card);
     }
     results.replaceChildren(fragment);
-    count.textContent = `${filtered.length} ${filtered.length === 1 ? "ficha encontrada" : "fichas encontradas"}`;
-    if (!filtered.length) results.append(element("p", "No encontramos fichas con esos filtros. Probá con otro nombre o idioma.", "empty"));
+    const alternatives = language === "es-AR" && query && !filtered.length
+      ? queryMatches.filter(doc => doc.language !== "es-AR")
+      : [];
+    suggestions.hidden = !alternatives.length;
+    suggestions.replaceChildren();
+    if (alternatives.length) {
+      suggestions.append(element("p", "No hay ficha argentina para esta búsqueda. Encontré versiones en otros idiomas:"));
+      const choices = element("div", undefined, "filters");
+      for (const code of ["it", "en", "pt"]) {
+        const available = alternatives.filter(doc => doc.language === code);
+        if (!available.length) continue;
+        const choice = element("button", `${labels[code]} (${available.length})`);
+        choice.type = "button";
+        choice.addEventListener("click", () => selectLanguage(code));
+        choices.append(choice);
+      }
+      suggestions.append(choices);
+    }
+    count.textContent = alternatives.length
+      ? "Sin ficha argentina para esta búsqueda"
+      : `${filtered.length} ${filtered.length === 1 ? "ficha encontrada" : "fichas encontradas"}`;
+    if (!filtered.length && !alternatives.length) results.append(element("p", "No encontramos fichas con esos filtros. Probá con otro nombre o idioma.", "empty"));
     more.hidden = filtered.length <= shown;
   }
 
   filters.forEach(button => button.addEventListener("click", () => {
-    language = button.dataset.lang;
-    filters.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-    shown = 30;
-    render();
+    selectLanguage(button.dataset.lang);
   }));
   search.addEventListener("input", () => { shown = 30; render(); });
   category.addEventListener("change", () => { shown = 30; render(); });
   more.addEventListener("click", () => { shown += 30; render(); });
 
-  fetch("/fichas-tecnicas-catalog.json?v=3")
+  fetch("/fichas-tecnicas-catalog.json?v=4")
     .then(response => {
       if (!response.ok) throw new Error("Catálogo no disponible");
       return response.json();
@@ -163,8 +193,12 @@
         option.value = name;
         category.append(option);
       }
-      render();
       const requestedDoc = documents.find(doc => doc.url === initialQuery.get("doc"));
+      const requestedLanguage = requestedDoc?.language || initialQuery.get("lang");
+      if (["all", "es-AR", "it", "en", "pt"].includes(requestedLanguage)) {
+        selectLanguage(requestedLanguage, false);
+      }
+      render();
       if (requestedDoc) openViewer(requestedDoc);
     })
     .catch(() => { count.textContent = "No pudimos cargar las fichas. Volvé a intentar más tarde."; });
