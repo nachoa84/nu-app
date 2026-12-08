@@ -4,6 +4,7 @@
   const category = document.getElementById("category");
   const filters = document.querySelectorAll("[data-lang]");
   const otherLanguages = document.getElementById("other-languages");
+  const resetLanguage = document.getElementById("reset-language");
   const count = document.getElementById("count");
   const suggestions = document.getElementById("suggestions");
   const results = document.getElementById("results");
@@ -16,7 +17,7 @@
   const viewerDownload = document.getElementById("viewer-download");
   const viewerExternal = document.getElementById("viewer-external");
   const shareStatus = document.getElementById("share-status");
-  const labels = { "es-AR": "Argentina · Español", it: "Italiano", en: "Inglés", pt: "Portugués" };
+  const labels = { "es-AR": "Español", it: "Italiano", en: "Inglés", pt: "Portugués" };
   let documents = [];
   let language = "es-AR";
   let shown = 30;
@@ -38,7 +39,7 @@
   function showViewer(doc) {
     if (viewer.hidden) previousFocus = document.activeElement;
     currentDocument = doc;
-    viewerTitle.textContent = `${doc.title} · ${labels[doc.language]}`;
+    viewerTitle.textContent = doc.language === "es-AR" ? doc.title : `${doc.title} · ${labels[doc.language]}`;
     viewerFrame.title = `Ficha técnica: ${doc.title}`;
     viewerFrame.src = doc.url;
     viewerDownload.href = doc.url;
@@ -110,6 +111,7 @@
     language = nextLanguage;
     filters.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.lang === language)));
     otherLanguages.open = language !== "es-AR";
+    resetLanguage.hidden = language === "es-AR";
     shown = 30;
     if (shouldRender) render();
   }
@@ -129,7 +131,7 @@
     for (const doc of filtered.slice(0, shown)) {
       const card = element("article", undefined, "card");
       const title = element("h2", doc.title);
-      const meta = element("div", `${labels[doc.language]} · ${doc.category}`, "meta");
+      const meta = element("div", doc.language === "es-AR" ? doc.category : `${labels[doc.language]} · ${doc.category}`, "meta");
       if (doc.availabilityNote) meta.append(element("span", ` · ${doc.availabilityNote}`));
       const actions = element("div", undefined, "actions");
       const view = element("button", "Ver ficha");
@@ -155,7 +157,7 @@
     suggestions.hidden = !alternatives.length;
     suggestions.replaceChildren();
     if (alternatives.length) {
-      suggestions.append(element("p", "No hay ficha argentina para esta búsqueda. Encontré versiones en otros idiomas:"));
+      suggestions.append(element("p", "No encontré esta ficha en español. Hay versiones en otros idiomas:"));
       const choices = element("div", undefined, "filters");
       for (const code of ["it", "en", "pt"]) {
         const available = alternatives.filter(doc => doc.language === code);
@@ -168,7 +170,7 @@
       suggestions.append(choices);
     }
     count.textContent = alternatives.length
-      ? "Sin ficha argentina para esta búsqueda"
+      ? "Sin ficha en español para esta búsqueda"
       : `${filtered.length} ${filtered.length === 1 ? "ficha encontrada" : "fichas encontradas"}`;
     if (!filtered.length && !alternatives.length) results.append(element("p", "No encontramos fichas con esos filtros. Probá con otro nombre o idioma.", "empty"));
     more.hidden = filtered.length <= shown;
@@ -177,6 +179,7 @@
   filters.forEach(button => button.addEventListener("click", () => {
     selectLanguage(button.dataset.lang);
   }));
+  resetLanguage.addEventListener("click", () => selectLanguage("es-AR"));
   search.addEventListener("input", () => { shown = 30; render(); });
   category.addEventListener("change", () => { shown = 30; render(); });
   more.addEventListener("click", () => { shown += 30; render(); });

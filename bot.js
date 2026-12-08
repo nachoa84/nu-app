@@ -1740,22 +1740,22 @@ async function resolveBotFichaAnswer(query, search, winner) {
   });
   if (!matches.length) return null;
 
-  const label = { "es-AR": "Argentina · Español", en: "Inglés", it: "Italiano", pt: "Portugués" };
+  const label = { "es-AR": "Español", en: "Inglés", it: "Italiano", pt: "Portugués" };
   const primaryLanguage = requestedLanguage || "es-AR";
   const primary = matches.filter(doc => doc.language === primaryLanguage);
   const secondary = matches.filter(doc => doc.language !== primaryLanguage);
   const productTitle = exact[0]?.title || product;
   const note = primary.length
-    ? `Encontré ${primary.length === 1 ? "una ficha" : "fichas"} de ${productTitle} en ${label[primaryLanguage]}. Podés ${primary.length === 1 ? "verla, compartirla o descargarla" : "verlas, compartirlas o descargarlas"}.`
+    ? `Encontré ${primary.length === 1 ? "una ficha" : "fichas"} de ${productTitle}${primaryLanguage === "es-AR" ? "" : ` en ${label[primaryLanguage]}`}. Podés ${primary.length === 1 ? "verla, compartirla o descargarla" : "verlas, compartirlas o descargarlas"}.`
     : primaryLanguage === "es-AR"
-      ? `La ficha de ${productTitle} para Argentina todavía no está cargada. Hay versiones en otros idiomas.`
+      ? `La ficha de ${productTitle} en español todavía no está cargada. Hay versiones en otros idiomas.`
       : `No encontré la ficha de ${productTitle} en ${label[primaryLanguage]}. Hay versiones en otros idiomas.`;
   const blocks = [
     { type: "text", content: note },
     ...primary.slice(0, 4).map(doc => ({
       type: "link",
       title: doc.title,
-      description: [label[doc.language] || doc.language, doc.availabilityNote].filter(Boolean).join(" · "),
+      description: [doc.language === "es-AR" ? "" : label[doc.language] || doc.language, doc.availabilityNote].filter(Boolean).join(" · "),
       resourceKind: "ficha-tecnica",
       url: `/fichas-tecnicas.html?q=${encodeURIComponent(doc.title)}&doc=${encodeURIComponent(doc.url)}`
     }))

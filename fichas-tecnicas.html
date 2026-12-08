@@ -23,9 +23,11 @@
     .filters { display:flex; flex-wrap:wrap; gap:8px; margin:15px 0; }
     .filters button,.more { cursor:pointer; border:1px solid var(--line); background:white; color:var(--ink); font:inherit; padding:9px 13px; border-radius:12px; }
     .filters button[aria-pressed="true"] { background:var(--blue); border-color:var(--blue); color:white; }
-    .other-languages { margin:0 0 16px; }
+    .other-languages { margin:14px 0 16px; }
     .other-languages summary { width:max-content; cursor:pointer; color:var(--blue); font-weight:650; }
     .other-languages .filters { margin:10px 0 0; }
+    .reset-language { border:0; padding:0; margin:0 0 16px; background:none; color:var(--blue); font:inherit; font-weight:650; cursor:pointer; }
+    .reset-language[hidden] { display:none; }
     .suggestions[hidden] { display:none; }
     .suggestions { background:#eef5ff; border:1px solid #c9dcf7; border-radius:12px; padding:14px; margin:0 0 14px; }
     .suggestions p { margin:0 0 9px; }
@@ -61,22 +63,20 @@
 <body>
   <header><a class="back-iris" href="/">← Volver a Iris</a><br><small>Nu Comunidad</small><h1>Fichas técnicas</h1></header>
   <main>
-    <p class="intro">Buscá la ficha del producto. Primero vas a ver las de Argentina en español; si necesitás otro idioma, podés elegirlo abajo.</p>
+    <p class="intro">Buscá la ficha del producto para verla, compartirla o descargarla.</p>
     <section class="controls" aria-label="Buscar fichas">
       <label for="search">Buscar producto</label>
       <input id="search" type="search" placeholder="Por ejemplo, Collagen, LumiSpa o LifePak" autocomplete="off">
-      <div class="filters" role="group" aria-label="Idioma principal">
-        <button type="button" data-lang="es-AR" aria-pressed="true">Argentina · Español</button>
-      </div>
       <details class="other-languages" id="other-languages">
         <summary>Otros idiomas</summary>
-        <div class="filters" role="group" aria-label="Otros idiomas">
+        <div class="filters" role="group" aria-label="Elegir idioma">
           <button type="button" data-lang="all" aria-pressed="false">Todos los idiomas</button>
           <button type="button" data-lang="it" aria-pressed="false">Italiano</button>
           <button type="button" data-lang="en" aria-pressed="false">Inglés</button>
           <button type="button" data-lang="pt" aria-pressed="false">Portugués</button>
         </div>
       </details>
+      <button type="button" class="reset-language" id="reset-language" hidden>← Volver a las fichas principales</button>
       <label for="category">Categoría</label>
       <select id="category"><option value="all">Todas las categorías</option></select>
     </section>
@@ -99,6 +99,6 @@
     <iframe id="viewer-frame" class="viewer-frame" title="Vista de la ficha técnica"></iframe>
     <div class="viewer-foot">Si el PDF no aparece en tu dispositivo, <a id="viewer-external" href="#" target="_blank" rel="noopener noreferrer">abrilo en el navegador</a>.</div>
   </section>
-  <script src="/fichas-tecnicas.js?v=6" defer></script>
+  <script src="/fichas-tecnicas.js?v=7" defer></script>
 </body>
 </html>
