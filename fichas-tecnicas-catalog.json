@@ -1177,6 +1177,34 @@
       "language": "es-AR",
       "url": "/assets/iris/fichas-tecnicas/es-ar/ageloc-tru-face-uplifting-rich-cream.pdf",
       "source": "nuskin_products/ageloc/ar-ageloc-tfeu-uplifting-cream-pip.pdf"
+    },
+    {
+      "title": "AHA Glycolic Cleanser",
+      "category": "Cuidado facial",
+      "language": "es-AR",
+      "url": "/assets/iris/fichas-tecnicas/es-ar/aha-glycolic-cleanser.pdf",
+      "source": "https://www.nuskin.com/content/dam/office/s_america/shared/es/nuskin_products/aha-glycolic-cleanser-ar-cl.pdf"
+    },
+    {
+      "title": "Nu Skin Suero de Niacinamida",
+      "category": "Cuidado facial",
+      "language": "es-AR",
+      "url": "/assets/iris/fichas-tecnicas/es-ar/niacinamide-serum.pdf",
+      "source": "https://www.nuskin.com/content/dam/office/s_america/shared/es/nuskin_products/nu-skin-niacinamide-serum-ar-cl.pdf"
+    },
+    {
+      "title": "Crema en gel con HA y Vitamina A",
+      "category": "Cuidado facial",
+      "language": "es-AR",
+      "url": "/assets/iris/fichas-tecnicas/es-ar/ha-vitamina-a-gel-cream.pdf",
+      "source": "https://www.nuskin.com/content/dam/office/s_america/shared/es/nuskin_products/ha-and-vitamin-a-gel-cream-ar-cl.pdf"
+    },
+    {
+      "title": "Scion Brightening Skin Lotion",
+      "category": "Cuidado corporal",
+      "language": "es-AR",
+      "url": "/assets/iris/fichas-tecnicas/es-ar/scion-brightening-skin-lotion.pdf",
+      "source": "https://media.nuskin.com/asset/9ca38f7c-c40f-4ac1-8697-1286dfe09f5b/scion-brightening-skin-lotion-pip_AR-CL-MX.pdf"
     }
   ]
 }

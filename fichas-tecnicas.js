@@ -184,7 +184,7 @@
   category.addEventListener("change", () => { shown = 30; render(); });
   more.addEventListener("click", () => { shown += 30; render(); });
 
-  fetch("/fichas-tecnicas-catalog.json?v=4")
+  fetch("/fichas-tecnicas-catalog.json?v=5")
     .then(response => {
       if (!response.ok) throw new Error("Catálogo no disponible");
       return response.json();
