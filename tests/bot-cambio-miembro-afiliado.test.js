@@ -48,7 +48,7 @@ test("la guía es la imagen JPEG original y se ofrece para descargar", () => {
   assert.ok(image.length > 100_000);
 });
 
-test("las formas habituales de preguntar encuentran la guía correcta", () => {
+test("las formas habituales de preguntar encuentran la guía correcta", async () => {
   const iris = loadIris();
   const topic = iris.window.BotContent.find(item => item.id === "cambio-miembro-afiliado");
   assert.equal(1 + topic.aliases.length + topic.phrases.length, 5);
@@ -70,11 +70,11 @@ test("las formas habituales de preguntar encuentran la guía correcta", () => {
   ];
 
   for (const query of queries) {
-    assert.equal(iris.resolveBotAnswer(query).topicId, "cambio-miembro-afiliado", query);
+    assert.equal((await iris.resolveBotAnswer(query)).topicId, "cambio-miembro-afiliado", query);
   }
 });
 
-test("los comandos cercanos conservan su respuesta original", () => {
+test("los comandos cercanos conservan su respuesta original", async () => {
   const iris = loadIris();
   const expected = new Map([
     ["crear nuevo id", "crear-nuevo-id"],
@@ -84,7 +84,7 @@ test("los comandos cercanos conservan su respuesta original", () => {
   ]);
 
   for (const [query, topicId] of expected) {
-    assert.equal(iris.resolveBotAnswer(query).topicId, topicId, query);
+    assert.equal((await iris.resolveBotAnswer(query)).topicId, topicId, query);
   }
 });
 
@@ -99,5 +99,40 @@ test("la nueva guía no duplica comandos exactos de otros temas", () => {
     const otherTerms = [other.command, ...(other.commands || []), ...(other.aliases || []), ...(other.phrases || [])]
       .map(iris.normalizeBotText);
     assert.ok(!otherTerms.some(term => terms.includes(term)), other.id);
+  }
+});
+
+test("las dos guías nuevas usan las imágenes enviadas y se pueden descargar", () => {
+  const iris = loadIris();
+  for (const [topicId, filename] of [
+    ["cambio-cliente-miembro-colombia", "cambio-cliente-miembro-colombia.jpg"],
+    ["verificar-datos-cuenta", "verificar-email-telefono.jpg"]
+  ]) {
+    const topic = iris.window.BotContent.find(item => item.id === topicId);
+    assert.ok(topic, topicId);
+    const guide = topic.blocks.find(block => block.type === "download-image");
+    assert.equal(guide.src, `/assets/iris/tramites/${filename}`);
+    assert.equal(guide.mediaType, "image");
+    const image = fs.readFileSync(path.join(root, "assets/iris/tramites", filename));
+    assert.equal(image.subarray(0, 3).toString("hex"), "ffd8ff");
+    assert.ok(image.length > 50_000);
+  }
+});
+
+test("las búsquedas planteadas por las imágenes encuentran la guía correspondiente", async () => {
+  const iris = loadIris();
+  const queries = new Map([
+    ["cambio cliente miembro", "cambio-cliente-miembro-colombia"],
+    ["¿Cómo realizar un cambio de Cliente a Miembro en la página de Nu Skin?", "cambio-cliente-miembro-colombia"],
+    ["pasar de cliente a miembro en Colombia", "cambio-cliente-miembro-colombia"],
+    ["hazte miembro en colombia", "cambio-cliente-miembro-colombia"],
+    ["¿Cómo verificar tus datos?", "verificar-datos-cuenta"],
+    ["verifica tu email y teléfono", "verificar-datos-cuenta"],
+    ["verificar correo electrónico y teléfono", "verificar-datos-cuenta"],
+    ["verificar número de teléfono", "verificar-datos-cuenta"],
+    ["pasar de miembro a afiliado de marca", "cambio-miembro-afiliado"]
+  ]);
+  for (const [query, topicId] of queries) {
+    assert.equal((await iris.resolveBotAnswer(query)).topicId, topicId, query);
   }
 });

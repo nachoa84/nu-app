@@ -2621,6 +2621,66 @@
       }
     ],
     "sourceFlow": "CAMBIO MIEMBRO A AFILIADO DE MARCA"
+  },
+  {
+    "id": "cambio-cliente-miembro-colombia",
+    "title": "Cambio de cliente a miembro · Colombia",
+    "command": "cambio cliente miembro",
+    "aliases": [
+      "cliente a miembro",
+      "pasar de cliente a miembro",
+      "como realizar un cambio de cliente a miembro",
+      "hazte miembro en colombia"
+    ],
+    "phrases": [],
+    "keywords": ["cambio de cliente a miembro", "hacerte miembro", "link de membresia", "patrocinador", "colombia"],
+    "country": "Colombia",
+    "blocks": [
+      {
+        "type": "text",
+        "content": "Esta guía muestra cómo pasar una cuenta de Cliente a Miembro en la página de Nu Skin para Colombia. El patrocinador debe enviar el enlace de membresía y acompañar al cliente durante el proceso. Abrí la imagen para verla en grande y descargarla."
+      },
+      {
+        "type": "download-image",
+        "title": "Guía · De cliente a miembro (Colombia)",
+        "description": "Paso a paso para cambiar la cuenta con ayuda del patrocinador.",
+        "src": "/assets/iris/tramites/cambio-cliente-miembro-colombia.jpg",
+        "filename": "guia-cambio-cliente-miembro-colombia.jpg",
+        "mediaType": "image",
+        "resourceKind": "guide",
+        "country": "Colombia"
+      }
+    ],
+    "sourceFlow": "CAMBIO CLIENTE A MIEMBRO COLOMBIA"
+  },
+  {
+    "id": "verificar-datos-cuenta",
+    "title": "Cómo verificar tus datos · Email y teléfono",
+    "command": "verificar tus datos",
+    "aliases": [
+      "verificar email y telefono",
+      "verificar correo y telefono",
+      "verificar mi correo electronico",
+      "verificar mi numero de telefono"
+    ],
+    "phrases": [],
+    "keywords": ["verificacion de datos", "verificar email", "verificar telefono", "verificar cuenta", "codigo de verificacion", "mi perfil"],
+    "blocks": [
+      {
+        "type": "text",
+        "content": "Te comparto la guía para verificar el correo electrónico y el número de teléfono de tu cuenta de Nu Skin desde Mi Perfil. Abrí la imagen para verla en grande y descargarla."
+      },
+      {
+        "type": "download-image",
+        "title": "Guía · Verificar email y teléfono",
+        "description": "Pasos para confirmar tus datos con los códigos recibidos por email y SMS.",
+        "src": "/assets/iris/tramites/verificar-email-telefono.jpg",
+        "filename": "guia-verificar-email-telefono.jpg",
+        "mediaType": "image",
+        "resourceKind": "guide"
+      }
+    ],
+    "sourceFlow": "VERIFICAR EMAIL Y TELÉFONO"
   }
 ];
 
@@ -2639,6 +2699,16 @@
     "command": "cambio miembro afiliado",
     "topicId": "cambio-miembro-afiliado",
     "label": "De miembro a afiliado de marca"
+  },
+  {
+    "command": "cambio cliente miembro",
+    "topicId": "cambio-cliente-miembro-colombia",
+    "label": "De cliente a miembro · Colombia"
+  },
+  {
+    "command": "verificar tus datos",
+    "topicId": "verificar-datos-cuenta",
+    "label": "Verificar email y teléfono"
   },
   {
     "command": "primera venta",
