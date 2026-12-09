@@ -1802,7 +1802,9 @@ function loadBotFichasCatalog() {
 async function resolveBotFichaAnswer(query, search, winner) {
   const normalized = normalizeBotText(query);
   const asksForFicha = /\b(fichas?|pips?|documentacion tecnica)\b/.test(normalized);
-  if (winner && !asksForFicha) return null;
+  // A bare product name can rank the generic fichas topic first. In that case
+  // look up the product instead of replying with a prompt to type its name.
+  if (winner && winner.id !== "fichas-tecnicas" && !asksForFicha) return null;
 
   const requestedLanguage = search.explicitCountry === "Argentina" ? "es-AR"
     : /\b(italiano|italiana|italia)\b/.test(normalized) ? "it"
