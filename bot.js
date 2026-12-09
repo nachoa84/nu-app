@@ -1802,17 +1802,13 @@ function loadBotFichasCatalog() {
 async function resolveBotFichaAnswer(query, search, winner) {
   const normalized = normalizeBotText(query);
   const asksForFicha = /\b(fichas?|pips?|documentacion tecnica)\b/.test(normalized);
-  // A bare product name can rank the generic fichas topic first. In that case
-  // look up the product instead of replying with a prompt to type its name.
-  if (winner && winner.id !== "fichas-tecnicas" && !asksForFicha) return null;
-
   const requestedLanguage = search.explicitCountry === "Argentina" ? "es-AR"
     : /\b(italiano|italiana|italia)\b/.test(normalized) ? "it"
     : /\b(ingles|english)\b/.test(normalized) ? "en"
     : /\b(portugues|portuguesa|portugal)\b/.test(normalized) ? "pt"
     : null;
   const product = removeBotCountryFromQuery(normalized, search.explicitCountry)
-    .replace(/\b(fichas?|tecnicas?|pips?|de|del|producto|documentacion|quiero|ver|buscar|necesito|la|el|una|un|italiano|italiana|italia|ingles|english|portugues|portuguesa|portugal)\b/g, " ")
+    .replace(/\b(fichas?|tecnicas?|pips?|de|del|en|producto|documentacion|quiero|ver|buscar|necesito|la|el|una|un|italiano|italiana|italia|ingles|english|portugues|portuguesa|portugal)\b/g, " ")
     .replace(/\s+/g, " ").trim();
   if (product.length < 4) return null;
 
@@ -1828,6 +1824,14 @@ async function resolveBotFichaAnswer(query, search, winner) {
   });
   if (!matches.length) return null;
 
+  // A product name alone should open its technical fichas even if another
+  // Iris topic ranks first. Keep other questions with that product on their
+  // normal route (for example, "cómo usar LumiSpa").
+  if (winner && winner.id !== "fichas-tecnicas" && !asksForFicha &&
+      (product !== normalized || (!exact.length && !matches.some(doc => doc.language === "es-AR")))) {
+    return null;
+  }
+
   // A short search such as "collagen+" can match a different product with the
   // same ingredient in its name. Prefer the Spanish product's exact title for
   // the other-language versions when that title exists in the catalog.
@@ -1840,9 +1844,17 @@ async function resolveBotFichaAnswer(query, search, winner) {
 
   const label = { "es-AR": "Español", en: "Inglés", it: "Italiano", pt: "Portugués" };
   const primaryLanguage = requestedLanguage || "es-AR";
-  const primary = matches.filter(doc => doc.language === primaryLanguage);
+  const primary = matches.filter(doc => doc.language === primaryLanguage).sort((a, b) => {
+    const rank = doc => {
+      const title = normalizeBotText(doc.title).replace(/^ageloc /, "");
+      if (title === product) return 0;
+      if (title === `${product} io` || title === `${product} system`) return 1;
+      return title.startsWith(`${product} `) ? 2 : 3;
+    };
+    return rank(a) - rank(b);
+  });
   const secondary = matches.filter(doc => doc.language !== primaryLanguage);
-  const productTitle = exact[0]?.title || product;
+  const productTitle = exact[0]?.title || (primary.length === 1 ? primary[0].title : product);
   const note = primary.length
     ? `Encontré ${primary.length === 1 ? "una ficha" : "fichas"} de ${productTitle}${primaryLanguage === "es-AR" ? "" : ` en ${label[primaryLanguage]}`}. Podés ${primary.length === 1 ? "verla, compartirla o descargarla" : "verlas, compartirlas o descargarlas"}.`
     : primaryLanguage === "es-AR"
