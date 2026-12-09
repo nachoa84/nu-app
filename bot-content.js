@@ -1898,7 +1898,7 @@
     "phrases": ["quiero ver las fichas técnicas", "dónde están las fichas técnicas", "buscar ficha de producto", "fichas en italiano", "fichas en inglés", "fichas en portugués"],
     "keywords": ["fichas tecnicas", "documentacion tecnica", "fichas de producto"],
     "blocks": [
-      {"type": "text", "content": "Escribí el nombre del producto, por ejemplo Collagen+, LifePak o LumiSpa. Iris te muestra la ficha y los otros idiomas si están disponibles."}
+      {"type": "text", "content": "Para buscar un PDF, escribí «ficha técnica» seguido del nombre del producto. Iris te muestra la versión en español y los otros idiomas disponibles."}
     ],
     "sourceFlow": "FICHAS TECNICAS",
     "hidden": true

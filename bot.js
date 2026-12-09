@@ -1799,9 +1799,10 @@ function loadBotFichasCatalog() {
   return botFichasCatalogPromise;
 }
 
-async function resolveBotFichaAnswer(query, search, winner) {
+async function resolveBotFichaAnswer(query, search) {
   const normalized = normalizeBotText(query);
   const asksForFicha = /\b(fichas?|pips?|documentacion tecnica)\b/.test(normalized);
+  if (!asksForFicha) return null;
   const requestedLanguage = search.explicitCountry === "Argentina" ? "es-AR"
     : /\b(italiano|italiana|italia)\b/.test(normalized) ? "it"
     : /\b(ingles|english)\b/.test(normalized) ? "en"
@@ -1823,14 +1824,6 @@ async function resolveBotFichaAnswer(query, search, winner) {
     return productTerms.every(term => titleTerms.includes(term));
   });
   if (!matches.length) return null;
-
-  // A product name alone should open its technical fichas even if another
-  // Iris topic ranks first. Keep other questions with that product on their
-  // normal route (for example, "cómo usar LumiSpa").
-  if (winner && winner.id !== "fichas-tecnicas" && !asksForFicha &&
-      (product !== normalized || (!exact.length && !matches.some(doc => doc.language === "es-AR")))) {
-    return null;
-  }
 
   // A short search such as "collagen+" can match a different product with the
   // same ingredient in its name. Prefer the Spanish product's exact title for
@@ -1893,7 +1886,7 @@ async function resolveBotFichaAnswer(query, search, winner) {
 async function resolveBotAnswer(q) {
   const search = searchBotLibrary(q);
   const winner = search.results[0]?.topic || null;
-  const fichaAnswer = await resolveBotFichaAnswer(q, search, winner);
+  const fichaAnswer = await resolveBotFichaAnswer(q, search);
   if (fichaAnswer) return fichaAnswer;
 
   if (!winner) {
