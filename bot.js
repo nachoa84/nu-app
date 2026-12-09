@@ -1844,7 +1844,9 @@ async function resolveBotFichaAnswer(query, search, winner) {
   const note = primary.length
     ? `Encontré ${primary.length === 1 ? "una ficha" : "fichas"} de ${productTitle}${primaryLanguage === "es-AR" ? "" : ` en ${label[primaryLanguage]}`}. Podés ${primary.length === 1 ? "verla, compartirla o descargarla" : "verlas, compartirlas o descargarlas"}.`
     : primaryLanguage === "es-AR"
-      ? `La ficha de ${productTitle} en español todavía no está cargada. Hay versiones en otros idiomas.`
+      ? normalizeBotText(productTitle) === "lifepak elements"
+        ? "La ficha de LifePak Elements para Argentina todavía no está cargada. Las versiones en otros idiomas corresponden a otra formulación y no deben usarse como ficha argentina."
+        : `La ficha de ${productTitle} en español todavía no está cargada. Hay versiones en otros idiomas.`
       : `No encontré la ficha de ${productTitle} en ${label[primaryLanguage]}. Hay versiones en otros idiomas.`;
   const blocks = [
     { type: "text", content: note },
