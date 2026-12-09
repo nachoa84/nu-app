@@ -1788,7 +1788,7 @@ let botFichasCatalogPromise;
 
 function loadBotFichasCatalog() {
   if (!botFichasCatalogPromise) {
-    botFichasCatalogPromise = fetch("/fichas-tecnicas-catalog.json?v=5")
+    botFichasCatalogPromise = fetch("/fichas-tecnicas-catalog.json?v=6")
       .then(response => {
         if (!response.ok) throw new Error("Catálogo de fichas no disponible");
         return response.json();
