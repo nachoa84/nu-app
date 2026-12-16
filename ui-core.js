@@ -643,6 +643,9 @@ function setupGlobalNativePressFeedback() {
 }
 
 function activateMainView(view, { vibrate = false, animate = true } = {}) {
+  const routinesTab = view === "misrutinas";
+  if (routinesTab) view = "hoy";
+  document.body.classList.toggle("nu-routines-tab", routinesTab);
   const target = document.getElementById(`view-${view}`);
   if (!target) return;
 
@@ -650,7 +653,7 @@ function activateMainView(view, { vibrate = false, animate = true } = {}) {
   const previousTarget = document.getElementById(`view-${previousView}`);
   const changingView = previousView !== view;
   const direction = nativeViewDirection(previousView, view);
-  const navView = ["rutina", "guia", "suplementos", "suplementos-acciones", "europa"].includes(view) ? "hoy" : view;
+  const navView = routinesTab || ["rutina", "suplementos", "suplementos-acciones", "europa"].includes(view) ? "misrutinas" : view === "guia" ? "recorrido" : ["favoritos","bot"].includes(view) ? "perfil" : view;
   const activeNav = document.querySelector(`.nav-btn[data-view="${navView}"]`);
   const navWasActive = activeNav?.classList.contains("active") === true;
 
@@ -696,6 +699,7 @@ function activateMainView(view, { vibrate = false, animate = true } = {}) {
 
 const NAV_LABELS = {
   hoy: "Inicio",
+  recorrido: "Recorrido", misrutinas: "Rutinas", perfil: "Perfil",
   rutina: "Rutina",
   favoritos: "Favoritos",
   bot: "Iris"
@@ -703,6 +707,7 @@ const NAV_LABELS = {
 
 const NAV_ICONS = {
   hoy: [ICONS.home, ICONS.homeFilled],
+  recorrido: [ICONS.calendar, ICONS.calendarFilled], misrutinas: [ICONS.bookmark, ICONS.bookmarkFilled], perfil: [ICONS.bot, ICONS.botFilled],
   rutina: [ICONS.calendar, ICONS.calendarFilled],
   favoritos: [ICONS.bookmark, ICONS.bookmarkFilled],
   bot: [ICONS.bot, ICONS.botFilled]
@@ -724,7 +729,7 @@ function setupMainNavigation() {
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.onclick = () => {
       if (
-        btn.dataset.view === "hoy" &&
+        ["hoy","misrutinas"].includes(btn.dataset.view) &&
         document.getElementById("view-hoy")?.classList.contains("day-open")
       ) {
         closeNativeDayView();
@@ -746,13 +751,14 @@ function setupMainNavigation() {
   if (openRoutineButton) openRoutineButton.onclick = () => activateMainView("rutina");
   if (routineBackButton) {
     routineBackButton.innerHTML = ICONS.back;
-    routineBackButton.onclick = () => activateMainView(getActiveRoutineConfig().category === "supplements" ? "suplementos" : "hoy");
+    routineBackButton.onclick = () => activateMainView(getActiveRoutineConfig().category === "supplements" ? "suplementos" : "misrutinas");
   }
   if (dayBackButton) {
     dayBackButton.innerHTML = ICONS.back;
     dayBackButton.onclick = () => {
       closeNativeDayView();
       if (getActiveRoutineConfig().category === "supplements") activateMainView("suplementos");
+      else activateMainView("misrutinas");
     };
   }
   if (dayProgressButton) {

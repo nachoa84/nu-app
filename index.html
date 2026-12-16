@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="typography-poppins-v1.css?v=20260830-poppins-v1" />
   <link rel="stylesheet" href="supplements.css?v=9" />
   <link rel="stylesheet" href="estrategia-europa.css?v=routine-replay-1" />
+  <link rel="stylesheet" href="nu-editorial-v2.css?v=1" />
 </head>
 
 <body data-active-view="hoy">
@@ -96,6 +97,7 @@
           </article>
         </section>
 
+        <section id="nuEditorialHome" class="nu-editorial-home"></section>
         <section class="home-routines-section" aria-labelledby="homeRoutinesTitle">
           <div class="home-section-heading"><div><span>Tu día a día</span><h2 id="homeRoutinesTitle">Mis rutinas</h2></div></div>
           <div class="home-routines" aria-live="polite"></div>
@@ -136,6 +138,8 @@
         </div>
       </section>
 
+      <section id="view-recorrido" class="view nu-editorial-view"><div id="nuJourney"></div></section>
+      <section id="view-perfil" class="view nu-editorial-view"><div id="nuProfile"></div></section>
       <section id="view-guia" class="view">
         <header class="app-page-header guide-page-header">
           <button id="guideBackBtn" class="icon-button guide-back-btn" type="button" aria-label="Volver a Mis rutinas"></button>
@@ -199,8 +203,9 @@
 
     <nav class="bottom-nav" aria-label="Navegación principal">
       <button class="nav-btn active" data-view="hoy"><span class="nav-icon"></span><span>Inicio</span></button>
-      <button class="nav-btn" data-view="favoritos"><span class="nav-icon"></span><span>Favoritos</span></button>
-      <button class="nav-btn" data-view="bot"><span class="nav-icon"></span><span>Iris</span></button>
+      <button class="nav-btn" data-view="recorrido"><span class="nav-icon"></span><span>Recorrido</span></button>
+      <button class="nav-btn" data-view="misrutinas"><span class="nav-icon"></span><span>Rutinas</span></button>
+      <button class="nav-btn" data-view="perfil"><span class="nav-icon"></span><span>Perfil</span></button>
     </nav>
   </div>
 
@@ -297,5 +302,6 @@
   <script src="app.js?v=supplements-release-review-1"></script>
   <script src="media-preview.js?v=international-pt-ui-1"></script>
   <script src="onboarding.js?v=20260901-onboarding-reference-v5"></script>
+  <script src="nu-editorial-v2.js?v=1"></script>
 </body>
 </html>
