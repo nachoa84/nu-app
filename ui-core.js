@@ -540,7 +540,7 @@ async function shareAsset(src, label, mediaType, triggerButton = null) {
   }
 }
 
-const MAIN_VIEW_ORDER = ["hoy", "favoritos", "bot"];
+const MAIN_VIEW_ORDER = ["hoy", "recorrido", "suenos", "misrutinas", "perfil", "favoritos", "bot"];
 const mainViewScrollPositions = new Map();
 let activeNativePressElement = null;
 
