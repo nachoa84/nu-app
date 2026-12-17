@@ -699,13 +699,15 @@ function activateMainView(view, { vibrate = false, animate = true } = {}) {
 
 const NAV_LABELS = {
   hoy: "Inicio",
-  recorrido: "Recorrido", misrutinas: "Rutinas", perfil: "Perfil",
+  recorrido: "Recorrido", misrutinas: "Rutinas", suenos: "Mapa de sueños", perfil: "Perfil",
   rutina: "Rutina",
   favoritos: "Favoritos",
   bot: "Iris"
 };
 
+const NU_DREAM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></svg>';
 const NAV_ICONS = {
+  suenos: [NU_DREAM_ICON, NU_DREAM_ICON],
   hoy: [ICONS.home, ICONS.homeFilled],
   recorrido: ["<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5\"/></svg>","<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5\"/></svg>"], misrutinas: ["<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 20c3-7 8-11 14-15M12 15C4 15 4 8 5 5c5 1 8 4 7 10ZM12 15C12 7 17 4 21 3c0 7-3 12-9 12Z\"/></svg>","<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 20c3-7 8-11 14-15M12 15C4 15 4 8 5 5c5 1 8 4 7 10ZM12 15C12 7 17 4 21 3c0 7-3 12-9 12Z\"/></svg>"], perfil: ["<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 22v-2a8 8 0 0 1 16 0v2\"/></svg>","<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 22v-2a8 8 0 0 1 16 0v2\"/></svg>"],
   rutina: [ICONS.calendar, ICONS.calendarFilled],
@@ -718,6 +720,9 @@ function updateNavigationVisuals() {
     const view = btn.dataset.view;
     const active = btn.classList.contains("active");
     const pair = NAV_ICONS[view] || ["", ""];
+    btn.setAttribute("aria-label", NAV_LABELS[view] || view);
+    btn.title = NAV_LABELS[view] || view;
+    if(active) btn.setAttribute("aria-current","page"); else btn.removeAttribute("aria-current");
     btn.innerHTML = `
       <span class="nav-icon">${pair[active ? 1 : 0]}</span>
       <span>${NAV_LABELS[view] || ""}</span>
