@@ -51,3 +51,28 @@ html body[data-active-view] #app .bottom-nav .nav-btn:after{display:none!importa
 .v15-locked{opacity:.48;cursor:not-allowed!important}.v15-locked:active{transform:none!important}
 .v15-step-list{display:grid;gap:22px;margin:22px 0 34px}.v15-step{display:grid;gap:10px}.v15-step .v15-action{min-height:110px;width:100%;display:flex;flex-direction:row;align-items:center;gap:12px}.v15-step .v15-action strong{flex:1}.v15-step .v15-round{width:36px;height:36px}.v15-finish{justify-self:end;background:#242220!important;color:white!important;border-radius:999px;padding:10px 17px!important;display:flex;align-items:center;gap:8px;min-height:42px;font-size:15px!important}.v15-finish svg,.v15-day-next>span svg{width:19px;height:19px}.v15-day-next{display:flex;align-items:center;justify-content:space-between;margin:12px 0 30px}.v15-day-next>span{display:flex;align-items:center;gap:9px;font-size:19px}
 @media(max-width:360px){.v15-tile{min-height:250px}.v15-tile strong{font-size:29px}.v15-hero{min-height:200px}}
+
+/* V15.3 — airy neutral background, inspired by Nixtio, not a copy.
+   Only the new editorial screens use this surface; existing routine/day views keep their own. */
+body[data-active-view="hoy"]:not(.nu-routines-tab):has(#view-hoy.active:not(.day-open)),
+body:has(.nu-editorial-view.active){
+  background:#eeefeb!important;
+}
+html body[data-active-view="hoy"]:not(.nu-routines-tab):has(#view-hoy.active:not(.day-open)) #app,
+html body:has(.nu-editorial-view.active) #app{
+  background-color:#f0efed!important;
+  background-image:radial-gradient(ellipse at 100% 6%,#e0dce8 0%,transparent 57%),radial-gradient(ellipse at 0% 0%,#e3e7df 0%,transparent 65%),linear-gradient(180deg,#eeefea 0%,#f0efed 100%)!important;
+  background-size:100% 850px!important;
+  background-repeat:no-repeat!important;
+}
+html body[data-active-view="hoy"]:not(.nu-routines-tab):has(#view-hoy.active:not(.day-open)) #app main,
+html body:has(.nu-editorial-view.active) #app main,
+html body[data-active-view="hoy"]:not(.nu-routines-tab) #view-hoy.active:not(.day-open),
+html body #app .nu-editorial-view.active{
+  background:transparent!important;
+}
+html body[data-active-view="hoy"]:not(.nu-routines-tab) #view-hoy.active:not(.day-open),
+html body #app .nu-editorial-view.active{
+  padding-top:calc(42px + var(--safe-top,0px))!important;
+}
+html body #view-hoy:not(.day-open) .home-page-header{margin-bottom:28px!important}
