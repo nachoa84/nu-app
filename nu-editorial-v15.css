@@ -76,3 +76,66 @@ html body #app .nu-editorial-view.active{
   padding-top:calc(42px + var(--safe-top,0px))!important;
 }
 html body #view-hoy:not(.day-open) .home-page-header{margin-bottom:28px!important}
+
+/* V15.4 — distinct two-tone canvas and deliberate breathing room.
+   Scope to editorial pages; no changes to routine materials or navigation logic. */
+html body[data-active-view="hoy"]:not(.nu-routines-tab):has(#view-hoy.active:not(.day-open)) #app,
+html body:has(.nu-editorial-view.active) #app{
+  background-color:#efefeb!important;
+  background-image:
+    radial-gradient(ellipse 98% 68% at 112% 17%, #d6d0e1 0%, #ded9e7 77%, transparent 77.5%),
+    radial-gradient(ellipse 100% 55% at -45% 62%, #e3e8e0 0%, #e3e8e0 78%, transparent 78.5%),
+    linear-gradient(155deg,#e7e8e3 0%,#f5f4f1 82%)!important;
+  background-size:100% 920px!important;
+  background-repeat:no-repeat!important;
+}
+/* Place the hero lower independently from the legacy page header.
+   Padding inside the editorial root cannot be collapsed with sibling margins. */
+html body[data-active-view="hoy"]:not(.nu-routines-tab) #view-hoy.active:not(.day-open) #nuEditorialHome{
+  padding-top:34px!important;
+  margin-top:0!important;
+}
+html body[data-active-view="hoy"]:not(.nu-routines-tab) #view-hoy.active:not(.day-open) .home-page-header{
+  margin-bottom:28px!important;
+}
+html body #app #view-recorrido.nu-editorial-view.active #nuJourney{
+  padding-top:20px;
+}
+#nuJourney>.v15-stack{margin-top:36px;padding-top:8px}
+/* Original organic ribbon motif, separate from the background canvas.
+   Decorative shapes stay behind the title, progress, and functional controls. */
+#nuEditorialHome .v15-hero{
+  background:linear-gradient(145deg,#f1e7d6 0%,#f4eadb 46%,#dcd4e7 100%)!important;
+}
+#nuEditorialHome .v15-hero::before{
+  width:210px;height:205px;right:-57px;top:-70px;
+  border-radius:49% 51% 36% 64% / 62% 37% 63% 38%;
+  background:linear-gradient(145deg,#b5a5cd 5%,#ded5eb 49%,#c1afdb 100%);
+  transform:rotate(-27deg);z-index:-2;
+}
+#nuEditorialHome .v15-hero::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:170px;height:99px;right:-41px;top:28px;
+  border:17px solid #f8f5efb5;
+  border-radius:52% 48% 63% 37% / 50% 52% 48% 50%;
+  transform:rotate(-42deg);
+}
+#nuEditorialHome .v15-hero-icon{background:#fdfbf1b8;backdrop-filter:blur(5px)}
+#nuEditorialHome .v15-tile{
+  background:linear-gradient(145deg,var(--card) 12%,var(--card) 45%,#ffffff35 100%),var(--card)!important;
+}
+#nuEditorialHome .v15-tile::before{
+  width:174px;height:162px;right:-34px;top:-25px;
+  border-radius:60% 40% 38% 62% / 39% 57% 43% 61%;
+  background:linear-gradient(145deg,#ffffffa0,#ffffff15 55%,#34303b19);
+  transform:rotate(-31deg);
+}
+#nuEditorialHome .v15-tile::after{
+  width:152px;height:77px;left:auto;right:-12px;top:103px;
+  border:13px solid #ffffff65;background:transparent;
+  border-radius:48% 52% 64% 36% / 48% 43% 57% 52%;
+  transform:rotate(-38deg);
+}
+@media(max-height:680px){
+  html body[data-active-view="hoy"]:not(.nu-routines-tab) #view-hoy.active:not(.day-open) #nuEditorialHome{padding-top:24px!important}
+}
