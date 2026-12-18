@@ -384,3 +384,72 @@ html body #app #view-hoy.active:not(.day-open) .home-greeting{color:#494956!impo
 #nuEditorialHome .v15-progress-track{background:#9eafb5}
 #nuEditorialHome .v15-hero-body>.v15-round{right:0;bottom:0;box-shadow:none!important}
 @media(max-width:360px){#nuEditorialHome .v15-hero{min-height:238px!important}}
+
+/* V15.10 — organic full-screen canvas, line illustrations and Skool access.
+   The home header and its vertical offset are unchanged. */
+html body:has(#app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active) #app{
+  background:#b6c0b4!important;
+}
+html body:has(#app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active){
+  background:#b6c0b4!important;
+}
+html body #app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active,
+html body #app .nu-editorial-view.active:not(:has(.v15-player)){
+  background:#eeeee7 url("assets/editorial-hybrid/organic-inner-v3.svg") center top/100% max(100dvh,900px) no-repeat!important;
+}
+html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open){
+  background-color:#eae7df!important;
+  background-image:url("assets/editorial-hybrid/organic-home-v3.svg")!important;
+  background-size:100% 100%!important;
+  background-position:center top!important;
+  background-repeat:no-repeat!important;
+}
+#nuEditorialHome .v15-hero{
+  background:#f5f2e9c9!important;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid #ffffff80!important;
+  box-shadow:none!important;
+}
+#nuEditorialHome .v15-hero-body{background:transparent!important}
+#nuEditorialHome .v15-hero-body>.v15-round{background:#fffdf4!important;color:#242220!important}
+#nuEditorialHome .v15-progress-label{color:#4b574d}
+#nuEditorialHome .v15-progress-track{background:#b5bfb0}
+html body #app #view-hoy.active:not(.day-open) .home-greeting{color:#545d51!important}
+/* Lift secondary title rails 36 px, without touching the Home header. */
+html body:has(#app .nu-editorial-view.active) #app{--nu-title-offset:80px}
+html body #app #nuJourney>.v15-top:first-child:has(+.v15-write),html body #app #nuJourney>.v15-top:first-child:has(+.v15-dots){height:54px;margin-bottom:14px!important}
+html body #app main > :is(#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active{padding-top:calc(var(--nu-panel-top) + 32px)!important}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines-section .home-section-heading{padding-top:80px}
+#nuEditorialHome .v15-tile::before,#nuEditorialHome .v15-tile::after{display:none!important}
+#nuEditorialHome .v15-tile{background:var(--card)!important}
+#nuEditorialHome .v15-tile-art{
+  position:absolute;top:29px;right:20px;width:min(55%,155px);height:auto;aspect-ratio:1;
+  color:#343a35;opacity:.83;pointer-events:none;
+}
+#nuEditorialHome .v15-tile strong{position:relative;z-index:1}
+#app .v15-skool{
+  display:block;position:relative;min-height:175px;
+  background:#f6f1e7!important;color:#242220!important;
+  border:1px solid #ffffff8f;border-radius:28px;
+  padding:21px 66px 22px 21px;
+  box-shadow:none;
+  margin:24px 0 30px;
+}
+#app .v15-skool-wordmark{
+  display:inline-flex;align-items:baseline;gap:0;
+  padding:0;margin:0;background:none!important;border:0!important;border-radius:0!important;
+  font-family:Outfit,system-ui,sans-serif!important;font-size:37px;font-weight:600;letter-spacing:-.075em;line-height:1;
+}
+#app .v15-skool-wordmark>span{background:none!important;padding:0}
+.v15-skool-wordmark>span:nth-child(1){color:#2446a0}
+.v15-skool-wordmark>span:nth-child(2){color:#dd4b37}
+.v15-skool-wordmark>span:nth-child(3){color:#d9a63d}
+.v15-skool-wordmark>span:nth-child(4){color:#4eafcf}
+.v15-skool-wordmark>span:nth-child(5){color:#e06439}
+#app .v15-skool h2{font-size:23px!important;line-height:1.08!important;color:#242220!important;max-width:100%;margin:13px 0 8px!important;font-weight:400!important}
+#app .v15-skool p{color:#65645d!important;margin:0;font-size:14px;line-height:1.35}
+#app .v15-skool>.v15-round{width:42px;height:42px;right:17px;bottom:19px;background:#fffdf6!important;color:#242220!important}
+#nuEditorialHome .v15-skool-entry{margin-top:22px;margin-bottom:36px}
+#nuEditorialHome .v15-heading{margin-top:32px!important}
+@media(max-width:360px){#app .v15-skool{padding:18px 54px 18px 18px}#app .v15-skool h2{font-size:21px!important}#app .v15-skool>.v15-round{right:11px;width:38px;height:38px}}
