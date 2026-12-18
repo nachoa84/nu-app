@@ -409,11 +409,12 @@ async function syncOneRoutine({
     deliveryId,
     subscription,
     payload: {
-      title: `🔥 Tu Día ${nextDay} de ${name} está disponible`,
+      title: `Nuevo contenido de ${name}`,
+      kind: "routine",
       body: PRODUCT_ROUTINE_CONFIG[routineId].category === "supplements"
         ? "Entrá y descubrí tus materiales de hoy."
         : "Entrá y descubrí tu acción de hoy.",
-      url: `/?routine=${encodeURIComponent(routineId)}&day=${nextDay}&notification=1`,
+      url: "/#nu-notice=content",
       tag: `routine_daily_${userId}_${routineId}`
     }
   };

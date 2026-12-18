@@ -445,9 +445,10 @@ async function syncRoutinePilotFromState(state, {
     deliveryId,
     subscription,
     payload: {
-      title: `🔥 Tu Día ${nextDay} de Collagen+ está disponible`,
+      title: "Nuevo contenido de Collagen+",
+      kind: "routine",
       body: "Entrá y descubrí tu acción de hoy.",
-      url: `/?routine=collagen-30&day=${nextDay}&notification=1`,
+      url: "/#nu-notice=content",
       tag: `routine_daily_${userId}`
     }
   };

@@ -1,8 +1,10 @@
-importScripts("./notification-visual-v1.js?v=2");
-const CACHE="nuapp-v202-compact-notifications";
+importScripts("./notification-visual-v1.js?v=3");
+const CACHE="nuapp-v203-notification-navigation";
 
 const CORE=[
-  "./notification-visual-v1.js?v=2",
+  "./notification-visual-v1.js?v=3",
+  "./notification-entry-v1.js?v=1",
+  "./notification-entry-v1.css?v=1",
   "./assets/notifications/badge-v1.png",
   "./assets/notifications/call-v1.png",
   "./estrategia-europa.css?v=routine-replay-1",
@@ -63,7 +65,7 @@ const CORE=[
   "./favorites.js?v=supplements-favorites-2",
   "./notifications.js?v=143-single-sw",
   "./notifications-redesign-v2.js?v=143-no-legacy-css",
-  "./foco-live.js?v=2",
+  "./foco-live.js?v=3",
   "./home-view.js?v=routine-replay-1",
   "./daily-view.js?v=routine-replay-1",
   "./routine-content-quality-v2.js?v=supplements-polish-1",
@@ -477,7 +479,7 @@ self.addEventListener(
             ...self.nuNotificationVisual(data),
         data: {
           url:
-            data.url || "/",
+            self.NuNotification.notificationDestination(data),
           notificationId:
             data.notificationId ||
             data.tag ||
@@ -547,12 +549,10 @@ self.addEventListener(
         .catch(() => {});
     }
 
-    const targetUrl =
-      new URL(
-        event.notification
-          .data?.url || "/",
-        self.location.origin
-      ).href;
+    const rawUrl=event.notification.data?.url || "/";
+    const route=rawUrl.startsWith("/#nu-notice=")?rawUrl:
+      self.NuNotification.notificationDestination({url:rawUrl,focoKind:event.notification.data?.focoKind});
+    const targetUrl=new URL(route,self.location.origin).href;
 
     event.waitUntil(
       clients
@@ -561,36 +561,16 @@ self.addEventListener(
           includeUncontrolled:
             true
         })
-        .then(
-          windowClients => {
-            for (
-              const client of
-              windowClients
-            ) {
-              if (
-                "focus" in client
-              ) {
-                client.navigate(
-                  targetUrl
-                );
-
-                return client
-                  .focus();
-              }
-            }
-
-            if (
-              clients.openWindow
-            ) {
-              return clients
-                .openWindow(
-                  targetUrl
-                );
-            }
-
-            return null;
+        .then(async windowClients => {
+          for (const client of windowClients) {
+            if (!("focus" in client)) continue;
+            try {
+              const navigated=await client.navigate(targetUrl);
+              if(navigated) return await navigated.focus();
+            } catch (_) {}
           }
-        )
+          return clients.openWindow ? clients.openWindow(targetUrl) : null;
+        })
     );
   }
 );

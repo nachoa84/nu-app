@@ -1545,11 +1545,12 @@ function buildUnifiedRoutinePayloadV101A(batch) {
     const entry = unique[0];
     const name = ROUTINE_NOTIFICATION_NAMES_V101A[entry.routineId] || "tu rutina";
     return {
-      title: `🔥 Tu Día ${entry.day} de ${name} está disponible`,
+      title: `Nuevo contenido de ${name}`,
+      kind: "routine",
       body: PRODUCT_ROUTINE_CONFIG[entry.routineId]?.category === "supplements"
         ? "Entrá y descubrí tus materiales de hoy."
         : "Entrá y descubrí tu acción de hoy.",
-      url: `/?routine=${encodeURIComponent(entry.routineId)}&day=${entry.day}&notification=1`,
+      url: "/#nu-notice=content",
       tag: `routine_daily_${batch.userId}`
     };
   }
@@ -1557,9 +1558,10 @@ function buildUnifiedRoutinePayloadV101A(batch) {
     ROUTINE_NOTIFICATION_NAMES_V101A[entry.routineId] || "Rutina"
   ))];
   return {
-    title: `🔥 Tenés contenido nuevo en ${routines.length} rutinas`,
+    title: "Tu contenido de hoy está listo",
+    kind: "routine",
     body: `Continuá con ${routines.join(", ")}.`,
-    url: "/?routineNotifications=1",
+    url: "/#nu-notice=content",
     tag: `routine_daily_${batch.userId}`
   };
 }

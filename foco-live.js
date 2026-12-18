@@ -24,7 +24,9 @@
 
   function showModal() {
     const modal = document.getElementById(MODAL_ID);
-    if (!modal) return;
+    if (!modal || !modal.hidden || document.body.classList.contains("onboarding-open") ||
+        document.documentElement.classList.contains("nu-onboarding-pending") ||
+        document.getElementById("installationGate") || document.getElementById("app")?.inert) return;
     previousFocus = document.activeElement;
     const app = document.getElementById("app");
     appWasInert = Boolean(app?.inert);
@@ -110,7 +112,7 @@
       const url = new URL(window.location.href);
       if (url.searchParams.get("focoEvent") === "live") {
         showModal();
-        removeEventQuery();
+        if (!document.getElementById(MODAL_ID)?.hidden) removeEventQuery();
       }
     } catch (_) {}
 
