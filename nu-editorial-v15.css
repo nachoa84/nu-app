@@ -1038,3 +1038,45 @@ html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) #nuEditoria
 #nuJourney .v15-practice-shortcut{display:flex;align-items:center;gap:8px;background:#e1e9f6!important;color:#364e73!important;border-radius:17px!important;padding:12px!important;min-height:49px;font-size:15px;text-align:left}
 #nuJourney .v15-practice-shortcut svg{flex:none;width:18px;height:18px}
 @media(max-width:350px){#nuJourney .v15-practice-shortcut{font-size:13px;padding:10px!important;gap:5px}}
+
+/* V18 — short video first, Skool deepening, one action. */
+#nuJourney .v15-practice-title{margin-bottom:12px}
+#nuJourney .v15-short-lesson{
+ border-radius:23px;overflow:hidden;background:#f7f9fce8;border:1px solid #ffffffb0;
+ box-shadow:0 6px 18px #364e7315;margin:0 0 13px;
+}
+#nuJourney .v15-short-placeholder,#nuJourney .v15-short-lesson video{
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;
+ width:100%;aspect-ratio:16/9;background:linear-gradient(145deg,#dce6f4,#b6c8e4);
+ color:#364e73;
+}
+#nuJourney .v15-short-lesson video{display:block;background:#242220;object-fit:contain}
+#nuJourney .v15-short-play{width:55px;height:55px;border-radius:50%;display:grid;place-items:center;background:#242220;color:#fff}
+#nuJourney .v15-short-play svg{width:25px;height:25px}
+#nuJourney .v15-short-placeholder small{font-size:13px;color:#364e73}
+#nuJourney .v15-short-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;font-size:15px}
+#nuJourney .v15-short-meta small{font-size:11px;color:#526887;flex:none}
+#nuJourney .v15-training-compact{min-height:70px;padding:12px;gap:10px;margin:12px 0;background:#f8f5ef}
+#nuJourney .v15-skool-mini{display:grid;place-items:center;width:59px;min-height:43px;flex:none;background:#fff;border-radius:13px}
+#app #nuJourney .v15-skool-mini .v15-skool-wordmark{font-size:20px!important}
+#nuJourney .v15-training-compact strong{font-size:16px}
+#nuJourney .v15-training-compact>div>span{font-size:12px}
+#nuJourney .v15-task-compact{padding:14px 16px;margin:13px 0;background:#f6e9cde8}
+#nuJourney .v15-task-compact p{margin:7px 0 0}
+#nuJourney .v15-task-fields{padding:14px}
+#nuJourney .v15-task-fields .v15-contact-list{margin-bottom:0}
+#nuJourney .v15-task-fields .v15-add{margin-bottom:10px}
+#nuJourney .v15-practice-fold{background:#ffffffc9;border-radius:18px;margin:9px 0;overflow:hidden}
+#nuJourney .v15-practice-fold>summary,#nuJourney .v15-practice-fold .v15-practice-second summary{
+ list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;min-height:48px;cursor:pointer;font-size:15px;color:#364e73;
+}
+#nuJourney .v15-practice-fold summary::-webkit-details-marker{display:none}
+#nuJourney .v15-practice-fold summary svg{width:18px;height:18px;flex:none;transform:rotate(90deg);transition:transform .2s}
+#nuJourney .v15-practice-fold[open]>summary svg,#nuJourney .v15-practice-fold .v15-practice-second[open]>summary svg{transform:rotate(-90deg)}
+#nuJourney .v15-practice-fold-body{padding:0 13px 13px}
+#nuJourney .v15-practice-fold textarea{width:100%;min-height:90px;border:0!important;border-radius:13px!important;padding:10px!important;background:#edf2fa!important;font-size:15px!important;line-height:1.45;resize:vertical;box-shadow:none!important}
+#nuJourney .v15-practice-fold .v15-practice-second{margin-top:8px}
+#nuJourney .v15-task-finish{display:flex;flex-direction:column;align-items:center;gap:6px;margin:20px 0 10px}
+#nuJourney .v15-task-finish>.v15-round{width:57px;height:57px}
+#nuJourney .v15-task-finish small{font-size:12px;color:#364e73}
+@media(prefers-reduced-motion:reduce){#nuJourney .v15-practice-fold summary svg{transition:none}}
