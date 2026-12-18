@@ -732,3 +732,7 @@ html body.nu-routines-tab:has(#app #view-hoy.active:not(.day-open)) #app{backgro
 #nuJourney .v15-resource-link .v15-round{width:34px;height:34px}
 #nuJourney .v15-report-write textarea{height:210px;min-height:160px;font-size:18px!important}
 @media(max-width:360px){#nuJourney .v15-quick-entry{padding:14px!important;gap:9px}#nuJourney .v15-quick-entry strong{font-size:22px}#nuJourney .v15-daily-state{padding:17px}.v15-share-controls button{font-size:13px!important}}
+
+/* V15.18 — one sales resource, sponsor assistance in the invitation tool only. */
+#nuJourney .v15-invite-sponsor{margin-top:28px}
+#nuJourney .v15-invite-sponsor textarea{height:155px;min-height:120px;font-size:17px!important}
