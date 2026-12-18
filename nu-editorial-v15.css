@@ -762,10 +762,17 @@ html body.nu-routines-tab:has(#app #view-hoy.active:not(.day-open)) #app{backgro
 @media(max-width:340px){#nuDreams .v15-ledger-heading h2{font-size:23px!important}.v15-ledger-totals{gap:8px}}
 
 /* V15.20 — a visual destination, a flight path and a modal for recording PE. */
-html body #app #view-suenos.nu-editorial-view.active{
+/* V15.21: match the actual active root and outrank the generic
+   :is(#view-hoy:not(.day-open), ...) background and app shell. */
+html body[data-active-view="suenos"] #app main > #view-suenos.nu-editorial-view.active{
  background:#fce4d7 url("assets/editorial-hybrid/organic-dreams-vivid-v2.svg") center top/100% max(100dvh,900px) no-repeat!important;
 }
-html body:has(#app #view-suenos.active) #app{background:#e5ae9b!important}
+html body[data-active-view="suenos"]:has(#app main > #view-suenos.nu-editorial-view.active) #app{
+ background:#e5ae9b!important;
+}
+html body[data-active-view="suenos"]:has(#app main > #view-suenos.nu-editorial-view.active){
+ background:#e5ae9b!important;
+}
 #nuDreams .v15-flight-card{border-radius:28px;overflow:hidden;isolation:isolate;background:#f6f5ee;box-shadow:0 8px 22px #754e3920;margin:0;min-width:0}
 .v15-flight-photo{position:relative;min-height:220px;aspect-ratio:1.5;display:flex;flex-direction:column;justify-content:flex-start;padding:22px;box-sizing:border-box;color:#fff;background-color:#66a9bd;background-image:linear-gradient(180deg,#163a5260 0%,#173e5125 50%,transparent 75%,#f6f5ee 100%),url("https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Playa_Bavaro.JPG/960px-Playa_Bavaro.JPG");background-size:cover;background-position:center}
 .v15-flight-country{font-size:13px;text-shadow:0 1px 5px #203d50}
