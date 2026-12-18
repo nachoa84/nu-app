@@ -1,4 +1,4 @@
-const CACHE="nuapp-v199-goal-autosave";
+const CACHE="nuapp-v200-sponsored-presentation";
 
 const CORE=[
   "./estrategia-europa.css?v=routine-replay-1",
@@ -39,7 +39,7 @@ const CORE=[
   "./bot-content.js?v=europe-home-1",
   "./ui-core.js?v=editorial-native-v16",
   "./nu-editorial-v15.css?v=29-goal-autosave",
-  "./nu-editorial-v15.js?v=22-goal-autosave",
+  "./nu-editorial-v15.js?v=23-sponsored-presentation",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",

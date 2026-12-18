@@ -15,13 +15,13 @@ const button=(a,title,c=0,k="arrow")=>'<button type="button" class="v15-action" 
 const days=[
 ["Tu meta y tu lista",[["Definí tu meta","goal"],["Armá tu lista","contacts"]]],
 ["Tu historia y tus primeras invitaciones",[["Contá tu historia","story"],["Hacé tus invitaciones","invite"]]],
-["Tu primera presentación",[["Presentá la oportunidad","presentation"]]],
+["Tu primera presentación",[["Coordiná tu primera presentación","presentation"]]],
 ["Seguimiento y contenido",[["Retomá conversaciones","follow"],["Compartí contenido","routines"]]],
 ["Tu primera venta",[["Asesorá a tus clientes","sales"]]],
-["Construí tu equipo",[["Presentá nuevamente","presentation"],["Acompañá a tu equipo","team"]]],
+["Construí tu equipo",[["Coordiná otra presentación","presentation"],["Acompañá a tu equipo","team"]]],
 ["Tu próximo nivel",[["Elegí tu estrategia","strategy"]]]
 ];
-const names={goal:"Mi meta",contacts:"Mi lista",story:"Mi historia",invite:"Invitar",presentation:"Presentar",follow:"Seguimiento",routines:"Contenido",sales:"Asesorar",team:"Mi equipo",strategy:"Estrategias"};
+const names={goal:"Mi meta",contacts:"Mi lista",story:"Mi historia",invite:"Invitar",presentation:"Coordinar presentación",follow:"Seguimiento",routines:"Contenido",sales:"Asesorar",team:"Mi equipo",strategy:"Estrategias"};
 const prompts=["¿Qué querés lograr?","¿Por qué es importante?","¿A qué te comprometés?"];
 const fresh=()=>({fields:{},contacts:[],dreams:[],published:{},travel:{points:{initial:null,entries:[]}},avatar:""});
 let data=fresh(),owner=null,day=0,step=0,returnTo="home",tip=0,completed=0,travelPreviewUrl="",pendingContentDay=-1, guidedTask=null;
@@ -162,7 +162,7 @@ const practice={
  contacts:{title:"Armá tu lista.",task:"Anotá tus primeros 30 contactos.",lesson:"Lista de contactos",link:"https://www.skool.com/teamelites/classroom/eb548f79?md=4621b63c3c70406bbb1ff71b2f4951d6"},
  story:{title:"Contá tu historia.",task:"Prepará tu historia en menos de dos minutos.",lesson:"Mi historia",example:"Empecé porque buscaba algo que pudiera combinar con mi trabajo. Me gustó la posibilidad de aprender con un equipo y quiero construir algo propio.",draft:true},
  invite:{title:"Invitá.",task:"Coordiná con tu patrocinadora e invitá a tres personas.",lesson:"Cómo invitar",link:"https://www.skool.com/teamelites/classroom/eb548f79?md=e98f7524d30848f694c3011edf8a62e9",example:"¡Hola, [nombre]! Me gusta mucho cómo te desenvolvés en lo que hacés. Estoy desarrollando un negocio y pensé en vos. ¿Estás abierta/o a conocer una nueva oportunidad de negocio?",second:"¡Genial! ¿Te gustaría que te comparta un video breve con la presentación? Si te interesa, después conversamos y resolvemos tus dudas.",secondTitle:"Si te dice que sí",draft:true,share:true},
- presentation:{title:"Presentá.",task:"Compartí la presentación con una persona interesada o practicala con tu patrocinadora.",lesson:"Presentación de negocio",example:"¡Hola, [nombre]! Te comparto la presentación que te comenté. Cuando puedas verla, me encantaría conocer tu opinión. ¿Te parece que hablemos después?",draft:true,share:true},
+ presentation:{title:"Coordiná tu presentación.",task:"Acordá un horario con tu patrocinadora para que ella presente la oportunidad a tu contacto. Participá de la presentación para aprender.",lesson:"Presentación de negocio",example:"¡Hola! Tengo una persona interesada en conocer la oportunidad. ¿Cuándo podemos coordinar una presentación para que se la compartas? Me gustaría acompañarte y aprender.",exampleTitle:"Mensaje a mi patrocinadora",second:"¡Hola, [nombre]! Me encantaría que conozcas a mi patrocinadora, que me está acompañando en el inicio de mi negocio. Ella te va a presentar la oportunidad y vamos a estar juntos para responder tus dudas. ¿Qué día y horario te queda cómodo?",secondTitle:"Mensaje a mi invitado",draft:true,share:true},
  follow:{title:"Hacé seguimiento.",task:"Retomá una conversación o agendá tu próximo contacto.",lesson:"Seguimiento",example:"¡Hola, [nombre]! ¿Pudiste ver el video que te compartí? Me gustaría saber qué te llamó la atención y si te quedó alguna pregunta.",second:"¡Hola, [nombre]! ¿Te interesaría conocer la oportunidad que te comenté? Si no es tu momento, todo bien.",secondTitle:"Si todavía no respondió",draft:true,share:true},
  routines:{title:"Conocé Contenido.",task:"Explorá una rutina y aprendé a compartir su material.",lesson:"Contenido y comunicación"},
  sales:{title:"Asesorá.",task:"Respondé una consulta o practicá una conversación de asesoramiento.",lesson:"Asesoramiento y ventas",link:assistResources[1][1],example:"¡Hola, [nombre]! ¿Qué te llamó la atención del producto? Contame qué estás buscando y en qué país estás, así te paso la información correcta.",draft:true,share:true},
@@ -197,8 +197,8 @@ function training(a){
  const g=practice[a];return '<a class="v15-training-link v15-training-compact" href="'+esc(g.link||skool+"/classroom")+'" target="_blank" rel="noopener noreferrer"><span class="v15-skool-mini">'+skoolWordmark()+'</span><div><strong>Profundizá en Skool</strong><span>'+esc(g.lesson)+(g.link?"":" · Biblioteca")+'</span></div>'+arrow()+'</a>';
 }
 function messageExample(a){
- const g=practice[a];if(!g.draft)return "";
- return '<details class="v15-practice-fold"><summary><span>'+(g.share?"Mensaje de ejemplo":"Ver ejemplo")+'</span>'+icon("arrow")+'</summary><div class="v15-practice-fold-body"><textarea id="v15PracticeDraft" data-v15-field="'+a+'" aria-label="Adaptá el ejemplo a tu situación" rows="5">'+esc(data.fields[a]??g.example)+'</textarea>'+(g.share?shareControls("v15PracticeDraft"):"")+(g.second?'<details class="v15-practice-second"><summary>'+esc(g.secondTitle)+' '+icon("arrow")+'</summary><textarea id="v15PracticeSecond" rows="4" data-v15-field="'+a+'Second" aria-label="Segundo mensaje de ejemplo">'+esc(data.fields[a+"Second"]??g.second)+'</textarea>'+shareControls("v15PracticeSecond")+'</details>':"")+'</div></details>';
+ const g=practice[a];if(!g.draft)return "";const draftKey=a==="presentation"?"presentationSponsor":a;
+ return '<details class="v15-practice-fold"><summary><span>'+(g.exampleTitle|| (g.share?"Mensaje de ejemplo":"Ver ejemplo"))+'</span>'+icon("arrow")+'</summary><div class="v15-practice-fold-body"><textarea id="v15PracticeDraft" data-v15-field="'+draftKey+'" aria-label="Adaptá el ejemplo a tu situación" rows="5">'+esc(data.fields[draftKey]??g.example)+'</textarea>'+(g.share?shareControls("v15PracticeDraft"):"")+(g.second?'<details class="v15-practice-second"><summary>'+esc(g.secondTitle)+' '+icon("arrow")+'</summary><textarea id="v15PracticeSecond" rows="4" data-v15-field="'+a+'Second" aria-label="Segundo mensaje de ejemplo">'+esc(data.fields[a+"Second"]??g.second)+'</textarea>'+shareControls("v15PracticeSecond")+'</details>':"")+'</div></details>';
 }
 function tool(a){
  if(!practice[a])return;
