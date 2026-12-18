@@ -760,3 +760,57 @@ html body.nu-routines-tab:has(#app #view-hoy.active:not(.day-open)) #app{backgro
 .v15-ledger-row strong{font-size:17px;font-weight:400;color:#3d6757;max-width:48%;overflow-wrap:anywhere;text-align:right}
 #nuDreams .v15-ledger-reset{background:transparent!important;text-decoration:underline;text-underline-offset:4px;color:#62675d!important;font-size:13px;margin-top:12px;padding:8px 3px!important}
 @media(max-width:340px){#nuDreams .v15-ledger-heading h2{font-size:23px!important}.v15-ledger-totals{gap:8px}}
+
+/* V15.20 — a visual destination, a flight path and a modal for recording PE. */
+html body #app #view-suenos.nu-editorial-view.active{
+ background:#fce4d7 url("assets/editorial-hybrid/organic-dreams-vivid-v2.svg") center top/100% max(100dvh,900px) no-repeat!important;
+}
+html body:has(#app #view-suenos.active) #app{background:#e5ae9b!important}
+#nuDreams .v15-flight-card{border-radius:28px;overflow:hidden;isolation:isolate;background:#f6f5ee;box-shadow:0 8px 22px #754e3920;margin:0;min-width:0}
+.v15-flight-photo{position:relative;min-height:220px;aspect-ratio:1.5;display:flex;flex-direction:column;justify-content:flex-start;padding:22px;box-sizing:border-box;color:#fff;background-color:#66a9bd;background-image:linear-gradient(180deg,#163a5260 0%,#173e5125 50%,transparent 75%,#f6f5ee 100%),url("https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Playa_Bavaro.JPG/960px-Playa_Bavaro.JPG");background-size:cover;background-position:center}
+.v15-flight-country{font-size:13px;text-shadow:0 1px 5px #203d50}
+#nuDreams .v15-flight-photo h2{font-size:clamp(30px,8vw,44px)!important;line-height:1.02!important;letter-spacing:-.05em;margin:13px 0!important;color:#fff!important;text-shadow:0 2px 8px #16394d60;font-weight:500!important}
+.v15-flight-photo h2 span{display:block;font-size:.78em;font-weight:400;margin-top:5px}
+.v15-flight-data{position:relative;margin-top:-12px;padding:8px 20px 19px;background:#f6f5ee}
+.v15-flight-metrics{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;align-items:center}
+.v15-flight-ring{position:relative;aspect-ratio:1;max-width:128px;width:100%;color:#355b61}
+.v15-flight-ring svg{width:100%;height:100%;display:block}
+.v15-flight-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.v15-flight-ring strong{font-size:clamp(20px,6.6vw,32px);line-height:1.1;font-weight:500;letter-spacing:-.05em}
+.v15-flight-ring small{font-size:11px}
+.v15-flight-balance{min-width:0;border-left:1px solid #ced7d1;padding-left:15px;color:#344c4f}
+.v15-flight-balance strong{display:block;line-height:1;font-size:clamp(34px,13vw,58px);letter-spacing:-.06em;font-weight:400;overflow-wrap:anywhere}
+.v15-flight-balance span{display:block;font-size:17px;line-height:1.15;margin-top:8px}
+.v15-flight-route{display:block;width:100%;height:auto;margin:8px 0 4px;overflow:visible}
+#v15FlightPlane{transform-origin:0 0;transition:transform .85s cubic-bezier(.2,.75,.25,1)}
+#v15FlightRing,#v15FlightTrail{transition:stroke-dashoffset .85s cubic-bezier(.2,.75,.25,1)}
+#nuDreams .v15-flight-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 10px 9px 18px!important;min-height:52px;border-radius:99px;background:#efad92!important;color:#392e2a!important;font-size:16px;font-weight:500;text-align:left}
+.v15-flight-cta>span{display:grid;place-items:center;width:35px;height:35px;flex:none;background:#fff4eb;border-radius:50%}
+.v15-flight-cta svg{width:18px;height:18px}
+#nuDreams .v15-flight-data #v15PointsMessage{margin:10px 0 0}
+#nuDreams .v15-flight-data #v15PointsMessage:empty{display:none}
+.v15-flight-credit{font-size:10px;color:#6a554d;line-height:1.4;margin:8px 3px 25px}
+.v15-flight-credit a{color:inherit;text-decoration:underline}
+.v15-flight-storage{display:block;font-size:12px;color:#685a54;line-height:1.4;margin:0 0 30px}
+.v15-flight-history-icon{display:grid;place-items:center;background:#dce9df;color:#527767;width:34px;height:34px;border-radius:50%;flex:none}
+.v15-flight-history-icon svg{width:18px;height:18px}
+.v15-points-dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,480px);max-width:100%;max-height:88dvh;box-sizing:border-box;overflow:auto;border:0;border-radius:30px 30px 0 0;padding:14px 24px calc(22px + env(safe-area-inset-bottom,0px));background:#fff7ef;color:#342d29;box-shadow:0 -12px 40px #342d2933;font-family:inherit;animation:v15-sheet-up .28s ease-out}
+.v15-points-dialog::backdrop{background:#263e455c;backdrop-filter:blur(3px)}
+.v15-sheet-grabber{width:48px;height:5px;border-radius:10px;background:#d6bcb1;margin:0 auto 18px}
+.v15-sheet-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.v15-sheet-header h2{font-size:29px;font-weight:400;line-height:1.12;letter-spacing:-.04em;margin:0;min-width:0}
+.v15-sheet-header button{flex:none}
+.v15-sheet-header svg{width:19px;height:19px}
+.v15-points-dialog>p{font-size:15px;color:#675c54;line-height:1.45;margin:14px 0 20px}
+.v15-point-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:18px}
+.v15-point-presets button{border:0;border-radius:99px;background:#e3ece7;color:#355b61;min-height:45px;font:inherit;font-size:15px}
+.v15-point-presets button[aria-pressed="true"]{background:#efad92;color:#392e2a}
+#v15PointsForm{display:grid;gap:10px}
+#v15PointsForm input{box-sizing:border-box;width:100%;min-width:0;min-height:54px;font:inherit;font-size:25px;background:white;color:#344c4f;border:1px solid #ddcfc5;border-radius:17px;padding:12px 16px}
+#v15PointsForm input:focus-visible{outline:2px solid #528a89;outline-offset:2px}
+#v15PointsForm #v15PointsPanelError{font-size:13px;color:#8c4434;margin:0}
+#v15PointsForm #v15PointsPanelError:empty{display:none}
+#v15PointsForm .v15-ledger-button{display:flex;align-items:center;justify-content:space-between;background:#efad92;color:#392e2a;border:0;border-radius:99px;padding:14px 18px;font:inherit;min-height:50px}
+@keyframes v15-sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(max-width:340px){.v15-flight-photo{min-height:190px;padding:17px}.v15-flight-data{padding:8px 13px 16px}.v15-flight-metrics{gap:8px}.v15-flight-balance{padding-left:10px}.v15-flight-balance span{font-size:15px}.v15-points-dialog{padding-left:17px;padding-right:17px}}
+@media(prefers-reduced-motion:reduce){#v15FlightPlane,#v15FlightRing,#v15FlightTrail{transition:none}.v15-points-dialog{animation:none}}
