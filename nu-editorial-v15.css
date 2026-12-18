@@ -338,3 +338,40 @@ html body #app main > :is(#view-guia,#view-europa,#view-suplementos,#view-suplem
   #nuJourney .v15-step-pending{grid-template-columns:minmax(0,1fr) 49px}
   #nuJourney .v15-step-pending>.v15-round{width:36px;height:36px}
 }
+
+/* V15.8 — hybrid artwork: SVG provides the scalable composition; PNG
+   provides a very subtle grain and a raster-rendered sculptural accent.
+   All text, controls, navigation and the rounded panel remain real HTML/CSS. */
+html body:has(#app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active) #app{
+  background-color:#b3c0bd!important;
+  background-image:url("assets/editorial-hybrid/grain-v1.png"),url("assets/editorial-hybrid/shell-v1.svg")!important;
+  background-size:96px 96px,100% max(100dvh,900px)!important;
+  background-repeat:repeat,no-repeat!important;
+  background-position:left top,center top!important;
+}
+html body #app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active{
+  background-color:#eeeee8!important;
+  background-image:url("assets/editorial-hybrid/grain-v1.png"),url("assets/editorial-hybrid/secondary-v1.svg")!important;
+  background-size:96px 96px,100% max(100dvh,900px)!important;
+  background-repeat:repeat,no-repeat!important;
+  background-position:left top,center top!important;
+}
+html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open){
+  background-image:url("assets/editorial-hybrid/grain-v1.png"),url("assets/editorial-hybrid/home-v1.svg")!important;
+}
+#nuEditorialHome .v15-hero{
+  background:#c3d5cf!important;
+  box-shadow:0 3px 12px #465c4c15!important;
+}
+#nuEditorialHome .v15-hero-body{
+  background:#e7ebe2;
+  background-image:url("assets/editorial-hybrid/grain-v1.png");
+  background-size:96px 96px;
+}
+#nuEditorialHome .v15-hero-art{
+  inset:0 0 0 43%;
+  background:#c5d5ca url("assets/editorial-hybrid/hero-sculpture-v1.png") center/cover no-repeat;
+  border-radius:15px 0 0 15px;
+}
+#nuEditorialHome .v15-hero-art i{display:none}
+#nuEditorialHome .v15-hero-body>.v15-round{box-shadow:0 4px 10px #203d3433!important}
