@@ -554,3 +554,39 @@ html body.nu-routines-tab #app #view-hoy.active:not(.day-open) #homeRoutinesTitl
 @media(prefers-reduced-motion:reduce){
  #nuJourney .v15-stack-relief>.v15-day{transition:none!important;animation:none!important;transform:none!important}
 }
+
+/* V15.13 — clean cinematic media surface, independent of the qualification cards. */
+#nuDreams .v15-travel-media{padding:0;border-radius:26px;background:transparent;margin:0 0 34px;overflow:hidden}
+#nuDreams .v15-travel-stage{position:relative;isolation:isolate;border-radius:26px;overflow:hidden;background:#313d35;box-shadow:0 8px 21px #36433418;aspect-ratio:16/10}
+#nuDreams .v15-travel-video{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;border-radius:0;background:#202722}
+#nuDreams .v15-travel-video-empty{position:relative;width:100%;height:100%;min-height:0;padding:0;gap:0;border-radius:0;overflow:hidden;background:radial-gradient(ellipse at 82% 8%,#b2c1ae80,transparent 65%),linear-gradient(145deg,#657d6b,#35483d 72%,#28342c)}
+#nuDreams .v15-travel-video-empty:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1f2d2680,transparent 42%);pointer-events:none}
+.v15-travel-brand{position:absolute;top:18px;left:19px;z-index:1;color:#f7f6ef;font-size:19px;font-weight:400;letter-spacing:-.035em;pointer-events:none}
+.v15-travel-brand-overlay{color:white;background:#26352d80;padding:6px 10px;border-radius:12px;top:12px;left:12px}
+.v15-travel-play{display:grid;place-items:center;width:58px;height:58px;border:1px solid #ffffffa0;border-radius:50%;background:#ffffff24;color:#fff;backdrop-filter:blur(8px);z-index:1}
+.v15-travel-play svg{width:24px;height:24px;fill:currentColor;stroke:none}
+.v15-travel-pending{position:absolute;bottom:15px;left:0;right:0;text-align:center;color:#f4f1e5bc;font-size:12px;letter-spacing:.01em}
+#nuDreams .v15-video-upload{padding:14px 10px 8px;color:#576458;font-size:13px}
+/* Qualification: short collapsed groups, no heavy tables. */
+#nuDreams .v15-qualification{margin:0 0 36px}
+#nuDreams .v15-qualification>h2{font-size:30px!important;letter-spacing:-.045em;margin:0 0 20px!important;font-weight:400!important}
+.v15-qual-intro{background:#f4ead5;border-radius:24px;padding:19px;margin:0 0 16px}
+.v15-qual-eyebrow{font-size:13px;color:#686250}
+#nuDreams .v15-qual-intro h3{font-size:28px;font-weight:400;letter-spacing:-.045em;line-height:1.1;margin:9px 0 12px;color:#242220}
+.v15-qual-intro p,.v15-qual-official p{font-size:15px;line-height:1.45;margin:0 0 12px;color:#4d5147}
+.v15-qual-intro .v15-qual-note{font-size:13px;line-height:1.45;margin-bottom:0;color:#666151}
+.v15-qual-part{border-radius:20px;background:var(--qual-color);margin:0 0 9px;overflow:hidden}
+.v15-qual-part summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 17px;min-height:60px;cursor:pointer;list-style:none;font-size:18px;line-height:1.2;letter-spacing:-.02em;color:#242220}
+.v15-qual-part summary::-webkit-details-marker{display:none}
+.v15-qual-chevron{display:grid;place-items:center;border-radius:50%;background:#ffffffa0;width:32px;height:32px;flex:none;transition:transform .25s ease}
+.v15-qual-chevron svg{width:17px;height:17px;transform:rotate(90deg)}
+.v15-qual-part[open] .v15-qual-chevron{transform:rotate(180deg)}
+.v15-qual-part summary:focus-visible{outline:2px solid #647b65;outline-offset:-3px}
+.v15-qual-rows{padding:0 17px 12px}
+.v15-qual-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #525a4a1c;color:#383c34;font-size:14px;line-height:1.35}
+.v15-qual-row strong{font-weight:500;text-align:right;flex:0 0 auto;max-width:43%}
+.v15-qual-official{padding:16px 3px 0}
+.v15-qual-official a{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:99px;background:#e1e7dc;text-decoration:none;color:#293b2f!important;font-size:15px;margin-bottom:12px}
+.v15-qual-official a svg{width:18px;height:18px}
+.v15-qual-official small{display:block;font-size:12px;line-height:1.45;color:#62675d}
+@media(prefers-reduced-motion:reduce){.v15-qual-chevron{transition:none}}
