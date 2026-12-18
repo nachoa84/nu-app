@@ -52,56 +52,6 @@ html body[data-active-view] #app .bottom-nav .nav-btn:after{display:none!importa
 .v15-step-list{display:grid;gap:22px;margin:22px 0 34px}.v15-step{display:grid;gap:10px}.v15-step .v15-action{min-height:110px;width:100%;display:flex;flex-direction:row;align-items:center;gap:12px}.v15-step .v15-action strong{flex:1}.v15-step .v15-round{width:36px;height:36px}.v15-finish{justify-self:end;background:#242220!important;color:white!important;border-radius:999px;padding:10px 17px!important;display:flex;align-items:center;gap:8px;min-height:42px;font-size:15px!important}.v15-finish svg,.v15-day-next>span svg{width:19px;height:19px}.v15-day-next{display:flex;align-items:center;justify-content:space-between;margin:12px 0 30px}.v15-day-next>span{display:flex;align-items:center;gap:9px;font-size:19px}
 @media(max-width:360px){.v15-tile{min-height:250px}.v15-tile strong{font-size:29px}.v15-hero{min-height:200px}}
 
-/* V15.3 — airy neutral background, inspired by Nixtio, not a copy.
-   Only the new editorial screens use this surface; existing routine/day views keep their own. */
-body[data-active-view="hoy"]:not(.nu-routines-tab):has(#view-hoy.active:not(.day-open)),
-body:has(.nu-editorial-view.active){
-  background:#eeefeb!important;
-}
-html body[data-active-view="hoy"]:not(.nu-routines-tab):has(#view-hoy.active:not(.day-open)) #app,
-html body:has(.nu-editorial-view.active) #app{
-  background-color:#f0efed!important;
-  background-image:radial-gradient(ellipse at 100% 6%,#e0dce8 0%,transparent 57%),radial-gradient(ellipse at 0% 0%,#e3e7df 0%,transparent 65%),linear-gradient(180deg,#eeefea 0%,#f0efed 100%)!important;
-  background-size:100% 850px!important;
-  background-repeat:no-repeat!important;
-}
-html body[data-active-view="hoy"]:not(.nu-routines-tab):has(#view-hoy.active:not(.day-open)) #app main,
-html body:has(.nu-editorial-view.active) #app main,
-html body[data-active-view="hoy"]:not(.nu-routines-tab) #view-hoy.active:not(.day-open),
-html body #app .nu-editorial-view.active{
-  background:transparent!important;
-}
-html body[data-active-view="hoy"]:not(.nu-routines-tab) #view-hoy.active:not(.day-open),
-html body #app .nu-editorial-view.active{
-  padding-top:calc(42px + var(--safe-top,0px))!important;
-}
-html body #view-hoy:not(.day-open) .home-page-header{margin-bottom:28px!important}
-
-/* V15.4 — distinct two-tone canvas and deliberate breathing room.
-   Scope to editorial pages; no changes to routine materials or navigation logic. */
-html body[data-active-view="hoy"]:not(.nu-routines-tab):has(#view-hoy.active:not(.day-open)) #app,
-html body:has(.nu-editorial-view.active) #app{
-  background-color:#efefeb!important;
-  background-image:
-    radial-gradient(ellipse 98% 68% at 112% 17%, #d6d0e1 0%, #ded9e7 77%, transparent 77.5%),
-    radial-gradient(ellipse 100% 55% at -45% 62%, #e3e8e0 0%, #e3e8e0 78%, transparent 78.5%),
-    linear-gradient(155deg,#e7e8e3 0%,#f5f4f1 82%)!important;
-  background-size:100% 920px!important;
-  background-repeat:no-repeat!important;
-}
-/* Place the hero lower independently from the legacy page header.
-   Padding inside the editorial root cannot be collapsed with sibling margins. */
-html body[data-active-view="hoy"]:not(.nu-routines-tab) #view-hoy.active:not(.day-open) #nuEditorialHome{
-  padding-top:34px!important;
-  margin-top:0!important;
-}
-html body[data-active-view="hoy"]:not(.nu-routines-tab) #view-hoy.active:not(.day-open) .home-page-header{
-  margin-bottom:28px!important;
-}
-html body #app #view-recorrido.nu-editorial-view.active #nuJourney{
-  padding-top:20px;
-}
-#nuJourney>.v15-stack{margin-top:36px;padding-top:8px}
 /* Original organic ribbon motif, separate from the background canvas.
    Decorative shapes stay behind the title, progress, and functional controls. */
 #nuEditorialHome .v15-hero{
@@ -136,6 +86,98 @@ html body #app #view-recorrido.nu-editorial-view.active #nuJourney{
   border-radius:48% 52% 64% 36% / 48% 43% 57% 52%;
   transform:rotate(-38deg);
 }
-@media(max-height:680px){
-  html body[data-active-view="hoy"]:not(.nu-routines-tab) #view-hoy.active:not(.day-open) #nuEditorialHome{padding-top:24px!important}
+
+/* V15.5 — two distinct surfaces, not giant curves under every card.
+   The lavender shell frames a softly lit, rounded interior panel.
+   Apply to the editorial family and the existing browse screens. */
+html body:has(#app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active){
+  background:#b8afc8!important;
+}
+html body:has(#app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active) #app{
+  --nu-shell:#b6acc7;
+  --nu-panel:#eeedeb;
+  --nu-frame:12px;
+  --nu-panel-top:clamp(46px,7dvh,62px);
+  background:linear-gradient(145deg,#bdb6cc 0%,#ada3c0 54%,#c4bbd1 100%)!important;
+  padding-top:calc(var(--safe-top,0px) + 24px)!important;
+  padding-bottom:calc(12px + var(--safe-bottom,0px))!important;
+}
+html body:has(#app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active) #app main{
+  background:transparent!important;
+  min-height:0!important;
+}
+html body #app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active{
+  box-sizing:border-box;
+  width:auto!important;
+  max-width:100%!important;
+  min-height:calc(100dvh - var(--safe-top,0px) - var(--safe-bottom,0px) - 36px)!important;
+  margin:0 var(--nu-frame,12px)!important;
+  padding:var(--nu-panel-top,54px) 16px 104px!important;
+  border-radius:36px!important;
+  background:linear-gradient(125deg,#f1f1ed 0%,#eeedeb 44%,#e4dfe9 100%)!important;
+  box-shadow:0 8px 28px #30244212!important;
+  isolation:isolate;
+}
+html body #app #view-hoy.active:not(.day-open)::before{display:none!important}
+html body #app #view-hoy.active:not(.day-open) .home-page-header{
+  min-height:54px!important;
+  margin:0!important;
+  padding:0!important;
+  top:auto!important;
+}
+html body #app #view-hoy.active:not(.day-open) .home-bell-btn{
+  width:46px!important;height:46px!important;
+  min-width:46px!important;min-height:46px!important;
+  border-radius:50%!important;
+  background:#f8f7f9!important;box-shadow:none!important;
+}
+html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) #nuEditorialHome{
+  padding-top:38px!important;
+  margin:0!important;
+}
+html body #app .nu-editorial-view.active :is(#nuJourney,#nuDreams,#nuProfile){padding-top:0}
+html body #app .nu-editorial-view.active :is(#nuJourney,#nuDreams,#nuProfile)>h1:first-child{margin-top:0!important}
+#nuJourney>.v15-stack{margin-top:32px;padding-top:0}
+#nuDreams>.v15-top{margin-bottom:30px}
+#nuEditorialHome .v15-heading{margin-top:34px!important;margin-bottom:18px!important}
+#nuEditorialHome .v15-hero{min-height:210px}
+#nuEditorialHome .v15-tile{flex-basis:84%}
+/* Keep locked days distinct without letting the background show through. */
+#nuJourney .v15-day.v15-locked{
+  opacity:1!important;
+  background:color-mix(in srgb,var(--card) 38%,#eeecef)!important;
+  color:#766f7b!important;
+}
+#nuJourney .v15-day.v15-locked .v15-round{background:#ffffff85!important;color:#766f7b!important}
+#nuJourney .v15-day:not(.v15-locked){opacity:1}
+/* Consistent soft surface across the older catalog pages, no changes to card internals. */
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines-section{
+  margin:0!important;padding:0!important;
+}
+html body #app main > :is(#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active .app-page-header{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body #app #view-rutina.active .routine-page-header{padding-top:0}
+html body:has(#app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active) #app .bottom-nav{
+  width:min(376px,calc(100% - 44px))!important;
+  bottom:calc(20px + var(--safe-bottom,0px))!important;
+}
+@media(max-width:360px){
+  html body:has(#app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active) #app{
+    --nu-frame:9px;
+    --nu-panel-top:46px;
+  }
+  html body #app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active{padding-inline:13px!important}
+  #nuEditorialHome .v15-hero{min-height:200px}
+}
+@media(max-height:650px){
+  html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) #nuEditorialHome{padding-top:28px!important}
+}
+/* Preserve the specialized immersive player and keyboard-sensitive Iris layout. */
+html body #app #view-recorrido.active:has(.v15-player){
+  padding:16px 10px 96px!important;
+}
+html body #app #view-recorrido.active:has(.v15-player) .v15-player{
+  min-height:calc(100dvh - var(--safe-top,0px) - var(--safe-bottom,0px) - 160px);
 }
