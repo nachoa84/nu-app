@@ -33,6 +33,34 @@ const dayDone=d=>completed>=offset(d+1);
 const progressKey=()=>{try{const id=getRoutineProfile()?.userId;return id?"nu-editorial-progress-v1:"+encodeURIComponent(String(id)):null}catch{return null}};
 function loadProgress(){try{const key=progressKey();const n=key?Number(localStorage.getItem(key)):0;return Number.isInteger(n)?Math.min(total,Math.max(0,n)):0}catch{return 0}}
 function saveProgress(){try{const key=progressKey();if(key)localStorage.setItem(key,String(completed));}catch{}}
+// Only the three personal goal notes are persisted; other session drafts are unchanged.
+const goalKeys=["goal0","goal1","goal2"];
+const goalsKey=()=>{const key=progressKey();return key?key+":goals-v1":null};
+function loadGoals(){
+ try{const k=goalsKey(),raw=k?JSON.parse(localStorage.getItem(k)||"{}"):{};return Object.fromEntries(goalKeys.map(id=>[id,typeof raw?.[id]==="string"?raw[id]:""]))}
+ catch{return {}}
+}
+function saveGoals(){
+ try{
+  const k=goalsKey();if(!k)return false;
+  localStorage.setItem(k,JSON.stringify(Object.fromEntries(goalKeys.map(id=>[id,data.fields[id]||""]))));
+  return true;
+ }catch{return false}
+}
+function fitGoalNote(t){
+ if(!t||!t.style||!Number.isFinite(t.scrollHeight))return;
+ // scrollHeight handles wrapping, pasted text and line breaks even without field-sizing support.
+ t.style.height="auto";
+ t.style.height=Math.max(t.scrollHeight, t.id==="v15GoalNote0"?90:66)+"px";
+}
+function fitGoalNotes(){
+ const root=$("nuJourney");root?.querySelectorAll?.(".v15-goal-note textarea").forEach(fitGoalNote);
+}
+function updateGoalStatus(saved){
+ const el=$("v15GoalSaveStatus");if(!el)return;
+ const msg=saved?"Guardado en este dispositivo.":"No se pudo guardar en este dispositivo. Tu texto sigue en esta sesión.";
+ if(el.textContent!==msg)el.textContent=msg;
+}
 const finishedDays=()=>days.filter((_,i)=>dayDone(i)).length;
 const statusIcon=k=>'<span class="v15-round light" aria-hidden="true">'+icon(k)+'</span>';
 function account(){try{const p=getRoutineProfile()||{};return String(p.userId||p.id||p.email||p.name||p.firstName||"")}catch{return ""}}
@@ -90,7 +118,7 @@ function invitationSponsor(){
 async function copyMessage(id,b){
  const t=$(id),status=b.closest?.(".v15-share-controls")?.querySelector(".v15-copy-status");if(!t)return;try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(t.value);if(status)status.textContent="Texto copiado."}catch{t.focus();t.select();if(status)status.textContent="Texto seleccionado. Usá Copiar en tu dispositivo."}
 }
-function checkOwner(){const k=account();if(owner!==k){const dlg=$("v15PointsDialog");if(dlg?.open)dlg.close();if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl="";}data=fresh();owner=k;step=0;day=0;pendingContentDay=-1;guidedTask=null;completed=loadProgress();data.travel.points=loadTravelPoints();data.published=loadPublished();}}
+function checkOwner(){const k=account();if(owner!==k){const dlg=$("v15PointsDialog");if(dlg?.open)dlg.close();if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl="";}data=fresh();owner=k;step=0;day=0;pendingContentDay=-1;guidedTask=null;completed=loadProgress();data.travel.points=loadTravelPoints();data.published=loadPublished();Object.assign(data.fields,loadGoals());}}
 const field=(key,placeholder)=>'<textarea data-v15-field="'+key+'" aria-label="'+esc(placeholder)+'" placeholder="'+esc(placeholder)+'">'+esc(data.fields[key])+'</textarea>';
 const go=v=>activateMainView(v);
 const tileArt={
@@ -179,7 +207,7 @@ function tool(a){
  const valid=guidedTask&&guidedTask.day===day&&days[day]?.[1]?.[guidedTask.index]?.[1]===a&&completed===offset(day)+guidedTask.index;
  let content='<div class="v15-practice-title"><h1>'+esc(g.title)+'</h1></div>'+shortLesson(a)+training(a);
  content+='<article class="v15-practice-task v15-task-compact"><small>TU ACCIÓN</small><p>'+esc(g.task)+'</p></article>';
- if(a==="goal")content+='<section class="v15-goal-notes" aria-label="Mis metas">'+prompts.map((p,i)=>'<article class="v15-note v15-goal-note v15-goal-note-'+i+'" style="--card:'+colors[[0,1,2][i]]+'"><h2><label for="v15GoalNote'+i+'">'+esc(p)+'</label></h2><textarea id="v15GoalNote'+i+'" data-v15-field="goal'+i+'" rows="3" placeholder="'+esc(["Mi meta y cuándo quiero alcanzarla…","Esto es importante para mí porque…","Me comprometo a…"][i])+'">'+esc(data.fields["goal"+i])+'</textarea></article>').join("")+'</section>';
+ if(a==="goal")content+='<section class="v15-goal-notes" aria-label="Mis metas">'+prompts.map((p,i)=>'<article class="v15-note v15-goal-note v15-goal-note-'+i+'" style="--card:'+colors[[0,1,2][i]]+'"><h2><label for="v15GoalNote'+i+'">'+esc(p)+'</label></h2><textarea id="v15GoalNote'+i+'" data-v15-field="goal'+i+'" rows="3" placeholder="'+esc(["Mi meta y cuándo quiero alcanzarla…","Esto es importante para mí porque…","Me comprometo a…"][i])+'">'+esc(data.fields["goal"+i])+'</textarea></article>').join("")+'</section><p id="v15GoalSaveStatus" class="v15-goal-save-status" role="status">'+(goalsKey()?"Guardado automático en este dispositivo.":"Guardado disponible al identificar tu cuenta.")+'</p>';
  if(a==="contacts")content+='<article class="v15-practice-example v15-task-fields"><h2>Mi lista. <small>'+data.contacts.length+' / 30</small></h2><div class="v15-add"><input id="v15Name" maxlength="100" placeholder="Agregar una persona" aria-label="Nombre">'+round("addcontact","plus","Agregar contacto")+'</div><div class="v15-contact-list">'+data.contacts.map((n,i)=>'<div class="v15-contact"><span>'+esc(n.slice(0,2).toUpperCase())+'</span><strong>'+esc(n)+'</strong>'+round("remove:"+i,"trash","Eliminar contacto",true)+'</div>').join("")+'</div></article>';
  if(a==="invite")content+='<details class="v15-practice-fold"><summary><span>Mensaje a mi patrocinadora</span>'+icon("arrow")+'</summary><div class="v15-practice-fold-body"><textarea id="v15SponsorMessage" data-v15-field="report1" aria-label="Mensaje a mi patrocinadora" rows="4">'+esc(data.fields.report1??invitationReport)+'</textarea>'+shareControls("v15SponsorMessage")+'</div></details>';
  content+=messageExample(a);
@@ -187,6 +215,10 @@ function tool(a){
  if(a==="routines")content+='<button class="v15-quick-entry" type="button" data-v15="practicecontent"><span>'+icon("layers")+'</span><div><strong>Abrir Contenido.</strong><small>Explorá tu rutina</small></div>'+arrow()+'</button>';
  if(valid)content+='<div class="v15-task-finish"><button class="v15-round" type="button" data-v15="finish:'+guidedTask.index+'" aria-label="Confirmar tarea realizada y continuar" title="Ya lo hice">'+icon("check")+'</button><small>Ya lo hice</small></div>';
  root.innerHTML=top(names[a]||"Mi negocio",back)+content;
+ if(a==="goal"){
+  fitGoalNotes();
+  if(typeof requestAnimationFrame==="function")requestAnimationFrame(fitGoalNotes);
+ }
 }
 function video(i){if(!actionOpen(day,i)){detail();return}guidedTask={day,index:i};returnTo="day";openLesson(days[day][1][i][1])}
 function dreams(){checkOwner();$("nuDreams").innerHTML='<div class="v15-top"><h1>Mapa de sueños.</h1>'+round("adddream","plus","Agregar sueño")+'</div><button class="v15-travel" data-v15="travel"><span>Nu Skin</span>'+icon("spark")+'<h2>Viaje de Éxito.</h2>'+arrow()+'</button><h2 class="v15-heading">Mis sueños</h2><div class="v15-dream-grid">'+data.dreams.map((n,i)=>'<article class="v15-note" style="--card:'+colors[i%6]+'">'+(n.photo?'<img src="'+esc(n.photo)+'" alt="Mi sueño">':"")+'<textarea data-v15-dream="'+i+'" aria-label="Mi sueño" placeholder="Mi sueño…">'+esc(n.text)+'</textarea><footer>'+round("photo:d"+i,"image","Agregar imagen",true)+round("deletedream:"+i,"trash","Eliminar sueño",true)+'</footer></article>').join("")+'<button class="v15-newdream" data-v15="adddream">'+icon("plus")+'Nuevo sueño</button></div>'}
@@ -271,7 +303,7 @@ function travelQualification(){
 }
 
 function travel(){ $("nuDreams").innerHTML=top("Nu Skin","dreams")+'<h1>Mi Viaje de Éxito.</h1>'+travelMedia()+'<article class="v15-write" style="--card:'+colors[2]+'">'+(data.travel.photo?'<img class="v15-travel-photo" src="'+esc(data.travel.photo)+'" alt="Mi imagen del viaje">':"")+'<div class="v15-top"><h2>Visualizalo.</h2>'+round("photo:travel","image","Agregar foto",true)+'</div>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article><article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>'+qualificationEntry()}
-function profile(){checkOwner();$("nuProfile").innerHTML='<div class="v15-profile-head"><button class="v15-avatar" data-v15="editprofile" aria-label="Editar perfil">'+avatar()+'</button>'+round("editprofile","image","Editar perfil",true)+'<span class="v15-profile-name">'+esc(profileName())+'</span></div><h1>Mi perfil.</h1><p class="v15-profile-country">'+esc(getRoutineProfile()?.country||"")+'</p><button type="button" class="v15-edit-profile" data-v15="editprofile">Editar perfil '+icon("arrow")+'</button><div class="v15-actions">'+button("goal","Metas",0,"target")+button("dreams","Mapa de sueños",2,"spark")+button("iris","Iris",3)+button("favorites","Favoritos",4)+button("legacy","Guía anterior",5)+'</div><p class="v15-status">El avance y la foto de perfil se guardan en este dispositivo. Los escritos y fotos del mapa de sueños se conservan durante la sesión.</p>'+sk()}
+function profile(){checkOwner();$("nuProfile").innerHTML='<div class="v15-profile-head"><button class="v15-avatar" data-v15="editprofile" aria-label="Editar perfil">'+avatar()+'</button>'+round("editprofile","image","Editar perfil",true)+'<span class="v15-profile-name">'+esc(profileName())+'</span></div><h1>Mi perfil.</h1><p class="v15-profile-country">'+esc(getRoutineProfile()?.country||"")+'</p><button type="button" class="v15-edit-profile" data-v15="editprofile">Editar perfil '+icon("arrow")+'</button><div class="v15-actions">'+button("goal","Metas",0,"target")+button("dreams","Mapa de sueños",2,"spark")+button("iris","Iris",3)+button("favorites","Favoritos",4)+button("legacy","Guía anterior",5)+'</div><p class="v15-status">El avance, las metas y la foto de perfil se guardan en este dispositivo. Los escritos y fotos del mapa de sueños se conservan durante la sesión.</p>'+sk()}
 function photo(target){const input=document.createElement("input");input.type="file";input.accept="image/*";input.onchange=()=>{const f=input.files[0];if(!f)return;const reader=new FileReader();const currentOwner=owner;reader.onload=()=>{if(currentOwner!==account())return;const im=new Image();im.onload=()=>{if(currentOwner!==account())return;const scale=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);const v=c.toDataURL("image/jpeg",.8);if(target==="avatar"){data.avatar=v;profile();home()}else if(target==="travel"){data.travel.photo=v;travel()}else{const n=data.dreams[Number(target.slice(1))];if(n)n.photo=v;dreams()}};im.src=reader.result};reader.readAsDataURL(f)};input.click()}
 document.addEventListener("change",e=>{
  const t=e.target;
@@ -283,7 +315,7 @@ document.addEventListener("change",e=>{
  travelPreviewUrl=URL.createObjectURL(f);
  travel();
 });
-document.addEventListener("input",e=>{checkOwner();const t=e.target;if(t.id==="v15InitialPoints"||t.id==="v15NewPoints"){t.removeAttribute?.("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+t.value)));return}if(t.dataset.v15Field)data.fields[t.dataset.v15Field]=t.value;if(t.dataset.v15Dream!==undefined&&data.dreams[Number(t.dataset.v15Dream)])data.dreams[Number(t.dataset.v15Dream)].text=t.value});
+document.addEventListener("input",e=>{checkOwner();const t=e.target;if(t.id==="v15InitialPoints"||t.id==="v15NewPoints"){t.removeAttribute?.("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+t.value)));return}if(t.dataset.v15Field){data.fields[t.dataset.v15Field]=t.value;if(goalKeys.includes(t.dataset.v15Field)){fitGoalNote(t);updateGoalStatus(saveGoals())}}if(t.dataset.v15Dream!==undefined&&data.dreams[Number(t.dataset.v15Dream)])data.dreams[Number(t.dataset.v15Dream)].text=t.value});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="finish"){const i=Number(v);if(!guidedTask||guidedTask.day!==day||guidedTask.index!==i||!actionOpen(day,i)||completed!==offset(day)+i)return;completed++;saveProgress();guidedTask=null;home();if(completed>=total){journey(day);return}if(dayDone(day))day++;const next=completed-offset(day);returnTo="day";guidedTask={day,index:next};openLesson(days[day][1][next][1]);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"})}else if(a==="dreams"){go("suenos")}else if(a==="travel"){travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="adddream"){data.dreams.push({text:"",photo:""});dreams()}else if(a==="deletedream"){if(confirm("¿Eliminar este sueño?")){data.dreams.splice(Number(v),1);dreams()}}else if(a==="addcontact"){const n=$("v15Name")?.value.trim();if(n){data.contacts.push(n);tool("contacts")}}else if(a==="remove"){data.contacts.splice(Number(v),1);tool("contacts")}else if(a==="tip"){tip++;tool("contacts")}else if(a==="next"||a==="prev"){step=Math.max(0,Math.min(2,step+(a==="next"?1:-1)));tool("goal")}else if(a==="wa"){const text=data.fields[v]||"";if(text.trim())window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener,noreferrer")}else if(names[a]){if(b.closest("#nuEditorialHome")){guidedTask=null;returnTo="home";openLesson(a)}else if(b.closest("#nuProfile")){guidedTask=null;returnTo="profile";openLesson(a)}else tool(a)}});
 // Motion for drill-down screens within a tab. Never replay on input edits,
 // progress confirmation, photo upload, or dialog actions.
@@ -309,6 +341,8 @@ document.addEventListener("click",e=>{
  });
 });
 window.addEventListener("nu-main-view-change",e=>{checkOwner();const v=e.detail.view;if(v==="hoy"){if(!document.body?.classList.contains("nu-routines-tab"))guidedTask=null;home();if(!document.body?.classList.contains("nu-routines-tab"))pendingContentDay=-1}if(v==="recorrido"){if(pendingContentDay>=0&&dayOpen(pendingContentDay)){day=pendingContentDay;pendingContentDay=-1;returnTo="day";guidedTask=null;detail()}else journey()}if(v==="suenos"){pendingContentDay=-1;dreams()}if(v==="perfil"){pendingContentDay=-1;profile()}});
+window.addEventListener("resize",fitGoalNotes);
+if(document.fonts?.ready)document.fonts.ready.then(fitGoalNotes).catch(()=>{});
 window.addEventListener("routine-profile-updated",()=>{home();profile()});
 window.addEventListener("routine-profile-synced",()=>{home();profile()});
 home();journey();dreams();profile();

@@ -1166,3 +1166,12 @@ html body[data-active-view="recorrido"] #app main > #view-recorrido.nu-editorial
 @media(prefers-reduced-motion:reduce){
  #app #nuJourney .v15-goal-notes>.v15-goal-note{transition:none;transform:none}
 }
+
+/* V19.2 — unrestricted personal notes with JS autosizing fallback. */
+#app #nuJourney .v15-goal-note textarea{
+ max-height:none!important;overflow-y:hidden!important;
+ field-sizing:fixed;
+}
+#nuJourney .v15-goal-save-status{
+ margin:-5px 4px 15px;font-size:12px;line-height:1.4;color:#526887;text-align:center;
+}
