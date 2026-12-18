@@ -19,7 +19,7 @@ const days=[
 ["Construí tu equipo",[["Presentá nuevamente","presentation"],["Acompañá a tu equipo","team"]]],
 ["Tu próximo nivel",[["Elegí tu estrategia","strategy"]]]
 ];
-const names={goal:"Mi meta",contacts:"Mi lista",story:"Mi historia",invite:"Invitar",presentation:"Presentar",follow:"Seguimiento",routines:"Rutinas",sales:"Asesorar",team:"Mi equipo",strategy:"Estrategias"};
+const names={goal:"Mi meta",contacts:"Mi lista",story:"Mi historia",invite:"Invitar",presentation:"Presentar",follow:"Seguimiento",routines:"Contenido",sales:"Asesorar",team:"Mi equipo",strategy:"Estrategias"};
 const prompts=["¿Qué querés lograr?","¿Por qué es importante?","¿A qué te comprometés?"];
 const fresh=()=>({fields:{},contacts:[],dreams:[],travel:{},avatar:""});
 let data=fresh(),owner=null,day=0,step=0,returnTo="home",tip=0,completed=0;

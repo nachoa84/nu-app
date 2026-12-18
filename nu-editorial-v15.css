@@ -453,3 +453,22 @@ html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines-se
 #nuEditorialHome .v15-skool-entry{margin-top:22px;margin-bottom:36px}
 #nuEditorialHome .v15-heading{margin-top:32px!important}
 @media(max-width:360px){#app .v15-skool{padding:18px 54px 18px 18px}#app .v15-skool h2{font-size:21px!important}#app .v15-skool>.v15-round{right:11px;width:38px;height:38px}}
+
+/* V15.11 — shorter title rail on Recorrido, Sueños and Contenido. */
+html body #app #nuJourney:has(>.v15-stack)>h1:first-child{
+  padding-top:34px!important;
+}
+html body #app #nuDreams:has(>.v15-travel)>.v15-top:first-child{
+  padding-top:34px!important;
+}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines-section .home-section-heading{
+  padding-top:34px!important;
+}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) #homeRoutinesTitle{
+  font-family:Outfit,system-ui,sans-serif!important;
+  font-size:37px!important;
+  font-weight:400!important;
+  letter-spacing:-.05em!important;
+  line-height:1.1!important;
+  color:#242220!important;
+}
