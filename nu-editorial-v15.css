@@ -736,3 +736,27 @@ html body.nu-routines-tab:has(#app #view-hoy.active:not(.day-open)) #app{backgro
 /* V15.18 — one sales resource, sponsor assistance in the invitation tool only. */
 #nuJourney .v15-invite-sponsor{margin-top:28px}
 #nuJourney .v15-invite-sponsor textarea{height:155px;min-height:120px;font-size:17px!important}
+
+/* V15.19 — remaining points ledger, not a cumulative-counter form. */
+#nuDreams .v15-ledger-card{margin-bottom:24px}
+.v15-ledger-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 24px}
+.v15-ledger-totals>div{min-width:0}
+.v15-ledger-totals small{display:block;color:#53636e;font-size:12px;line-height:1.35;margin-bottom:5px}
+.v15-ledger-totals strong{display:block;color:#243c4a;font-size:19px;font-weight:400;overflow-wrap:anywhere}
+.v15-ledger-form{display:flex;flex-direction:column;gap:10px;min-width:0}
+.v15-ledger-label{font-size:15px;color:#435966}
+#nuDreams .v15-ledger-form input{box-sizing:border-box;min-width:0;max-width:100%;width:100%;min-height:54px;border:0!important;border-radius:17px!important;background:#f6fafc!important;color:#243c4a!important;padding:13px 16px!important;font-size:25px!important;outline-offset:2px;box-shadow:none!important}
+#nuDreams .v15-ledger-form input:focus-visible{outline:2px solid #759aad!important}
+#nuDreams .v15-ledger-form input[aria-invalid="true"]{outline:2px solid #a56b58!important}
+#nuDreams .v15-ledger-button{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:99px;background:#243c4a!important;color:#fff!important;padding:14px 18px!important;min-height:48px;font-size:16px;text-align:left}
+.v15-ledger-button svg{width:20px;height:20px;flex:none}
+#nuDreams .v15-ledger-history{margin:0 0 36px}
+.v15-ledger-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+#nuDreams .v15-ledger-heading h2{font-size:27px!important;font-weight:400;margin:0!important;letter-spacing:-.04em}
+#nuDreams .v15-ledger-undo{background:#f7f5ef!important;border-radius:99px;min-height:36px;padding:8px 12px!important;font-size:12px;color:#53636e!important;flex:none}
+.v15-ledger-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f4f3ed;border-radius:17px;padding:14px 15px;margin:7px 0}
+.v15-ledger-row>div{min-width:0;flex:1;font-size:14px;overflow-wrap:anywhere}
+.v15-ledger-row small{display:block;font-size:12px;color:#68685f;margin-top:4px}
+.v15-ledger-row strong{font-size:17px;font-weight:400;color:#3d6757;max-width:48%;overflow-wrap:anywhere;text-align:right}
+#nuDreams .v15-ledger-reset{background:transparent!important;text-decoration:underline;text-underline-offset:4px;color:#62675d!important;font-size:13px;margin-top:12px;padding:8px 3px!important}
+@media(max-width:340px){#nuDreams .v15-ledger-heading h2{font-size:23px!important}.v15-ledger-totals{gap:8px}}

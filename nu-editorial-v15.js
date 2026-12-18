@@ -23,7 +23,7 @@ const days=[
 ];
 const names={goal:"Mi meta",contacts:"Mi lista",story:"Mi historia",invite:"Invitar",presentation:"Presentar",follow:"Seguimiento",routines:"Contenido",sales:"Asesorar",team:"Mi equipo",strategy:"Estrategias"};
 const prompts=["¿Qué querés lograr?","¿Por qué es importante?","¿A qué te comprometés?"];
-const fresh=()=>({fields:{},contacts:[],dreams:[],published:{},travel:{points:{target:"",earned:""}},avatar:""});
+const fresh=()=>({fields:{},contacts:[],dreams:[],published:{},travel:{points:{initial:null,entries:[]}},avatar:""});
 let data=fresh(),owner=null,day=0,step=0,returnTo="home",tip=0,completed=0,travelPreviewUrl="",pendingContentDay=-1;
 const total=days.reduce((n,d)=>n+d[1].length,0);
 const offset=d=>days.slice(0,d).reduce((n,x)=>n+x[1].length,0);
@@ -37,11 +37,27 @@ const finishedDays=()=>days.filter((_,i)=>dayDone(i)).length;
 const statusIcon=k=>'<span class="v15-round light" aria-hidden="true">'+icon(k)+'</span>';
 function account(){try{const p=getRoutineProfile()||{};return String(p.userId||p.id||p.email||p.name||p.firstName||"")}catch{return ""}}
 const travelPointsKey=()=>{try{const id=getRoutineProfile()?.userId;return id?"nu-travel-points-punta-cana-2027-v1:"+encodeURIComponent(String(id)):null}catch{return null}};
-const pointValue=v=>v===""||v==null?"":Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=1000000?String(Number(v)):"";
-function loadTravelPoints(){try{const key=travelPointsKey();const p=key?JSON.parse(localStorage.getItem(key)||"{}"):{};return {target:pointValue(p?.target),earned:pointValue(p?.earned)}}catch{return {target:"",earned:""}}}
+// Store integer hundredths to avoid rounding errors in fractional PE.
+function pointCents(v){if(v===""||v==null)return null;const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=1000000&&Math.abs(n*100-Math.round(n*100))<0.00001?Math.round(n*100):null}
+const validCents=n=>Number.isSafeInteger(n)&&n>=0&&n<=100000000;
+function loadTravelPoints(){
+ try{
+  const key=travelPointsKey(),p=key?JSON.parse(localStorage.getItem(key)||"{}"):{};
+  if(p&&Object.hasOwn(p,"initial")){
+   return {initial:validCents(p.initial)?p.initial:null,entries:Array.isArray(p.entries)?p.entries.filter(e=>e&&validCents(e.amount)&&e.amount>0).slice(-1000).map(e=>({amount:e.amount,date:typeof e.date==="string"?e.date:""})):[]};
+  }
+  const target=pointCents(p?.target),earned=pointCents(p?.earned);
+  return {initial:target!==null&&target>0&&earned!==null?Math.max(0,target-earned):null,entries:[]};
+ }catch{return {initial:null,entries:[]}}
+}
 function saveTravelPoints(){try{const key=travelPointsKey();if(!key)return false;localStorage.setItem(key,JSON.stringify(data.travel.points));return true}catch{return false}}
 const pointsFormat=n=>Number(n).toLocaleString("es-AR",{maximumFractionDigits:2});
-function pointStats(){const p=data.travel.points;const ready=p.target!==""&&Number(p.target)>0&&p.earned!=="";const target=Number(p.target),earned=Number(p.earned);return {ready,missing:ready?Math.max(0,Math.round((target-earned)*100)/100):null,pct:ready?Math.min(100,Math.max(0,earned/target*100)):0}}
+function pointStats(){
+ const p=data.travel.points,ready=p.initial!==null;
+ const deducted=p.entries.reduce((sum,e)=>sum+e.amount,0);
+ return {ready,missing:ready?Math.max(0,p.initial-deducted)/100:null,initial:ready?p.initial/100:null,deducted:deducted/100,pct:ready?(p.initial===0?100:Math.min(100,deducted/p.initial*100)):0};
+}
+
 function loadPublished(){try{const k=progressKey();const p=k?JSON.parse(localStorage.getItem(k+":states")||"{}"):{};return Object.fromEntries(days.map((_,i)=>[i,p?.[i]===true]))}catch{return {}}}
 function savePublished(){try{const k=progressKey();if(k)localStorage.setItem(k+":states",JSON.stringify(data.published))}catch{}}
 const assistResources=[
@@ -127,19 +143,37 @@ function travelMedia(){
 }
 function pointsCard(){
  const p=data.travel.points,s=pointStats();
- return '<article class="v15-points-card"><span class="v15-points-caption">Mi avance · Puntos de Éxito</span><div class="v15-points-result"><strong id="v15PointsMissing">'+(s.ready?pointsFormat(s.missing):"—")+'</strong><span>PE por alcanzar</span></div><div class="v15-points-track" role="progressbar" aria-label="Avance de puntos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(s.pct)+'"><i id="v15PointsBar" style="width:'+s.pct+'%"></i></div><div class="v15-points-fields"><label>Mi objetivo<input type="number" inputmode="decimal" min="1" max="1000000" step="0.01" placeholder="PE" data-v15-points="target" value="'+esc(p.target)+'"></label><label>Mis puntos actuales<input type="number" inputmode="decimal" min="0" max="1000000" step="0.01" placeholder="PE" data-v15-points="earned" value="'+esc(p.earned)+'"></label></div><p id="v15PointsMessage" role="status">'+(s.ready?(s.missing===0?"Objetivo de puntos alcanzado. Verificá los demás requisitos oficiales.":pointsFormat(p.earned)+' de '+pointsFormat(p.target)+' PE'):"Ingresá tu objetivo personal y los puntos de tu oficina virtual.")+'</p><small id="v15PointsStorage">Registro manual. '+(travelPointsKey()?"Guardado en este dispositivo por cuenta.":"Disponible durante esta sesión.")+'</small></article>';
+ const amountInput=(label,id,min)=>'<label class="v15-ledger-label" for="'+id+'">'+label+'</label><input id="'+id+'" type="number" inputmode="decimal" min="'+min+'" max="1000000" step="0.01" placeholder="0" aria-describedby="v15PointsMessage">';
+ const history=p.entries.slice().reverse().map(e=>'<div class="v15-ledger-row"><div><span> Puntos descontados</span>'+(e.date?'<small>'+esc(e.date)+'</small>':"")+'</div><strong>−'+pointsFormat(e.amount/100)+' PE</strong></div>').join("");
+ return '<article class="v15-points-card v15-ledger-card"><span class="v15-points-caption">Mi camino al Viaje de Éxito</span><div class="v15-points-result"><strong id="v15PointsMissing">'+(s.ready?pointsFormat(s.missing):"—")+'</strong><span>PE que me faltan</span></div>'+
+ (s.ready?'<div class="v15-points-track" role="progressbar" aria-label="Puntos descontados del saldo inicial" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(s.pct)+'"><i style="width:'+s.pct+'%"></i></div><div class="v15-ledger-totals"><div><small>Saldo inicial</small><strong>'+pointsFormat(s.initial)+' PE</strong></div><div><small>Conseguidos desde entonces</small><strong>'+pointsFormat(s.deducted)+' PE</strong></div></div>':"")+
+ '<div class="v15-ledger-form">'+(s.ready?amountInput("Nuevos puntos conseguidos","v15NewPoints","0.01")+'<button type="button" class="v15-ledger-button" data-v15="pointsdeduct">Descontar puntos '+icon("check")+'</button>':amountInput("¿Cuántos puntos te faltan hoy?","v15InitialPoints","0")+'<button type="button" class="v15-ledger-button" data-v15="pointsstart">Guardar saldo inicial '+icon("arrow")+'</button>')+'</div><p id="v15PointsMessage" role="status">'+(s.ready?(s.missing===0?"¡Llegaste a cero! Verificá los demás requisitos oficiales.":"Descontá solo los PE nuevos que figuren en tu oficina virtual."): "Ingresá tu saldo pendiente según la oficina virtual.")+'</p><small id="v15PointsStorage">Registro manual, guardado en este dispositivo si tu cuenta y almacenamiento están disponibles.</small></article>'+
+ (s.ready?'<section class="v15-ledger-history"><div class="v15-ledger-heading"><h2>Mis avances.</h2>'+(p.entries.length?'<button type="button" class="v15-ledger-undo" data-v15="pointsundo">Deshacer último</button>':"")+'</div>'+(history||'<p class="v15-assist-intro">Tus descuentos aparecerán acá.</p>')+'<button type="button" class="v15-ledger-reset" data-v15="pointsreset">Reiniciar saldo</button></section>':"");
 }
-function updatePoints(t){
- const k=t.dataset.v15Points;if(k!=="target"&&k!=="earned")return;
- if(t.validity?.badInput)return;
- const v=pointValue(t.value);if(t.value!==""&&(v===""||(k==="target"&&Number(v)<=0))){t.setAttribute?.("aria-invalid","true");const msg=$("v15PointsMessage");if(msg)msg.textContent="Ingresá un valor válido (objetivo mayor a cero y puntos no negativos).";return}
- t.removeAttribute?.("aria-invalid");
- data.travel.points[k]=v;
- const saved=saveTravelPoints(),s=pointStats();
- const count=$("v15PointsMissing"),bar=$("v15PointsBar"),msg=$("v15PointsMessage"),storage=$("v15PointsStorage");
- if(count)count.textContent=s.ready?pointsFormat(s.missing):"—";
- if(bar){bar.style.width=s.pct+"%";bar.parentElement?.setAttribute("aria-valuenow",String(Math.round(s.pct)))}
- if(msg)msg.textContent=s.ready?(s.missing===0?"Objetivo de puntos alcanzado. Verificá los demás requisitos oficiales.":pointsFormat(data.travel.points.earned)+" de "+pointsFormat(data.travel.points.target)+" PE"):"Ingresá tu objetivo personal y los puntos de tu oficina virtual.";
+function pointsError(msg,id){
+ const el=$("v15PointsMessage"),input=$(id);if(el)el.textContent=msg;if(input){input.setAttribute?.("aria-invalid","true");input.focus?.()}
+}
+function pointsAction(action){
+ const p=data.travel.points;
+ if(action==="pointsstart"||action==="pointsdeduct"){
+  if(action==="pointsstart"&&p.initial!==null||action==="pointsdeduct"&&p.initial===null)return;
+  const id=action==="pointsstart"?"v15InitialPoints":"v15NewPoints",t=$(id),n=pointCents(t?.value);
+  if(n===null||t?.validity?.badInput||(action==="pointsdeduct"&&n===0)){pointsError(action==="pointsstart"?"Ingresá un saldo válido, igual o mayor a cero.":"Ingresá los nuevos PE, mayores a cero (hasta dos decimales).",id);return}
+  if(action==="pointsstart"){p.initial=n;p.entries=[]}
+  else{if(p.entries.length>=1000){pointsError("Alcanzaste el límite de registros de este dispositivo. Revisá tu saldo antes de reiniciarlo.",id);return}p.entries.push({amount:n,date:new Date().toLocaleDateString("es-AR")})}
+ }else if(action==="pointsundo"){
+  if(!p.entries.length)return;p.entries.pop();
+ }else if(action==="pointsreset"){
+  if(p.initial===null||!confirm("¿Reiniciar tu saldo? Se eliminará el historial de descuentos de este viaje."))return;
+  p.initial=null;p.entries=[];
+ }else return;
+ const saved=saveTravelPoints();
+ const root=$("nuDreams"),oldScroll=window.scrollY||0;
+ root.innerHTML=top("Nu Skin","travel")+'<h1>Cómo calificar.</h1>'+pointsCard()+travelQualification();
+ window.scrollTo?.({top:oldScroll,behavior:"auto"});
+ const msg=$("v15PointsMessage"),storage=$("v15PointsStorage");
+ if(msg&&action==="pointsdeduct"&&pointStats().missing>0)msg.textContent="¡Puntos descontados! Tu saldo se actualizó.";
+ if(msg&&action==="pointsundo")msg.textContent="Último descuento deshecho.";
  if(storage)storage.textContent=saved?"Registro manual. Guardado en este dispositivo por cuenta.":"Registro manual. Solo disponible durante esta sesión.";
 }
 function qualificationEntry(){
@@ -175,8 +209,8 @@ document.addEventListener("change",e=>{
  travelPreviewUrl=URL.createObjectURL(f);
  travel();
 });
-document.addEventListener("input",e=>{checkOwner();const t=e.target;if(t.dataset.v15Points){updatePoints(t);return}if(t.dataset.v15Field)data.fields[t.dataset.v15Field]=t.value;if(t.dataset.v15Dream!==undefined&&data.dreams[Number(t.dataset.v15Dream)])data.dreams[Number(t.dataset.v15Dream)].text=t.value});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){go("hoy")}else if(a==="journey"){go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;day=n;returnTo="day";go("recorrido");detail()}else if(a==="detail"){returnTo="day";detail()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){const i=Number(v);if(!actionOpen(day,i))return;returnTo="day";tool(days[day][1][i][1])}else if(a==="finish"){const i=Number(v);if(!actionOpen(day,i)||completed!==offset(day)+i)return;if(i===days[day][1].length-1&&!data.published[day]){const hint=$("v15StatesHint");if(hint)hint.textContent="Antes de completar el día, publicá el estado y marcá la tilde."; $("v15DailyState")?.scrollIntoView?.({block:"center",behavior:"auto"});return}completed++;saveProgress();if(dayDone(day)){journey(day)}else{detail()}home()}else if(a==="statescontent"){pendingContentDay=day;go("misrutinas")}else if(a==="statesmark"){if(!dayOpen(day)||dayDone(day))return;data.published[day]=!data.published[day];savePublished();detail();$("v15DailyState")?.scrollIntoView?.({block:"nearest",behavior:"auto"})}else if(a==="assist"){assistance("journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="dreams"){go("suenos")}else if(a==="travel"){travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="qualification"){qualification()}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="adddream"){data.dreams.push({text:"",photo:""});dreams()}else if(a==="deletedream"){if(confirm("¿Eliminar este sueño?")){data.dreams.splice(Number(v),1);dreams()}}else if(a==="addcontact"){const n=$("v15Name")?.value.trim();if(n){data.contacts.push(n);tool("contacts")}}else if(a==="remove"){data.contacts.splice(Number(v),1);tool("contacts")}else if(a==="tip"){tip++;tool("contacts")}else if(a==="next"||a==="prev"){step=Math.max(0,Math.min(2,step+(a==="next"?1:-1)));tool("goal")}else if(a==="wa"){const text=data.fields[v]||"";if(text.trim())window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener,noreferrer")}else if(names[a]){if(b.closest("#nuEditorialHome"))returnTo="home";else if(b.closest("#nuProfile"))returnTo="profile";tool(a)}});
+document.addEventListener("input",e=>{checkOwner();const t=e.target;if(t.id==="v15InitialPoints"||t.id==="v15NewPoints"){t.removeAttribute?.("aria-invalid");return}if(t.dataset.v15Field)data.fields[t.dataset.v15Field]=t.value;if(t.dataset.v15Dream!==undefined&&data.dreams[Number(t.dataset.v15Dream)])data.dreams[Number(t.dataset.v15Dream)].text=t.value});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){go("hoy")}else if(a==="journey"){go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;day=n;returnTo="day";go("recorrido");detail()}else if(a==="detail"){returnTo="day";detail()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){const i=Number(v);if(!actionOpen(day,i))return;returnTo="day";tool(days[day][1][i][1])}else if(a==="finish"){const i=Number(v);if(!actionOpen(day,i)||completed!==offset(day)+i)return;if(i===days[day][1].length-1&&!data.published[day]){const hint=$("v15StatesHint");if(hint)hint.textContent="Antes de completar el día, publicá el estado y marcá la tilde."; $("v15DailyState")?.scrollIntoView?.({block:"center",behavior:"auto"});return}completed++;saveProgress();if(dayDone(day)){journey(day)}else{detail()}home()}else if(a==="statescontent"){pendingContentDay=day;go("misrutinas")}else if(a==="statesmark"){if(!dayOpen(day)||dayDone(day))return;data.published[day]=!data.published[day];savePublished();detail();$("v15DailyState")?.scrollIntoView?.({block:"nearest",behavior:"auto"})}else if(a==="assist"){assistance("journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="dreams"){go("suenos")}else if(a==="travel"){travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="qualification"){qualification()}else if(["pointsstart","pointsdeduct","pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="adddream"){data.dreams.push({text:"",photo:""});dreams()}else if(a==="deletedream"){if(confirm("¿Eliminar este sueño?")){data.dreams.splice(Number(v),1);dreams()}}else if(a==="addcontact"){const n=$("v15Name")?.value.trim();if(n){data.contacts.push(n);tool("contacts")}}else if(a==="remove"){data.contacts.splice(Number(v),1);tool("contacts")}else if(a==="tip"){tip++;tool("contacts")}else if(a==="next"||a==="prev"){step=Math.max(0,Math.min(2,step+(a==="next"?1:-1)));tool("goal")}else if(a==="wa"){const text=data.fields[v]||"";if(text.trim())window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener,noreferrer")}else if(names[a]){if(b.closest("#nuEditorialHome"))returnTo="home";else if(b.closest("#nuProfile"))returnTo="profile";tool(a)}});
 window.addEventListener("nu-main-view-change",e=>{checkOwner();const v=e.detail.view;if(v==="hoy"){home();if(!document.body?.classList.contains("nu-routines-tab"))pendingContentDay=-1}if(v==="recorrido"){if(pendingContentDay>=0&&dayOpen(pendingContentDay)){day=pendingContentDay;pendingContentDay=-1;returnTo="day";detail()}else journey()}if(v==="suenos"){pendingContentDay=-1;dreams()}if(v==="perfil"){pendingContentDay=-1;profile()}});
 home();journey();dreams();profile();
 })();
