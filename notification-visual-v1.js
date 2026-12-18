@@ -2,7 +2,7 @@
 // Shared visual presentation and safe notification navigation.
 function notificationKind(data={}) {
   const tag=String(data.tag||""),url=String(data.url||"");
-  if(["routine","call","update"].includes(data.kind))return data.kind;
+  if(["routine","call","update","journey"].includes(data.kind))return data.kind;
   if(data.focoKind||data.focoEvent||/^(foco_|call_|meeting_|training_)/.test(tag)||/[?&]focoEvent=/.test(url))return "call";
   if(/^(routine_daily_|rutina)/.test(tag)||/[?&](routine|routineNotifications)=/.test(url)||url==="/#nu-notice=content")return "routine";
   return "update";
@@ -27,6 +27,7 @@ function safeCallUrl(value){
 function notificationDestination(data={}){
   const kind=notificationKind(data),raw=String(data.url||"");
   if(kind==="routine")return "/#nu-notice=content";
+  if(kind==="journey")return "/#nu-notice=journey";
   if(kind==="update"&&data.kind!=="update"&&raw&&raw!=="/"&&/^\/(?!\/|\\)/.test(raw)&&!raw.includes("\\")&&!/[\r\n]/.test(raw))return raw;
   const foco=kind==="call"&&(data.focoKind==="live"||/[?&]focoEvent=live(?:&|$)/.test(raw)||/^foco_(live|test)_/.test(String(data.tag||"")));
   const isFoco=kind==="call"&&(foco||Boolean(data.focoKind)||/^foco_/.test(String(data.tag||"")));
@@ -38,6 +39,7 @@ function notificationDestination(data={}){
 
 function readNotificationHash(hash){
   if(hash==="#nu-notice=content")return {kind:"routine"};
+  if(hash==="#nu-notice=journey")return {kind:"journey"};
   if(typeof hash!=="string"||!hash.startsWith("#nu-notice=")||hash.length>18000)return null;
   try{
     const n=JSON.parse(decodeURIComponent(hash.slice(11)));

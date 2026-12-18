@@ -436,3 +436,35 @@ BEGIN
     END IF;
   END LOOP;
 END $$;
+
+
+-- Recordatorios del recorrido inicial. El estado conserva sólo el avance.
+CREATE TABLE IF NOT EXISTS journey_reminder_states (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  completed_tasks INTEGER NOT NULL DEFAULT 0 CHECK (completed_tasks BETWEEN 0 AND 11),
+  revision INTEGER NOT NULL DEFAULT 1 CHECK (revision >= 1),
+  next_reminder_at TIMESTAMPTZ NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_journey_reminders_due
+  ON journey_reminder_states(next_reminder_at)
+  WHERE next_reminder_at IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS journey_reminder_deliveries (
+  id BIGSERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES journey_reminder_states(user_id) ON DELETE CASCADE,
+  subscription_id BIGINT NOT NULL REFERENCES push_subscriptions(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL,
+  scheduled_for TIMESTAMPTZ NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending','processing','retryable','sent','permanent','cancelled')),
+  attempts INTEGER NOT NULL DEFAULT 0,
+  next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  processing_at TIMESTAMPTZ NULL,
+  sent_at TIMESTAMPTZ NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, subscription_id, scheduled_for)
+);
+CREATE INDEX IF NOT EXISTS idx_journey_deliveries_due
+  ON journey_reminder_deliveries(next_attempt_at)
+  WHERE status IN ('pending','retryable','processing');

@@ -1,9 +1,9 @@
-importScripts("./notification-visual-v1.js?v=4");
-const CACHE="nuapp-v205-single-logo";
+importScripts("./notification-visual-v1.js?v=5");
+const CACHE="nuapp-v206-journey-reminders";
 
 const CORE=[
-  "./notification-visual-v1.js?v=4",
-  "./notification-entry-v1.js?v=2",
+  "./notification-visual-v1.js?v=5",
+  "./notification-entry-v1.js?v=3",
   "./notification-entry-v1.css?v=1",
   "./assets/notifications/badge-v1.png?v=logo-v1",
   "./assets/notifications/call-v1.png",
@@ -44,8 +44,9 @@ const CORE=[
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
   "./bot-content.js?v=europe-home-1",
   "./ui-core.js?v=editorial-native-v16",
-  "./nu-editorial-v15.css?v=29-goal-autosave",
-  "./nu-editorial-v15.js?v=23-sponsored-presentation",
+  "./nu-editorial-v15.css?v=30-journey-confirm",
+  "./journey-slider-v1.js?v=1",
+  "./nu-editorial-v15.js?v=24-journey-reminders",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",

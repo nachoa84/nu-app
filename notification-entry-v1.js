@@ -53,6 +53,10 @@ function run(){
     const tab=document.querySelector('.nav-btn[data-view="misrutinas"]');
     if(!tab)return;
     tab.click();
+  }else if(n.kind==="journey"){
+    const link=document.querySelector('#nuEditorialHome [data-v15="journey"]');
+    if(!link)return;
+    link.click();
   }else showNotice(n);
   consume();
 }

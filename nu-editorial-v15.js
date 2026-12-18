@@ -7,7 +7,7 @@ const skool="https://www.skool.com/nu-comunidad-5204";
 const tiktokClassroom=skool; // Replace with the confirmed TikTok classroom link when supplied.
 const travelVideoSource=""; // Official shared MP4 URL or local asset path, when supplied.
 const colors=["#f4d0c7","#dce9f4","#f7edbf","#dbe9df","#e6def5","#eedcc1"];
-const paths={lock:"M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3",check:"m5 12 4 4L19 6",arrow:"M5 12h14m-6-6 6 6-6 6",back:"m14 5-7 7 7 7",plus:"M12 5v14M5 12h14",play:"m9 5 11 7-11 7z",target:"M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-4a4 4 0 1 0 0-8 4 4 0 0 0 0 8",users:"M5 21v-2a7 7 0 0 1 14 0v2M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0",spark:"m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z",image:"M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5",trash:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",layers:"m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"};
+const paths={lock:"M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3",check:"m5 12 4 4L19 6",lockOpen:"M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm3 0V7a4 4 0 0 1 7.5-2M12 14v3",arrow:"M5 12h14m-6-6 6 6-6 6",back:"m14 5-7 7 7 7",plus:"M12 5v14M5 12h14",play:"m9 5 11 7-11 7z",target:"M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-4a4 4 0 1 0 0-8 4 4 0 0 0 0 8",users:"M5 21v-2a7 7 0 0 1 14 0v2M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0",spark:"m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z",image:"M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5",trash:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",layers:"m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"};
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[k]||paths.arrow)+'"/></svg>';
 const round=(a,k,label,light=false)=>'<button type="button" class="v15-round'+(light?' light':'')+'" data-v15="'+a+'" aria-label="'+label+'" title="'+label+'">'+icon(k)+'</button>';
 const arrow=()=>'<span class="v15-round light" aria-hidden="true">'+icon("arrow")+'</span>';
@@ -32,7 +32,46 @@ const actionOpen=(d,i)=>dayOpen(d)&&Number.isInteger(i)&&i>=0&&i<days[d][1].leng
 const dayDone=d=>completed>=offset(d+1);
 const progressKey=()=>{try{const id=getRoutineProfile()?.userId;return id?"nu-editorial-progress-v1:"+encodeURIComponent(String(id)):null}catch{return null}};
 function loadProgress(){try{const key=progressKey();const n=key?Number(localStorage.getItem(key)):0;return Number.isInteger(n)?Math.min(total,Math.max(0,n)):0}catch{return 0}}
-function saveProgress(){try{const key=progressKey();if(key)localStorage.setItem(key,String(completed));}catch{}}
+function saveProgress(){try{const key=progressKey();if(key)localStorage.setItem(key,String(completed));}catch{}syncJourneyProgress(true);}
+// Sincroniza únicamente el contador. Los textos personales quedan en el dispositivo.
+let journeySyncRunning=false,journeySyncPending=false;
+function syncJourneyProgress(started=false){
+ const key=progressKey();if(!key)return;
+ try{if(started)localStorage.setItem(key+":started","1")}catch{}
+ journeySyncPending=true;
+ if(journeySyncRunning)return;
+ journeySyncRunning=true;
+ (async()=>{
+  while(journeySyncPending){
+   journeySyncPending=false;
+   const currentKey=progressKey();if(!currentKey)continue;
+   let userId,local,wasStarted;
+   try{
+    userId=getRoutineProfile()?.userId;local=loadProgress();
+    wasStarted=local>0||localStorage.getItem(currentKey+":started")==="1";
+   }catch{continue}
+   if(!userId)continue;
+   try{
+    const response=await fetch("/api/journey/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId,completed:local,started:wasStarted})});
+    if(!response.ok)continue;
+    const result=await response.json();
+    if(progressKey()!==currentKey)continue;
+    const remote=result.completed;
+    if(Number.isInteger(remote)&&remote>loadProgress()&&remote<=total){
+     localStorage.setItem(currentKey,String(remote));checkOwner();completed=remote;
+     if(guidedTask&&completed>offset(guidedTask.day)+guidedTask.index){
+      guidedTask=null;if($("view-recorrido")?.classList.contains("active"))journey();
+     }
+     home();
+     if($("nuJourney")?.querySelector(".v15-stack-relief"))journey();
+    }
+    if(result.remindNow&&typeof toast==="function"){
+     toast("Tenés etapas pendientes en Tu inicio.",{type:"info",duration:10000,actionLabel:"Continuar",onAction:()=>{returnTo="journey";go("recorrido")}});
+    }
+   }catch{} // El progreso local se reintenta al volver a conectarse.
+  }
+ })().finally(()=>{journeySyncRunning=false});
+}
 // Only the three personal goal notes are persisted; other session drafts are unchanged.
 const goalKeys=["goal0","goal1","goal2"];
 const goalsKey=()=>{const key=progressKey();return key?key+":goals-v1":null};
@@ -213,12 +252,33 @@ function tool(a){
  content+=messageExample(a);
  if(a==="sales")content+=assistEntry("sales");
  if(a==="routines")content+='<button class="v15-quick-entry" type="button" data-v15="practicecontent"><span>'+icon("layers")+'</span><div><strong>Abrir Contenido.</strong><small>Explorá tu rutina</small></div>'+arrow()+'</button>';
- if(valid)content+='<div class="v15-task-finish"><button class="v15-round" type="button" data-v15="finish:'+guidedTask.index+'" aria-label="Confirmar tarea realizada y continuar" title="Ya lo hice">'+icon("check")+'</button><small>Ya lo hice</small></div>';
+ if(valid)content+='<div class="v15-task-finish"><div class="v15-unlock-track" style="--slide-progress:0"><span class="v15-unlock-fill" aria-hidden="true"></span><span class="v15-unlock-arrows" aria-hidden="true">'+icon("arrow")+icon("arrow")+'</span><span class="v15-unlock-end" aria-hidden="true">'+icon("lockOpen")+'</span><button class="v15-unlock-thumb" type="button" role="slider" data-journey-slide="'+guidedTask.index+'" aria-label="Deslizar para completar la tarea y continuar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span aria-hidden="true">'+icon("lock")+'</span></button></div><span class="v15-sr" role="status"></span></div>';
  root.innerHTML=top(names[a]||"Mi negocio",back)+content;
+ if(valid)setupJourneySliderV1(root,guidedTask.index,finishJourneyTask);
  if(a==="goal"){
   fitGoalNotes();
   if(typeof requestAnimationFrame==="function")requestAnimationFrame(fitGoalNotes);
  }
+}
+function finishJourneyTask(i,button){
+ if(!guidedTask||guidedTask.day!==day||guidedTask.index!==i||!actionOpen(day,i)||completed!==offset(day)+i)return;
+ const finishedDay=day;
+ completed++;saveProgress();guidedTask=null;
+ button.setAttribute("aria-valuenow","100");button.disabled=true;
+ const finish=button.closest(".v15-task-finish");
+ const track=button.closest(".v15-unlock-track");if(track){track.classList.remove("is-dragging");track.classList.add("is-unlocked");track.style.setProperty("--slide-progress","1")}
+ button.innerHTML='<span aria-hidden="true">'+icon("lockOpen")+'</span>';
+ const status=finish?.querySelector('[role="status"]');if(status)status.textContent="Tarea completada.";
+ home();
+ const advance=()=>{
+  if(!button.isConnected||completed!==offset(finishedDay)+i+1)return;
+  if(completed>=total){journey(finishedDay);return}
+  day=dayDone(finishedDay)?finishedDay+1:finishedDay;
+  const next=completed-offset(day);returnTo="day";guidedTask={day,index:next};
+  openLesson(days[day][1][next][1]);window.scrollTo?.({top:0,behavior:"auto"});
+ };
+ const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+ window.setTimeout(advance,reduced?0:400);
 }
 function video(i){if(!actionOpen(day,i)){detail();return}guidedTask={day,index:i};returnTo="day";openLesson(days[day][1][i][1])}
 function dreams(){checkOwner();$("nuDreams").innerHTML='<div class="v15-top"><h1>Mapa de sueños.</h1>'+round("adddream","plus","Agregar sueño")+'</div><button class="v15-travel" data-v15="travel"><span>Nu Skin</span>'+icon("spark")+'<h2>Viaje de Éxito.</h2>'+arrow()+'</button><h2 class="v15-heading">Mis sueños</h2><div class="v15-dream-grid">'+data.dreams.map((n,i)=>'<article class="v15-note" style="--card:'+colors[i%6]+'">'+(n.photo?'<img src="'+esc(n.photo)+'" alt="Mi sueño">':"")+'<textarea data-v15-dream="'+i+'" aria-label="Mi sueño" placeholder="Mi sueño…">'+esc(n.text)+'</textarea><footer>'+round("photo:d"+i,"image","Agregar imagen",true)+round("deletedream:"+i,"trash","Eliminar sueño",true)+'</footer></article>').join("")+'<button class="v15-newdream" data-v15="adddream">'+icon("plus")+'Nuevo sueño</button></div>'}
@@ -303,7 +363,7 @@ function travelQualification(){
 }
 
 function travel(){ $("nuDreams").innerHTML=top("Nu Skin","dreams")+'<h1>Mi Viaje de Éxito.</h1>'+travelMedia()+'<article class="v15-write" style="--card:'+colors[2]+'">'+(data.travel.photo?'<img class="v15-travel-photo" src="'+esc(data.travel.photo)+'" alt="Mi imagen del viaje">':"")+'<div class="v15-top"><h2>Visualizalo.</h2>'+round("photo:travel","image","Agregar foto",true)+'</div>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article><article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>'+qualificationEntry()}
-function profile(){checkOwner();$("nuProfile").innerHTML='<div class="v15-profile-head"><button class="v15-avatar" data-v15="editprofile" aria-label="Editar perfil">'+avatar()+'</button>'+round("editprofile","image","Editar perfil",true)+'<span class="v15-profile-name">'+esc(profileName())+'</span></div><h1>Mi perfil.</h1><p class="v15-profile-country">'+esc(getRoutineProfile()?.country||"")+'</p><button type="button" class="v15-edit-profile" data-v15="editprofile">Editar perfil '+icon("arrow")+'</button><div class="v15-actions">'+button("goal","Metas",0,"target")+button("dreams","Mapa de sueños",2,"spark")+button("iris","Iris",3)+button("favorites","Favoritos",4)+button("legacy","Guía anterior",5)+'</div><p class="v15-status">El avance, las metas y la foto de perfil se guardan en este dispositivo. Los escritos y fotos del mapa de sueños se conservan durante la sesión.</p>'+sk()}
+function profile(){checkOwner();$("nuProfile").innerHTML='<div class="v15-profile-head"><button class="v15-avatar" data-v15="editprofile" aria-label="Editar perfil">'+avatar()+'</button>'+round("editprofile","image","Editar perfil",true)+'<span class="v15-profile-name">'+esc(profileName())+'</span></div><h1>Mi perfil.</h1><p class="v15-profile-country">'+esc(getRoutineProfile()?.country||"")+'</p><button type="button" class="v15-edit-profile" data-v15="editprofile">Editar perfil '+icon("arrow")+'</button><div class="v15-actions">'+button("goal","Metas",0,"target")+button("dreams","Mapa de sueños",2,"spark")+button("iris","Iris",3)+button("favorites","Favoritos",4)+button("legacy","Guía anterior",5)+'</div><p class="v15-status">El avance se sincroniza con tu cuenta. Las metas y la foto de perfil se guardan en este dispositivo. Los escritos y fotos del mapa de sueños se conservan durante la sesión.</p>'+sk()}
 function photo(target){const input=document.createElement("input");input.type="file";input.accept="image/*";input.onchange=()=>{const f=input.files[0];if(!f)return;const reader=new FileReader();const currentOwner=owner;reader.onload=()=>{if(currentOwner!==account())return;const im=new Image();im.onload=()=>{if(currentOwner!==account())return;const scale=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);const v=c.toDataURL("image/jpeg",.8);if(target==="avatar"){data.avatar=v;profile();home()}else if(target==="travel"){data.travel.photo=v;travel()}else{const n=data.dreams[Number(target.slice(1))];if(n)n.photo=v;dreams()}};im.src=reader.result};reader.readAsDataURL(f)};input.click()}
 document.addEventListener("change",e=>{
  const t=e.target;
@@ -316,7 +376,7 @@ document.addEventListener("change",e=>{
  travel();
 });
 document.addEventListener("input",e=>{checkOwner();const t=e.target;if(t.id==="v15InitialPoints"||t.id==="v15NewPoints"){t.removeAttribute?.("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+t.value)));return}if(t.dataset.v15Field){data.fields[t.dataset.v15Field]=t.value;if(goalKeys.includes(t.dataset.v15Field)){fitGoalNote(t);updateGoalStatus(saveGoals())}}if(t.dataset.v15Dream!==undefined&&data.dreams[Number(t.dataset.v15Dream)])data.dreams[Number(t.dataset.v15Dream)].text=t.value});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="finish"){const i=Number(v);if(!guidedTask||guidedTask.day!==day||guidedTask.index!==i||!actionOpen(day,i)||completed!==offset(day)+i)return;completed++;saveProgress();guidedTask=null;home();if(completed>=total){journey(day);return}if(dayDone(day))day++;const next=completed-offset(day);returnTo="day";guidedTask={day,index:next};openLesson(days[day][1][next][1]);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"})}else if(a==="dreams"){go("suenos")}else if(a==="travel"){travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="adddream"){data.dreams.push({text:"",photo:""});dreams()}else if(a==="deletedream"){if(confirm("¿Eliminar este sueño?")){data.dreams.splice(Number(v),1);dreams()}}else if(a==="addcontact"){const n=$("v15Name")?.value.trim();if(n){data.contacts.push(n);tool("contacts")}}else if(a==="remove"){data.contacts.splice(Number(v),1);tool("contacts")}else if(a==="tip"){tip++;tool("contacts")}else if(a==="next"||a==="prev"){step=Math.max(0,Math.min(2,step+(a==="next"?1:-1)));tool("goal")}else if(a==="wa"){const text=data.fields[v]||"";if(text.trim())window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener,noreferrer")}else if(names[a]){if(b.closest("#nuEditorialHome")){guidedTask=null;returnTo="home";openLesson(a)}else if(b.closest("#nuProfile")){guidedTask=null;returnTo="profile";openLesson(a)}else tool(a)}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){syncJourneyProgress(true);guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;syncJourneyProgress(true);day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"})}else if(a==="dreams"){go("suenos")}else if(a==="travel"){travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="adddream"){data.dreams.push({text:"",photo:""});dreams()}else if(a==="deletedream"){if(confirm("¿Eliminar este sueño?")){data.dreams.splice(Number(v),1);dreams()}}else if(a==="addcontact"){const n=$("v15Name")?.value.trim();if(n){data.contacts.push(n);tool("contacts")}}else if(a==="remove"){data.contacts.splice(Number(v),1);tool("contacts")}else if(a==="tip"){tip++;tool("contacts")}else if(a==="next"||a==="prev"){step=Math.max(0,Math.min(2,step+(a==="next"?1:-1)));tool("goal")}else if(a==="wa"){const text=data.fields[v]||"";if(text.trim())window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener,noreferrer")}else if(names[a]){if(b.closest("#nuEditorialHome")){guidedTask=null;returnTo="home";openLesson(a)}else if(b.closest("#nuProfile")){guidedTask=null;returnTo="profile";openLesson(a)}else tool(a)}});
 // Motion for drill-down screens within a tab. Never replay on input edits,
 // progress confirmation, photo upload, or dialog actions.
 let nativeBefore=null;
@@ -343,7 +403,9 @@ document.addEventListener("click",e=>{
 window.addEventListener("nu-main-view-change",e=>{checkOwner();const v=e.detail.view;if(v==="hoy"){if(!document.body?.classList.contains("nu-routines-tab"))guidedTask=null;home();if(!document.body?.classList.contains("nu-routines-tab"))pendingContentDay=-1}if(v==="recorrido"){if(pendingContentDay>=0&&dayOpen(pendingContentDay)){day=pendingContentDay;pendingContentDay=-1;returnTo="day";guidedTask=null;detail()}else journey()}if(v==="suenos"){pendingContentDay=-1;dreams()}if(v==="perfil"){pendingContentDay=-1;profile()}});
 window.addEventListener("resize",fitGoalNotes);
 if(document.fonts?.ready)document.fonts.ready.then(fitGoalNotes).catch(()=>{});
-window.addEventListener("routine-profile-updated",()=>{home();profile()});
-window.addEventListener("routine-profile-synced",()=>{home();profile()});
-home();journey();dreams();profile();
+window.addEventListener("routine-profile-updated",()=>{home();profile();syncJourneyProgress()});
+window.addEventListener("routine-profile-synced",()=>{home();profile();syncJourneyProgress()});
+window.addEventListener("online",()=>syncJourneyProgress());
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncJourneyProgress()});
+home();journey();dreams();profile();syncJourneyProgress();
 })();

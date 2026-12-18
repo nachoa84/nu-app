@@ -46,6 +46,8 @@ const {
   createIrisAiUserRouteV1
 } = require("./iris-ai-user-route-v1");
 
+const { createJourneyRemindersV1 } = require("./journey-reminders-v1");
+
 const app = express();
 
 // Replit publica la app detrás de un proxy.
@@ -481,13 +483,14 @@ if (pilotRoutes) {
 // Con el scheduler habilitado, continúa por el flujo histórico.
 app.post(
   "/api/cron/scheduler-run",
-  (req, res, next) => {
+  async (req, res, next) => {
     if (LEGACY_SCHEDULER_ENABLED) {
       return next();
     }
 
     try {
       assertCronSecret(req);
+      await journeyReminders.run();
       return res
         .status(204)
         .end();
@@ -912,6 +915,14 @@ async function withTransaction(fn) {
     client.release();
   }
 }
+
+const journeyReminders = createJourneyRemindersV1({
+  pool, withTransaction, DateTime, webpush,
+  isPushConfigured: () => pushConfigured,
+  classifyPushError: classifyPushErrorV111
+});
+
+app.post("/api/journey/progress", journeyReminders.handleProgress);
 
 async function advanceIfEligible(
   client,
@@ -2494,6 +2505,12 @@ async function runSchedulerCycle() {
 }
 
 function startScheduler() {
+  // Los avisos de inicio también funcionan con el scheduler legacy apagado.
+  // El cron autenticado puede despertar el proceso cuando la instancia duerme.
+  if (pool && pushConfigured) {
+    setTimeout(() => journeyReminders.run(), 3000);
+    setInterval(() => journeyReminders.run(), SCHEDULER_INTERVAL_MS);
+  }
   if (!LEGACY_SCHEDULER_ENABLED) {
     console.log(
       "Scheduler legacy desactivado por LEGACY_SCHEDULER_ENABLED=false."
@@ -4488,6 +4505,7 @@ app.post(
   async (req, res, next) => {
     try {
       assertCronSecret(req);
+      await journeyReminders.run();
       await runSchedulerCycle();
       res.json({ ok: true });
     } catch (error) {
