@@ -1425,3 +1425,52 @@ html body.onboarding-open #onboardingOverlay.nu-entry-v3[data-entry-font="jakart
 #onboardingOverlay.nu-entry-v3 .nu-entry-dots{padding-top:21px}
 @media(max-height:700px){#onboardingOverlay.nu-entry-v3 .nu-entry-body{padding-top:13px}#onboardingOverlay.nu-entry-v3 .nu-entry-step h1{font-size:37px;margin-bottom:13px}#onboardingOverlay.nu-entry-v3 .nu-entry-avatar{width:100px;height:100px}#onboardingOverlay.nu-entry-v3 .nu-entry-fields{gap:11px}}
 @media(prefers-reduced-motion:reduce){#onboardingOverlay.nu-entry-v3 .nu-entry-panel::before,#onboardingOverlay.nu-entry-v3 .nu-entry-step{animation:none!important}#onboardingOverlay.nu-entry-v3 .nu-entry-primary{transition:none}}
+
+/* V4 — fixed centered controls + visibly animated, continuous entry. */
+#onboardingOverlay.nu-entry-v3 .nu-entry-panel{display:flex;flex-direction:column;height:100dvh;max-height:100dvh}
+#onboardingOverlay.nu-entry-v3 .nu-entry-panel::before{
+ inset:-18%;background:
+ radial-gradient(ellipse at 5% 4%,#e8b66aaa 0%,transparent 39%),
+ radial-gradient(ellipse at 95% 8%,#8ca7d1d0 0%,transparent 47%),
+ radial-gradient(ellipse at 8% 97%,#8ca7d1c4 0%,transparent 47%),
+ radial-gradient(ellipse at 95% 96%,#e8b66a99 0%,transparent 38%);
+ animation:nu-entry-v4-glow 10s ease-in-out infinite alternate;
+}
+@keyframes nu-entry-v4-glow{
+ from{transform:translate3d(-5%,-3%,0) scale(.98)}
+ to{transform:translate3d(5%,4%,0) scale(1.16)}
+}
+#onboardingOverlay.nu-entry-v3 .nu-entry-body{
+ flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important;
+ padding:26px 29px 12px;overflow-y:auto!important;overflow-x:hidden!important;
+}
+#onboardingOverlay.nu-entry-v3 .nu-entry-step{animation:none!important;flex:1 0 auto;min-height:100%}
+#onboardingOverlay.nu-entry-v3 .nu-entry-welcome-copy{margin:auto 0;text-align:center}
+#onboardingOverlay.nu-entry-v3 .nu-entry-footer{
+ flex:0 0 auto;display:flex!important;flex-direction:column;align-items:center!important;
+ justify-content:center!important;width:100%!important;gap:17px;padding:13px 0 calc(24px + env(safe-area-inset-bottom,0px));
+}
+#onboardingOverlay.nu-entry-v3 .nu-entry-footer .nu-entry-primary,
+#onboardingOverlay.nu-entry-v3 .nu-entry-top .nu-entry-round{
+ position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;flex:none!important;padding:0!important;border:0!important;line-height:0!important;
+}
+#onboardingOverlay.nu-entry-v3 .nu-entry-footer .nu-entry-primary{
+ width:62px!important;height:62px!important;min-width:62px!important;max-width:62px!important;
+ min-height:62px!important;max-height:62px!important;margin:0 auto!important;
+}
+#onboardingOverlay.nu-entry-v3 .nu-entry-primary>svg,#onboardingOverlay.nu-entry-v3 .nu-entry-round>svg{
+ position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+ display:block!important;margin:0!important;padding:0!important;flex:none!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+}
+#onboardingOverlay.nu-entry-v3 .nu-entry-primary>svg{width:27px!important;height:27px!important}
+#onboardingOverlay.nu-entry-v3 .nu-entry-round>svg{width:21px!important;height:21px!important}
+#onboardingOverlay.nu-entry-v3 .nu-entry-footer .nu-entry-dots{padding:0;min-height:7px;align-items:center}
+#onboardingOverlay.nu-entry-v3 .nu-entry-footer .nu-entry-primary:active{transform:scale(.9)}
+#onboardingOverlay.nu-entry-v3[data-transitioning="true"] .nu-entry-primary,
+#onboardingOverlay.nu-entry-v3[data-transitioning="true"] #nuEntryBack{pointer-events:none;opacity:.8}
+#onboardingOverlay.nu-entry-v3 .nu-entry-fields{flex:0 0 auto}
+#onboardingOverlay.nu-entry-v3 .nu-entry-photo-step{padding-bottom:4px}
+@media(max-height:700px){#onboardingOverlay.nu-entry-v3 .nu-entry-body{padding-top:10px}#onboardingOverlay.nu-entry-v3 .nu-entry-footer{gap:12px;padding:8px 0 calc(15px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){#onboardingOverlay.nu-entry-v3 .nu-entry-panel::before{animation:none!important}}
