@@ -697,3 +697,38 @@ html body.nu-routines-tab:has(#app #view-hoy.active:not(.day-open)) #app{backgro
 #v15PointsStorage{font-size:12px;line-height:1.4;color:#53636e;display:block}
 @media(max-width:340px){#nuDreams .v15-points-card{padding:16px}.v15-points-fields{gap:8px}#nuDreams .v15-points-fields input{padding:10px!important;font-size:19px!important}}
 @media(prefers-reduced-motion:reduce){.v15-points-track i{transition:none}}
+
+/* V15.17 — useful action surfaces for the seven-day start. */
+#nuJourney .v15-quick-entry{display:flex;align-items:center;gap:13px;width:100%;min-height:96px;text-align:left;padding:17px!important;border-radius:24px;margin:14px 0;background:#dce9f4!important}
+#nuJourney .v15-quick-entry>span:first-child{display:grid;place-items:center;width:31px;flex:none}
+#nuJourney .v15-quick-entry>span:first-child svg{width:24px;height:24px}
+#nuJourney .v15-quick-entry>div{min-width:0;flex:1}
+#nuJourney .v15-quick-entry strong{display:block;font-weight:400;font-size:25px;line-height:1.12;letter-spacing:-.04em;overflow-wrap:anywhere}
+#nuJourney .v15-quick-entry small{display:block;font-size:13px;color:#55605a;margin-top:7px;line-height:1.35}
+#nuJourney .v15-quick-entry>.v15-round{width:34px;height:34px}
+#nuJourney .v15-report-entry{background:#dbe9df!important}
+#nuJourney .v15-daily-state{background:#f7edbf;border-radius:26px;padding:21px;margin:24px 0 16px}
+.v15-daily-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#625d4a;margin:0 0 16px}
+.v15-daily-state-tag{border-radius:99px;background:#fff9e6;padding:6px 10px}
+#nuJourney .v15-daily-state h2{margin:0 0 12px!important}
+.v15-daily-state p,.v15-assist-intro{font-size:15px;line-height:1.5;color:#53564d;margin:12px 0 20px;overflow-wrap:anywhere}
+.v15-daily-controls{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#nuJourney .v15-daily-open{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0;flex:1;background:#fff9e6!important;border-radius:99px;padding:12px 14px;min-height:46px;text-align:left}
+.v15-daily-open svg,.v15-share-controls svg{width:18px;height:18px;flex:none}
+#nuJourney #v15StatesHint{font-size:13px;margin:14px 0 0;min-height:1.4em}
+#nuJourney .v15-message-card{background:var(--msg-color);border-radius:24px;margin:12px 0;overflow:hidden}
+.v15-message-card summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:68px;padding:16px 18px;font-size:19px;line-height:1.2;cursor:pointer;list-style:none;overflow-wrap:anywhere}
+.v15-message-card summary::-webkit-details-marker{display:none}
+.v15-message-card summary>span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#ffffffaa;flex:none}
+.v15-message-card summary svg{width:17px;height:17px;transform:rotate(90deg)}
+.v15-message-card[open] summary svg{transform:rotate(-90deg)}
+#nuJourney .v15-message-card textarea{display:block;box-sizing:border-box;width:calc(100% - 36px);max-width:100%;min-width:0;margin:0 18px 12px;padding:10px 0;background:transparent!important;color:#242220!important;border:0!important;outline:none!important;resize:none!important;box-shadow:none!important;font-size:16px!important;line-height:1.5}
+#nuJourney .v15-message-card:has(textarea:focus){box-shadow:0 0 0 2px #75857555 inset}
+#nuJourney .v15-share-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+#nuJourney .v15-message-card .v15-share-controls{padding:0 18px 12px;margin-top:0}
+#nuJourney .v15-share-controls button{display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 8px;min-height:43px;border-radius:99px;background:#ffffffb8!important;font-size:14px;overflow-wrap:anywhere}
+.v15-copy-status{grid-column:1/-1;font-size:12px;color:#4f6456;line-height:1.3}
+#nuJourney .v15-resource-link{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f5f3ed;padding:16px;border-radius:20px;text-decoration:none;color:#242220!important;margin:10px 0;font-size:17px;line-height:1.3}
+#nuJourney .v15-resource-link .v15-round{width:34px;height:34px}
+#nuJourney .v15-report-write textarea{height:210px;min-height:160px;font-size:18px!important}
+@media(max-width:360px){#nuJourney .v15-quick-entry{padding:14px!important;gap:9px}#nuJourney .v15-quick-entry strong{font-size:22px}#nuJourney .v15-daily-state{padding:17px}.v15-share-controls button{font-size:13px!important}}

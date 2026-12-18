@@ -2,6 +2,36 @@
   // Biblioteca activa del Bot.
   // Los comandos visibles conservan los nombres conocidos, sin necesitar el punto inicial.
   window.BotContent = [
+{
+  "id": "plan-ganancias",
+  "title": "Plan de ganancias",
+  "command": "plan de ganancias",
+  "aliases": [
+    "plan de compensacion",
+    "plan de compensación",
+    "plan de comisiones"
+  ],
+  "phrases": [
+    "como funciona el plan de ganancias",
+    "como funciona el plan de compensacion",
+    "donde veo el plan de ganancias"
+  ],
+  "keywords": [],
+  "blocks": [
+    {
+      "type": "text",
+      "content": "Consultá la capacitación de la comunidad sobre el plan de ganancias. Para porcentajes, requisitos y condiciones vigentes, verificá el plan oficial de Nu Skin correspondiente a tu mercado. Los ingresos no están garantizados."
+    },
+    {
+      "type": "link",
+      "title": "Plan de ganancias · Skool",
+      "url": "https://www.skool.com/teamelites/classroom/b6a88355?md=f22b7215daf14306b3d4883d14c82eee",
+      "actionLabel": "Abrir capacitación",
+      "resourceKind": "link"
+    }
+  ],
+  "sourceFlow": "guia inicio"
+},
   {
     "id": "catalogos",
     "title": "Catálogos",
@@ -2685,6 +2715,11 @@
 ];
 
   window.BotCommandCatalog = [
+{
+  "command": "plan de ganancias",
+  "topicId": "plan-ganancias",
+  "label": "Plan de ganancias"
+},
   {
     "command": "loi",
     "topicId": "loi",
