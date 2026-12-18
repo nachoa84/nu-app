@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=4");
-const CACHE="nuapp-v204-logo";
+const CACHE="nuapp-v205-single-logo";
 
 const CORE=[
   "./notification-visual-v1.js?v=4",
@@ -25,7 +25,7 @@ const CORE=[
   "./tokens.css?v=61b-progress-canonical",
   "./base.css?v=129-ios-horizontal-stability",
   "./splash.css?v=logo-v1",
-  "./splash.js?v=logo-v1",
+  "./splash.js?v=single-logo-v1",
   "./navigation.css?v=81-home-navigation-legibility",
   "./app-navigation-floating-v1.css?v=20260830-floating-nav-v1",
   "./typography-poppins-v1.css?v=20260830-poppins-v1",

@@ -20,6 +20,7 @@
       const force = q.get("onboarding") === "1" || q.get("onboarding") === "demo" || q.get("newuser") === "1";
       const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      if (standalone) document.documentElement.classList.add("nu-native-launch");
       if (force || (!preview && (!profile || (mobile && !standalone)))) document.documentElement.classList.add("nu-onboarding-pending");
       if (q.get("onboarding") === "demo") document.documentElement.classList.add("nu-onboarding-demo");
     })();
@@ -63,17 +64,13 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="nu-editorial-v15.css?v=29-goal-autosave" />
-  <style>html.nu-onboarding-pending #app{opacity:0!important;visibility:hidden!important;pointer-events:none!important}html.nu-onboarding-pending{background:#e9edf5!important}html.nu-onboarding-demo #appSplash{display:none!important}</style>
+  <style>html.nu-onboarding-pending #app{opacity:0!important;visibility:hidden!important;pointer-events:none!important}html.nu-onboarding-pending{background:#e9edf5!important}html.nu-onboarding-demo #appSplash,html.nu-native-launch #appSplash{display:none!important}</style>
 </head>
 
 <body data-active-view="hoy">
-  <div id="appSplash" class="app-splash" role="status" aria-label="Cargando rutinas">
+  <div id="appSplash" class="app-splash" role="status" aria-label="Iniciando Nu App">
     <div class="splash-stage">
       <img class="nu-final-poster" src="assets/custom/nu-brand-splash-v1.svg" alt="" aria-hidden="true" />
-      <div class="nu-loading">
-        <span>Cargando rutinas</span>
-        <span class="nu-loading-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
-      </div>
     </div>
   </div>
   <div id="app">
@@ -279,7 +276,7 @@
     })();
   </script>
 
-  <script src="splash.js?v=logo-v1"></script>
+  <script src="splash.js?v=single-logo-v1"></script>
   <script src="product-routine-config.js?v=5"></script>
   <script src="supplements-content.js?v=7"></script>
   <script src="routine-progress-sync-v1.js?v=1-durable-progress-sync"></script>

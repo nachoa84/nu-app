@@ -4,6 +4,13 @@
 
   if (!splash) return;
 
+  // La PWA instalada ya tiene una pantalla de arranque del sistema.
+  const standalone = window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator.standalone === true;
+  if (standalone) {
+    splash.remove();
+    return;
+  }
+
   // V122 · La intro se muestra una sola vez por sesión de la app.
   // Al volver desde segundo plano, sessionStorage conserva esta marca.
   const sessionKey = "nuapp:intro-shown:v122";
@@ -60,7 +67,6 @@
     brandShown = true;
 
     splash.classList.add("is-nu-written");
-    later(() => splash.classList.add("is-loading-visible"), 430);
     later(startExit, 1350);
   };
 
