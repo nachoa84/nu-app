@@ -257,3 +257,84 @@ html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) #nuEditoria
   #nuEditorialHome .v15-hero h2{font-size:31px!important}
   .v15-hero-body{min-height:156px}
 }
+
+/* V15.7 — aligned editorial title rail, alternate teal/stone palette.
+   The header grid fixes real vertical offsets, not relative margins. */
+html body:has(#app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active) #app{
+  --nu-title-offset:116px;
+  --nu-panel-top:clamp(58px,8dvh,76px);
+  --nu-shell:#aabbb9;
+  --nu-panel:#eeefea;
+  background:linear-gradient(145deg,#bac9c5 0%,#9baead 67%,#b5c2bf 100%)!important;
+}
+html body:has(#app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active){
+  background:#aabbb9!important;
+}
+html body #app main > :is(#view-hoy:not(.day-open),.nu-editorial-view,#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active{
+  background:linear-gradient(120deg,#f5f3ec 0%,#eceee9 56%,#dce5e2 100%)!important;
+}
+html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) .home-page-header{
+  grid-template-rows:48px 22px!important;row-gap:14px!important;
+}
+html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) #nuEditorialHome{padding-top:14px!important}
+html body #app #view-hoy.active:not(.day-open) .home-greeting{color:#5c625e!important}
+#nuEditorialHome .v15-hero{
+  padding:18px!important;min-height:290px!important;gap:14px;
+  background:linear-gradient(135deg,#c5d8d4,#adcbc6)!important;
+  box-shadow:0 5px 12px #344c441a!important;
+}
+#nuEditorialHome .v15-hero h2{font-size:35px!important;line-height:1.1!important}
+#nuEditorialHome .v15-hero-icon{width:40px;height:40px;background:#eff5f088}
+.v15-hero-body{
+  min-height:198px;padding:17px;
+  background:linear-gradient(120deg,#e8eeea,#cededb);
+}
+#nuEditorialHome .v15-progress-label{color:#415a56}
+.v15-progress-label strong{color:#243b37}
+#nuEditorialHome .v15-progress-track{background:#b0c5bd}
+.v15-hero-art{left:43%}
+.v15-hero-art i:nth-child(1){width:158px;height:168px;right:-39px;top:-29px;background:radial-gradient(circle at 24% 24%,#f4e5cf 0%,#a7c6bc 38%,#608d87 67%,#325c62 100%)}
+.v15-hero-art i:nth-child(2){width:120px;height:135px;right:-13px;bottom:-48px;background:radial-gradient(circle at 24% 20%,#e8c8a3,#bda288 48%,#777d70)}
+.v15-hero-art i:nth-child(3){width:166px;height:74px;right:-19px;top:63px;border:13px solid #f9f5e5e6;box-shadow:0 7px 15px #284b4730;transform:rotate(-42deg)}
+/* Main heading top edge: same rail as the home card title. Home title
+   starts at 48+14+22+14+18 = 116px after the panel's padding. */
+html body #app #nuJourney:has(>.v15-stack)>h1:first-child{padding-top:var(--nu-title-offset)!important}
+html body #app #nuDreams:has(>.v15-travel)>.v15-top:first-child{padding-top:var(--nu-title-offset)!important;align-items:flex-start}
+html body #app #nuDreams:has(>.v15-travel)>.v15-top:first-child>h1{line-height:1.1}
+html body #app #nuProfile>.v15-profile-head{
+  height:var(--nu-title-offset);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:48px 22px;
+  align-items:center;row-gap:14px;align-content:start;
+}
+.v15-profile-head>.v15-avatar{width:48px;height:48px;justify-self:start}
+.v15-profile-head>.v15-round{width:46px;height:46px}
+.v15-profile-name{grid-column:1/-1;color:#5c625e;font-size:17px;line-height:1.3}
+html body #app #nuProfile>.v15-profile-head+h1{margin-top:0!important}
+html body #app :is(#nuJourney,#nuDreams)>.v15-top:first-child:has(+h1){
+  height:var(--nu-title-offset);margin-bottom:0!important;align-items:flex-start;
+}
+html body #app :is(#nuJourney,#nuDreams)>.v15-top:first-child:has(+h1)>span:not(.v15-spacer){padding-top:14px}
+html body #app :is(#nuJourney,#nuDreams)>.v15-top:first-child+h1{margin-top:0!important;margin-bottom:32px!important}
+html body #app #nuJourney>.v15-top:first-child:has(+.v15-write),html body #app #nuJourney>.v15-top:first-child:has(+.v15-dots){
+  height:76px;margin-bottom:16px!important;align-items:flex-start;
+}
+html body #app #nuJourney>.v15-top:first-child:has(+.v15-write)>span:not(.v15-spacer),html body #app #nuJourney>.v15-top:first-child:has(+.v15-dots)>span:not(.v15-spacer){padding-top:14px}
+html body #app #view-hoy.active:not(.day-open) .home-routines-section .home-section-heading{padding-top:var(--nu-title-offset)}
+/* Legacy browse screens: add air without changing their internal navigation. */
+html body #app main > :is(#view-guia,#view-europa,#view-suplementos,#view-suplementos-acciones,#view-rutina,#view-favoritos).active{padding-top:calc(var(--nu-panel-top) + 68px)!important}
+/* Completion is a compact circular control integrated into the card.
+   Separate sibling buttons avoid invalid nested interactive elements. */
+#nuJourney .v15-step{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:0;border-radius:25px;background:var(--card)!important;overflow:hidden}
+#nuJourney .v15-step.v15-step-pending{grid-template-columns:minmax(0,1fr) 58px}
+#nuJourney .v15-step .v15-action{background:transparent!important;padding:20px!important;min-height:110px}
+#nuJourney .v15-step-pending .v15-action{padding-right:0!important}
+#nuJourney .v15-step-pending>.v15-round{width:40px;height:40px;justify-self:center;background:#ffffffbb!important;color:#314b43!important;border:1px solid #607a6b55!important}
+#nuJourney .v15-step-pending>.v15-round:active{background:#d3e3da!important}
+#nuJourney .v15-step .v15-action>.v15-round{width:34px;height:34px}
+#nuJourney .v15-step-list{gap:17px}
+@media(max-width:360px){
+  #nuEditorialHome .v15-hero{min-height:270px!important}
+  .v15-hero-body{min-height:180px}
+  #nuJourney .v15-step .v15-action{padding-left:14px!important;gap:7px}
+  #nuJourney .v15-step-pending{grid-template-columns:minmax(0,1fr) 49px}
+  #nuJourney .v15-step-pending>.v15-round{width:36px;height:36px}
+}
