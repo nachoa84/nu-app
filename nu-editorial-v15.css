@@ -1000,3 +1000,41 @@ html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) #nuEditoria
  html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) .home-page-header{row-gap:17px!important}
  html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) #nuEditorialHome{padding-top:18px!important}
 }
+
+/* Guided tasks: compact learning, example, training and action. */
+#nuJourney .v15-practice-title{margin:0 0 18px}
+#nuJourney .v15-practice-title h1{margin:0 0 9px!important}
+#nuJourney .v15-practice-title p,#nuJourney .v15-practice-intro,#nuJourney .v15-practice-quick>p{font-size:15px;line-height:1.5;color:#46566e;margin:0 0 16px}
+#nuJourney :is(.v15-practice-guide,.v15-practice-example,.v15-practice-task,.v15-practice-quick){border-radius:22px;background:#f8f9fce0;border:1px solid #ffffffb0;padding:17px;margin:12px 0;box-shadow:0 5px 16px #364e7310}
+#nuJourney :is(.v15-practice-guide,.v15-practice-example,.v15-practice-quick) h2{font-size:23px!important;line-height:1.15;margin:0 0 13px!important}
+#nuJourney .v15-practice-guide ol{padding:0;margin:0;list-style:none;display:grid;gap:12px}
+#nuJourney .v15-practice-guide li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+#nuJourney .v15-practice-guide li>span{display:grid;place-items:center;border-radius:50%;width:28px;height:28px;background:#dce6f4;color:#364e73;font-size:12px}
+#nuJourney .v15-practice-guide li p,#nuJourney .v15-practice-example p,#nuJourney .v15-practice-task p{font-size:15px;line-height:1.45;margin:3px 0;color:#343a45}
+#nuJourney .v15-practice-example{background:#edf2fae8}
+#nuJourney .v15-practice-example textarea{display:block;width:100%;box-sizing:border-box;min-width:0;min-height:110px;max-width:100%;border:0!important;border-radius:14px!important;padding:12px!important;margin:12px 0 0;background:#ffffffca!important;box-shadow:none!important;color:#242220!important;font-size:15px!important;line-height:1.5;resize:vertical}
+#nuJourney .v15-practice-example textarea:focus{outline:2px solid #8ca7d1!important}
+#nuJourney .v15-practice-second{margin-top:15px}
+#nuJourney .v15-practice-second summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;font-size:15px;color:#364e73;min-height:44px}
+#nuJourney .v15-practice-second summary svg{width:18px;height:18px}
+#nuJourney .v15-guided-fields{display:grid;gap:14px}
+#nuJourney .v15-guided-fields label{display:block;font-size:15px;color:#364e73}
+#nuJourney .v15-guided-fields textarea{min-height:70px;margin-top:7px}
+#nuJourney .v15-practice-example h2 small{font-size:13px;color:#526887}
+#nuJourney .v15-training-link{display:flex;align-items:center;gap:11px;text-decoration:none!important;color:#242220!important;background:#f8f5ef;border:1px solid #ffffffaa;border-radius:22px;padding:15px;margin:15px 0;min-height:84px}
+#nuJourney .v15-training-icon{width:39px;height:39px;display:grid;place-items:center;background:#e8b66a;border-radius:50%;flex:none}
+#nuJourney .v15-training-icon svg{width:21px;height:21px}
+#nuJourney .v15-training-link>div{min-width:0;flex:1;display:grid;gap:4px}
+#nuJourney .v15-training-link small{font-size:10px;color:#59677b;letter-spacing:.045em}
+#nuJourney .v15-training-link strong{font-size:18px;line-height:1.1;font-weight:500}
+#nuJourney .v15-training-link>div>span{font-size:12px;color:#536887}
+#nuJourney .v15-training-link>.v15-round{width:34px;height:34px}
+#nuJourney .v15-practice-task{background:#f6e9cde8}
+#nuJourney .v15-practice-task>small{font-size:11px;color:#5b5140;letter-spacing:.07em}
+#nuJourney .v15-practice-task p{margin:10px 0}
+#nuJourney .v15-practice-done{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;border-radius:99px!important;background:#242220!important;color:#fff!important;padding:7px 9px 7px 17px!important;margin-top:16px}
+#nuJourney .v15-practice-done>.v15-round{width:36px;height:36px}
+#nuJourney .v15-practice-quick>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#nuJourney .v15-practice-shortcut{display:flex;align-items:center;gap:8px;background:#e1e9f6!important;color:#364e73!important;border-radius:17px!important;padding:12px!important;min-height:49px;font-size:15px;text-align:left}
+#nuJourney .v15-practice-shortcut svg{flex:none;width:18px;height:18px}
+@media(max-width:350px){#nuJourney .v15-practice-shortcut{font-size:13px;padding:10px!important;gap:5px}}
