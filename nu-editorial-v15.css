@@ -1080,3 +1080,47 @@ html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) #nuEditoria
 #nuJourney .v15-task-finish>.v15-round{width:57px;height:57px}
 #nuJourney .v15-task-finish small{font-size:12px;color:#364e73}
 @media(prefers-reduced-motion:reduce){#nuJourney .v15-practice-fold summary svg{transition:none}}
+
+/* V19 — restore immersive learning player, with separate compact actions. */
+html body[data-active-view="recorrido"] #app main > #view-recorrido.nu-editorial-view.active:has(.v15-immersive-lesson){
+ background:#1c2739!important;padding:8px 8px calc(90px + var(--safe-bottom,0px))!important;
+ border-radius:28px!important;
+}
+#nuJourney .v15-immersive-lesson{
+ box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:space-between;
+ gap:16px;min-height:calc(100dvh - var(--safe-top,0px) - var(--safe-bottom,0px) - 150px);
+ padding:17px!important;border-radius:23px;overflow:hidden;
+ background:radial-gradient(ellipse at 87% 3%,#8ca7d145 0%,transparent 55%),linear-gradient(155deg,#526a8f 0%,#364e73 34%,#1c2739 72%,#171f2e 100%);
+ color:#fff!important;
+}
+#nuJourney .v15-lesson-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;flex:none}
+#nuJourney .v15-lesson-top>span:nth-child(2){font-size:11px;letter-spacing:.12em;text-align:center;color:#e0e8f5}
+#nuJourney .v15-lesson-top-spacer{width:44px;height:44px}
+#nuJourney .v15-lesson-top .v15-round,#nuJourney .v15-lesson-next .v15-round{
+ position:relative;display:grid!important;place-items:center!important;border:0!important;padding:0!important;
+ background:#ffffffdf!important;color:#242220!important;box-shadow:none!important;flex:none;
+}
+#nuJourney .v15-lesson-top .v15-round{width:44px;height:44px}
+#nuJourney .v15-lesson-next .v15-round{width:56px;height:56px}
+#nuJourney .v15-lesson-top .v15-round svg,#nuJourney .v15-lesson-next .v15-round svg{
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:24px;height:24px;margin:0!important;
+}
+#nuJourney .v15-lesson-stage{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:180px;min-width:0}
+#nuJourney .v15-lesson-video{display:block;width:100%;max-height:52dvh;object-fit:contain;background:#101824;border-radius:16px}
+#nuJourney .v15-lesson-empty{display:flex;flex-direction:column;align-items:center;gap:14px;color:#d6e1f2;text-align:center;font-size:13px}
+#nuJourney .v15-lesson-play-pending{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:#ffffff19;border:1px solid #ffffff50;color:#fff}
+#nuJourney .v15-lesson-play-pending svg{width:31px;height:31px;margin-left:3px}
+#nuJourney .v15-lesson-bottom{display:flex;flex-direction:column;gap:18px;flex:none}
+#nuJourney .v15-lesson-copy small{font-size:10px;letter-spacing:.12em;color:#bacbe6}
+#nuJourney .v15-lesson-copy h1{font-size:clamp(30px,8vw,42px)!important;line-height:1.06!important;color:#fff!important;margin:9px 0!important;letter-spacing:-.045em!important;overflow-wrap:anywhere}
+#nuJourney .v15-lesson-copy p{color:#c9d5e8!important;font-size:13px;line-height:1.35;margin:0}
+#nuJourney .v15-lesson-next{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#nuJourney .v15-lesson-next-control{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+#nuJourney .v15-lesson-next-control small{font-size:11px;color:#e0e8f5}
+#nuJourney .v15-lesson-skool{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none!important;color:#e0e8f5!important;font-size:11px}
+#app #nuJourney .v15-lesson-skool .v15-skool-wordmark{background:#fff!important;border-radius:13px!important;padding:11px 10px!important;font-size:21px!important;letter-spacing:-.075em}
+#nuJourney .v15-lesson-reopen{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;background:#ffffffc9!important;border-radius:18px!important;padding:8px 11px!important;text-align:left}
+#nuJourney .v15-lesson-reopen>span:nth-child(2){flex:1;font-size:15px;color:#364e73}
+#nuJourney .v15-lesson-reopen>.v15-round{width:35px;height:35px}
+#nuJourney .v15-lesson-reopen svg{width:19px;height:19px}
+@media(max-height:650px){#nuJourney .v15-immersive-lesson{gap:10px;padding:13px!important}#nuJourney .v15-lesson-stage{min-height:135px}#nuJourney .v15-lesson-bottom{gap:12px}}

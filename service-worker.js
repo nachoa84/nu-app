@@ -1,4 +1,4 @@
-const CACHE="nuapp-v196-video-first";
+const CACHE="nuapp-v197-immersive-player";
 
 const CORE=[
   "./estrategia-europa.css?v=routine-replay-1",
@@ -38,8 +38,8 @@ const CORE=[
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
   "./bot-content.js?v=europe-home-1",
   "./ui-core.js?v=editorial-native-v16",
-  "./nu-editorial-v15.css?v=26-video-first",
-  "./nu-editorial-v15.js?v=19-video-first",
+  "./nu-editorial-v15.css?v=27-immersive-player",
+  "./nu-editorial-v15.js?v=20-immersive-player",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
