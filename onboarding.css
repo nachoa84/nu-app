@@ -1310,3 +1310,60 @@ html body.onboarding-open #installationGate{
 }
 html.nu-onboarding-demo #appSplash{display:none!important}
 #onboardingOverlay .onboarding-demo-exit{font-size:28px;line-height:1;color:#364e73}
+
+/* Nu App welcome — a standalone full-screen flow in blue and amber. */
+html body.onboarding-open #onboardingOverlay.nu-entry-v2{
+ background:#e9edf5!important;font-family:Outfit,system-ui,sans-serif!important;color:#242220;
+}
+.nu-entry-v2 *{box-sizing:border-box;font-family:Outfit,system-ui,sans-serif!important}
+.nu-entry-panel{width:min(100%,460px);height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#e9edf5 url("assets/editorial-hybrid/organic-dreams-blue-amber-v1.svg") center top/100% 100% no-repeat}
+.nu-entry-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;flex:none;gap:10px;padding:calc(18px + env(safe-area-inset-top,0px)) 24px 12px}
+.nu-entry-round,.nu-entry-round-placeholder{width:44px;height:44px}
+.nu-entry-round{border:0;border-radius:50%;background:#ffffffc9;color:#364e73;display:grid;place-items:center;padding:0;font-size:29px;line-height:1}
+.nu-entry-round svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nu-entry-brand{text-align:center;font-size:25px;letter-spacing:-.055em;color:#364e73;font-weight:600}
+.nu-entry-brand>span{font-weight:400}
+.nu-entry-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:24px 26px calc(24px + env(safe-area-inset-bottom,0px));background:transparent!important;display:flex;flex-direction:column}
+.nu-entry-step{display:flex;flex-direction:column;flex:1;min-height:0;gap:0;animation:nu-entry-enter .22s ease-out}
+@keyframes nu-entry-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.nu-entry-eyebrow{font-size:11px;letter-spacing:.12em;font-weight:500;color:#364e73;margin:10px 0 16px}
+.nu-entry-step h1{font-size:clamp(38px,11vw,53px);font-weight:400;letter-spacing:-.065em;line-height:.99;margin:0 0 17px;color:#242220}
+.nu-entry-step>p{font-size:17px;line-height:1.5;color:#435675;margin:0 0 24px;max-width:340px}
+.nu-entry-art{min-height:160px;flex:1;display:grid;place-items:center;margin:0 0 22px}
+.nu-entry-art svg{width:min(100%,330px);height:auto;max-height:36dvh}
+.nu-entry-bottom{margin-top:auto;padding-top:8px;flex:none}
+.nu-entry-primary{min-height:58px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#242220!important;color:#fff!important;border:0!important;border-radius:99px!important;padding:10px 11px 10px 21px!important;text-align:left;font-size:17px!important;box-shadow:none!important;cursor:pointer}
+.nu-entry-primary:disabled{opacity:.55;cursor:default}
+.nu-entry-primary>span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e8b66a;color:#242220;flex:none}
+.nu-entry-primary svg{width:22px;height:22px}
+.nu-entry-fields{display:grid;gap:14px;margin-top:6px;margin-bottom:10px}
+.nu-entry-fields label{display:flex;flex-direction:column;gap:7px;color:#364e73;font-size:13px;font-weight:500}
+.nu-entry-fields input,.nu-entry-fields select{width:100%;min-width:0;min-height:57px;box-sizing:border-box;background:#ffffffcc!important;color:#242220!important;border:1px solid #d4ddeb!important;border-radius:19px!important;padding:14px 16px!important;font-size:17px!important;box-shadow:none!important;appearance:auto}
+.nu-entry-fields input::placeholder{color:#77859c}
+.nu-entry-fields input:focus,.nu-entry-fields select:focus{outline:2px solid #8ca7d1;outline-offset:1px}
+.nu-entry-fields .nu-entry-primary{margin-top:12px}
+.nu-entry-error{font-size:13px!important;color:#8b4438!important;margin:0!important;line-height:1.4}
+.nu-entry-error:empty{display:none}
+.nu-entry-dots{display:flex;justify-content:center;gap:7px;flex:none;padding-top:24px}
+.nu-entry-dots i{width:7px;height:7px;border-radius:99px;background:#bdc9dd}
+.nu-entry-dots i.active{width:24px;background:#364e73}
+.nu-entry-avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:9px;margin:6px 0 22px}
+.nu-entry-avatar{position:relative;width:144px;height:144px;background:#d7e1ef!important;border:3px solid #f7f9fc!important;border-radius:50%!important;display:grid;place-items:center;color:#364e73!important;font-size:42px!important;padding:0!important}
+.nu-entry-avatar img,.nu-entry-sample-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.nu-entry-camera{position:absolute;bottom:0;right:0;display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:#e8b66a;color:#242220}
+.nu-entry-camera svg{width:22px;height:22px}
+.nu-entry-text-button{border:0;background:transparent;color:#364e73;font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:5px}
+.nu-entry-text-button.muted{color:#64738b;font-size:13px}
+.nu-entry-sample{background:#ffffffb5;border-radius:23px;padding:18px;margin-bottom:16px}
+.nu-entry-sample>small{color:#65758e;font-size:10px;letter-spacing:.1em}
+.nu-entry-sample>div{display:flex;align-items:center;gap:12px;margin-top:13px}
+.nu-entry-sample-avatar{width:48px;height:48px;flex:none;border-radius:50%;background:#d7e1ef;color:#364e73;display:grid;place-items:center;font-size:16px}
+.nu-entry-sample strong{font-size:22px;font-weight:400;letter-spacing:-.04em;overflow-wrap:anywhere;min-width:0}
+.nu-entry-privacy{font-size:12px!important;margin:0 0 18px!important}
+@media(max-height:690px){.nu-entry-body{padding-top:10px}.nu-entry-step h1{font-size:38px}.nu-entry-step>p{margin-bottom:14px}.nu-entry-art{min-height:115px}.nu-entry-avatar{width:110px;height:110px}.nu-entry-avatar-wrap{margin-bottom:14px}.nu-entry-dots{padding-top:16px}}
+@media(max-width:350px){.nu-entry-body{padding-left:20px;padding-right:20px}.nu-entry-step h1{font-size:37px}}
+@media(prefers-reduced-motion:reduce){.nu-entry-step{animation:none}}
+
+#nuProfile .v15-profile-country{margin:-14px 0 18px;color:#536887;font-size:15px}
+#nuProfile .v15-edit-profile{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:51px;background:#ffffffc9!important;border-radius:99px;padding:12px 17px!important;color:#364e73!important;font-size:16px}
+#nuProfile .v15-edit-profile svg{width:20px;height:20px}

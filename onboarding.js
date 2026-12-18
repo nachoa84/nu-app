@@ -5,6 +5,12 @@
     "Argentina",
     "México",
     "España",
+    "Italia",
+    "Portugal",
+    "Brasil",
+    "Francia",
+    "Alemania",
+    "Reino Unido",
     "Chile",
     "Colombia",
     "Perú",
@@ -108,27 +114,6 @@
     for (let day = 1; day <= 30; day++) {
       localStorage.removeItem(`day${day}Complete`);
     }
-  }
-
-  function handleNewUserTestParam() {
-    if (params.get("newuser") !== "1") return;
-
-    localStorage.removeItem(PROFILE_KEY);
-    localStorage.removeItem("routineState");
-    localStorage.removeItem("selectedDay");
-
-    for (let day = 1; day <= 30; day++) {
-      localStorage.removeItem(`day${day}Complete`);
-    }
-
-    params.delete("newuser");
-    const query = params.toString();
-
-    history.replaceState(
-      {},
-      "",
-      window.location.pathname + (query ? `?${query}` : "")
-    );
   }
 
   // Mount the entry flow independently of the underlying application.
@@ -434,814 +419,87 @@
     return true;
   }
 
-  function openOnboarding({ mode = "create" } = {}) {
+  // V2: a self-contained welcome, personal details, then an optional photo.
+  // The JPEG remains local; the backend receives only the existing profile fields.
+  function photoUrl(value) {
+    return typeof value==="string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value) && value.length<250000 ? value : "";
+  }
+  function clearEntryQuery() {
+    const q=new URLSearchParams(window.location.search);
+    q.delete("onboarding");q.delete("newuser");
+    const rest=q.toString();
+    history.replaceState({},"",window.location.pathname+(rest?"?"+rest:"")+(window.location.hash||""));
+  }
+  function openOnboarding({mode="create"}={}) {
     removeOverlay();
-
-    const isDemo = mode === "demo";
-    const existing = isDemo ? null : getProfile();
-    const isEdit = mode === "edit";
-    const initialTime = parseTime(existing?.notificationTime || "09:00");
-
-    // IMPORTANT:
-    // birthDay/month/year live ONLY in this closure while onboarding is open.
-    // They are never written to localStorage, sessionStorage, IndexedDB,
-    // profile payloads or backend events.
-    const state = {
-      step: 1,
-      name: existing?.name || "",
-      country: existing?.country || "",
-      birthDay: "",
-      birthMonth: "",
-      birthYear: "",
-      objective: existing?.objective || "",
-      timezone: existing?.timezone || detectedTimezone(),
-      hour: initialTime.hour,
-      minute: initialTime.minute
-    };
-
-    const overlay = document.createElement("div");
-    overlay.id = "onboardingOverlay";
-    overlay.className = "onboarding-overlay";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "Bienvenida a Nu App");
-    if (isDemo) document.documentElement.classList.add("nu-onboarding-demo");
-    lockApp();
-    document.body.appendChild(overlay);
-
-    function stepIndicator() {
-      return `
-        <div class="onboarding-step-indicator" aria-label="Paso ${state.step} de 2">
-          <span class="${state.step === 1 ? "is-active" : ""}"></span>
-          <span class="${state.step === 2 ? "is-active" : ""}"></span>
-        </div>
-      `;
-    }
-
+    const isDemo=mode==="demo",existing=isDemo?null:getProfile(),isEdit=mode==="edit"&&!!existing;
+    const state={step:isEdit?2:1,name:existing?.name||"",lastName:existing?.lastName||"",country:existing?.country||"",photo:photoUrl(existing?.profilePhoto),busy:false};
+    const overlay=document.createElement("div");
+    overlay.id="onboardingOverlay";overlay.className="onboarding-overlay nu-entry-v2";
+    overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Bienvenida a Nu App");
+    if(isDemo)document.documentElement.classList.add("nu-onboarding-demo");
+    lockApp();document.body.appendChild(overlay);
+    const $=id=>document.getElementById(id);
+    const art='<svg viewBox="0 0 340 270" fill="none" aria-hidden="true"><defs><linearGradient id="entryBlue" x2="1" y2="1"><stop stop-color="#adc1e1"/><stop offset="1" stop-color="#7895c3"/></linearGradient><linearGradient id="entryGold" x2="1" y2="1"><stop stop-color="#f3d9a6"/><stop offset="1" stop-color="#e8b66a"/></linearGradient></defs><path d="M48 182C7 120 38 37 126 25C207 15 286 58 301 132C315 200 246 247 165 245C116 244 76 226 48 182Z" fill="url(#entryBlue)"/><path d="M133 20C202-7 316 34 318 94C321 150 229 165 189 134C145 100 96 54 133 20Z" fill="url(#entryGold)"/><path d="M51 211C75 159 95 107 142 93C186 80 199 148 245 122C271 107 278 81 290 56" stroke="#f3f6fb" stroke-width="12" stroke-linecap="round"/><circle cx="51" cy="211" r="13" fill="#364e73" stroke="#e9edf5" stroke-width="4"/><path d="m290 56 13-21-24 6" stroke="#364e73" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="m257 193 5 14 14 5-14 5-5 14-5-14-14-5 14-5Z" fill="#f7ead0"/></svg>';
+    const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
+    const camera='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="4"/></svg>';
+    const initials=()=>[state.name,state.lastName].map(v=>v.trim().charAt(0)).join("").toUpperCase()||"NU";
+    const progress=()=>'<div class="nu-entry-dots" aria-label="Paso '+state.step+' de 3">'+[1,2,3].map(n=>'<i class="'+(n===state.step?'active':'')+'"></i>').join("")+'</div>';
+    const button=(id,label)=>'<button class="nu-entry-primary" id="'+id+'" type="button">'+label+'<span>'+arrow+'</span></button>';
+    const photoMarkup=()=>state.photo?'<img src="'+escapeHtml(state.photo)+'" alt="Tu foto de perfil">':'<span>'+escapeHtml(initials())+'</span>';
     function render() {
-      overlay.innerHTML = `
-        <div class="onboarding-panel">
-          <header class="onboarding-topbar">
-            ${
-              state.step === 2
-                ? `<button class="onboarding-back" id="onboardingBackBtn" type="button" aria-label="Volver">${icon("back")}</button>`
-                : `<div class="onboarding-back-spacer"></div>`
-            }
-            <span class="onboarding-brand">Nu App</span>
-            ${isDemo ? '<button id="onboardingExitDemo" class="onboarding-back onboarding-demo-exit" type="button" aria-label="Salir de la prueba">×</button>' : '<div class="onboarding-back-spacer"></div>'}
-          </header>
-
-          <div class="onboarding-body">
-            <div class="onboarding-step-content onboarding-enter-${state.step === 1 ? "left" : "right"}">
-              ${state.step === 1 ? renderPresentationStep() : renderObjectiveStep()}
-            </div>
-          </div>
-        </div>
-      `;
-
-      bindStepEvents();
-    }
-
-    function renderPresentationStep() {
-      return `
-        <section class="onboarding-step">
-          <div class="onboarding-heading">
-            <h1>${isEdit ? "Actualizá tu perfil" : "Contanos un poco sobre vos"}</h1>
-            <p>
-              ${
-                isEdit
-                  ? "Actualizá los datos que usamos para personalizar tu rutina."
-                  : "Así personalizamos tu experiencia durante estos 30 días."
-              }
-            </p>
-          </div>
-
-          <div class="onboarding-fields">
-            <label class="onboarding-input-card" for="onboardingName">
-              <span class="onboarding-field-icon">${icon("user")}</span>
-              <span class="onboarding-input-copy">
-                <small>Tu nombre</small>
-                <input
-                  id="onboardingName"
-                  type="text"
-                  autocomplete="given-name"
-                  placeholder="¿Cómo te llamás?"
-                  value="${escapeHtml(state.name)}"
-                  enterkeyhint="next"
-                  required
-                />
-              </span>
-            </label>
-
-            <button
-              id="onboardingCountryBtn"
-              class="onboarding-input-card onboarding-select-card"
-              type="button"
-            >
-              <span class="onboarding-field-icon">${icon("globe")}</span>
-              <span class="onboarding-input-copy">
-                <small>País</small>
-                <strong class="${state.country ? "" : "is-placeholder"}">
-                  ${escapeHtml(state.country || "Seleccioná tu país")}
-                </strong>
-              </span>
-              <span class="onboarding-field-chevron">${icon("chevron")}</span>
-            </button>
-
-            ${
-              isEdit
-                ? ""
-                : `
-                  <div class="onboarding-birth-block">
-                    <div class="onboarding-birth-head">
-                      <div>
-                        <small>Fecha de nacimiento</small>
-                        <strong>DD / MM / AAAA</strong>
-                      </div>
-                    </div>
-
-                    <div class="onboarding-birth-inputs">
-                      <input
-                        id="birthDay"
-                        class="birth-part birth-day"
-                        type="text"
-                        inputmode="numeric"
-                        autocomplete="off"
-                        maxlength="2"
-                        placeholder="DD"
-                        value="${escapeHtml(state.birthDay)}"
-                        aria-label="Día de nacimiento"
-                      />
-                      <span>/</span>
-                      <input
-                        id="birthMonth"
-                        class="birth-part birth-month"
-                        type="text"
-                        inputmode="numeric"
-                        autocomplete="off"
-                        maxlength="2"
-                        placeholder="MM"
-                        value="${escapeHtml(state.birthMonth)}"
-                        aria-label="Mes de nacimiento"
-                      />
-                      <span>/</span>
-                      <input
-                        id="birthYear"
-                        class="birth-part birth-year"
-                        type="text"
-                        inputmode="numeric"
-                        autocomplete="off"
-                        maxlength="4"
-                        placeholder="AAAA"
-                        value="${escapeHtml(state.birthYear)}"
-                        aria-label="Año de nacimiento"
-                      />
-                    </div>
-
-                    <p class="onboarding-privacy-note">
-                      <span class="privacy-dot" aria-hidden="true"></span>
-                      <span>Tu fecha de nacimiento se usa solo durante este inicio y <strong>no se guarda</strong>.</span>
-                    </p>
-                  </div>
-                `
-            }
-          </div>
-
-          <div id="presentationError" class="onboarding-error" role="alert" hidden></div>
-
-          <div class="onboarding-bottom-action">
-            <button id="presentationContinueBtn" class="onboarding-primary" type="button">
-              Continuar
-              <span>${icon("chevron")}</span>
-            </button>
-            ${stepIndicator()}
-          </div>
-        </section>
-      `;
-    }
-
-    function renderObjectiveStep() {
-      return `
-        <section class="onboarding-step onboarding-welcome-step">
-          <div class="onboarding-heading">
-            <h1>Bienvenidos a nuestra comunidad global</h1>
-          </div>
-
-          <div class="onboarding-welcome-copy">
-            <p>
-              Esta app fue creada exclusivamente para quienes forman parte de este equipo y de esta comunidad.
-            </p>
-
-            <p>
-              Queremos que tengas en un solo lugar las herramientas, la formación y el acompañamiento que pueden ayudarte a crecer, avanzar con más claridad y construir tu negocio digital paso a paso.
-            </p>
-
-            <p>
-              Nos alegra muchísimo que estés acá. A partir de hoy empezás un camino acompañado, con recursos, rutinas y espacios pensados para que no tengas que hacer todo sol@ y puedas enfocarte en lo que realmente importa: aprender, accionar y crecer.
-            </p>
-
-            <div class="onboarding-welcome-note">
-              <strong>Antes de comenzar:</strong>
-              <p>
-                Buscá un cuaderno que sientas tuyo y elegí un lugar donde puedas trabajar con foco. Ese espacio va a ser tu punto de partida para anotar ideas, metas, aprendizajes y todo lo que vayas construyendo en este proceso.
-              </p>
-            </div>
-
-            <p>
-              Lo que empieza hoy puede crecer mucho más de lo que imaginás. Paso a paso, con constancia, con visión y con una comunidad caminando con vos.
-            </p>
-
-
-          </div>
-
-          <div class="onboarding-finish-area">
-            <button
-              id="finishOnboardingBtn"
-              class="onboarding-primary"
-              type="button"
-            >
-              Empecemos
-            </button>
-            ${stepIndicator()}
-          </div>
-        </section>
-      `;
-    }
-
-    function setError(id, message) {
-      const el = document.getElementById(id);
-      if (!el) return;
-
-      el.textContent = message;
-      el.hidden = !message;
-
-      if (message) {
-        el.animate(
-          [
-            { transform: "translateX(0)" },
-            { transform: "translateX(-4px)" },
-            { transform: "translateX(4px)" },
-            { transform: "translateX(0)" }
-          ],
-          { duration: 220, easing: "ease-out" }
-        );
-      }
-    }
-
-    function collectPresentationValues() {
-      state.name = String(
-        document.getElementById("onboardingName")?.value || ""
-      ).trim();
-
-      if (!isEdit) {
-        state.birthDay = String(
-          document.getElementById("birthDay")?.value || ""
-        ).replace(/\D/g, "").slice(0, 2);
-
-        state.birthMonth = String(
-          document.getElementById("birthMonth")?.value || ""
-        ).replace(/\D/g, "").slice(0, 2);
-
-        state.birthYear = String(
-          document.getElementById("birthYear")?.value || ""
-        ).replace(/\D/g, "").slice(0, 4);
-      }
-    }
-
-    function validatePresentation() {
-      collectPresentationValues();
-
-      if (!state.name) {
-        setError("presentationError", "Ingresá tu nombre para continuar.");
-        document.getElementById("onboardingName")?.focus();
-        return false;
-      }
-
-      if (!state.country) {
-        setError("presentationError", "Seleccioná tu país para continuar.");
-        return false;
-      }
-
-      if (
-        !isEdit &&
-        !validBirthDate(
-          state.birthDay,
-          state.birthMonth,
-          state.birthYear
-        )
-      ) {
-        setError(
-          "presentationError",
-          "Ingresá una fecha de nacimiento válida."
-        );
-        document.getElementById("birthDay")?.focus();
-        return false;
-      }
-
-      setError("presentationError", "");
-      return true;
-    }
-
-    function moveToStep(step) {
-      const panel = overlay.querySelector(".onboarding-panel");
-      const direction = step > state.step ? 1 : -1;
-
-      if (
-        panel &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        panel.animate(
-          [
-            { opacity: 1, transform: "translateX(0)" },
-            {
-              opacity: 0.55,
-              transform: `translateX(${direction * -12}px)`
-            }
-          ],
-          { duration: 115, easing: "ease-in", fill: "forwards" }
-        ).finished.finally(() => {
-          state.step = step;
-          render();
-        });
-        return;
-      }
-
-      state.step = step;
-      render();
-    }
-
-    function openCountrySheet() {
-      const sheet = document.createElement("div");
-      sheet.className = "onboarding-sheet-layer";
-      sheet.innerHTML = `
-        <button class="onboarding-sheet-backdrop" type="button" aria-label="Cerrar"></button>
-        <section class="onboarding-sheet country-sheet" role="dialog" aria-modal="true" aria-label="Seleccionar país">
-          <div class="sheet-grabber"></div>
-          <div class="sheet-header">
-            <div>
-              <span class="onboarding-eyebrow">UBICACIÓN</span>
-              <h2>Seleccioná tu país</h2>
-            </div>
-            <button class="sheet-close" type="button" aria-label="Cerrar">×</button>
-          </div>
-          <div class="country-list">
-            ${COUNTRIES.map(country => `
-              <button
-                type="button"
-                class="country-option${state.country === country ? " is-selected" : ""}"
-                data-country="${escapeHtml(country)}"
-              >
-                <span>${escapeHtml(country)}</span>
-                <span class="country-check">${state.country === country ? icon("check") : ""}</span>
-              </button>
-            `).join("")}
-          </div>
-        </section>
-      `;
-
-      overlay.appendChild(sheet);
-
-      requestAnimationFrame(() => {
-        sheet.classList.add("is-open");
-      });
-
-      const close = () => {
-        sheet.classList.remove("is-open");
-        setTimeout(() => sheet.remove(), 220);
+      const welcome='<section class="nu-entry-step nu-entry-welcome"><span class="nu-entry-eyebrow">TU NEGOCIO. TU CAMINO.</span><h1>Todo empieza<br>con vos.</h1><p>Un espacio para crecer, conectar y construir tus metas. Tu comunidad, siempre con vos.</p><div class="nu-entry-art">'+art+'</div><div class="nu-entry-bottom">'+button("nuEntryNext","Empezar")+'</div></section>';
+      const details='<section class="nu-entry-step"><span class="nu-entry-eyebrow">TU PUNTO DE PARTIDA</span><h1>Conozcámonos.</h1><p>Personalizá tu experiencia en Nu App.</p><form id="nuEntryDetails" class="nu-entry-fields"><label for="nuEntryName">Nombre<input id="nuEntryName" type="text" autocomplete="given-name" maxlength="80" required placeholder="Tu nombre" value="'+escapeHtml(state.name)+'"></label><label for="nuEntryLastName">Apellido<input id="nuEntryLastName" type="text" autocomplete="family-name" maxlength="100" required placeholder="Tu apellido" value="'+escapeHtml(state.lastName)+'"></label><label for="nuEntryCountry">País<select id="nuEntryCountry" autocomplete="country-name" required><option value="">Seleccioná tu país</option>'+Array.from(new Set([...COUNTRIES,...(state.country?[state.country]:[])])).map(c=>'<option value="'+escapeHtml(c)+'"'+(c===state.country?' selected':'')+'>'+escapeHtml(c)+'</option>').join("")+'</select></label><p id="nuEntryError" class="nu-entry-error" role="status"></p><button class="nu-entry-primary" type="submit">Continuar<span>'+arrow+'</span></button></form></section>';
+      const picture='<section class="nu-entry-step nu-entry-photo-step"><span class="nu-entry-eyebrow">TU IDENTIDAD</span><h1>Tu propio espacio.</h1><p>Elegí una foto para que Nu App se sienta más tuya.</p><div class="nu-entry-avatar-wrap"><button id="nuEntryPhotoPick" type="button" class="nu-entry-avatar" aria-label="Agregar o cambiar foto de perfil">'+photoMarkup()+'<span class="nu-entry-camera">'+camera+'</span></button><input id="nuEntryFile" type="file" accept="image/*" hidden><button type="button" id="nuEntryPhotoLabel" class="nu-entry-text-button">'+(state.photo?"Cambiar foto":"Agregar foto")+'</button>'+(state.photo?'<button id="nuEntryRemovePhoto" type="button" class="nu-entry-text-button muted">Quitar foto</button>':"")+'</div><div class="nu-entry-sample"><small>ASÍ TE VERÁS EN INICIO</small><div><span class="nu-entry-sample-avatar">'+photoMarkup()+'</span><strong>Hola, '+escapeHtml(state.name)+'</strong></div></div><p class="nu-entry-privacy">La foto es opcional y se guarda en este dispositivo.</p><p id="nuEntryError" class="nu-entry-error" role="status"></p><div class="nu-entry-bottom">'+button("nuEntryFinish",isEdit?"Guardar cambios":"Ingresar a Nu App")+'</div></section>';
+      overlay.innerHTML='<div class="nu-entry-panel"><header class="nu-entry-top">'+(state.step>(isEdit?2:1)?'<button id="nuEntryBack" class="nu-entry-round" aria-label="Volver" type="button">'+icon("back")+'</button>':'<span class="nu-entry-round-placeholder"></span>')+'<span class="nu-entry-brand">Nu<span>App</span></span>'+(isDemo||isEdit?'<button id="nuEntryExit" class="nu-entry-round" type="button" aria-label="Salir sin guardar">×</button>':'<span class="nu-entry-round-placeholder"></span>')+'</header><main class="nu-entry-body">'+(state.step===1?welcome:state.step===2?details:picture)+progress()+'</main></div>';
+      const next=$("nuEntryNext");if(next)next.onclick=()=>{state.step=2;render()};
+      const back=$("nuEntryBack");if(back)back.onclick=()=>{state.step--;render()};
+      const exit=$("nuEntryExit");if(exit)exit.onclick=()=>{if(isDemo)closeDemo();else{clearEntryQuery();removeOverlay()}};
+      const form=$("nuEntryDetails");if(form)form.onsubmit=e=>{
+        e.preventDefault();state.name=$("nuEntryName").value.trim();state.lastName=$("nuEntryLastName").value.trim();state.country=$("nuEntryCountry").value;
+        if(!state.name||!state.lastName||!state.country){$("nuEntryError").textContent="Completá tu nombre, apellido y país.";return}
+        state.step=3;render();
       };
-
-      sheet.querySelector(".onboarding-sheet-backdrop")?.addEventListener("click", close);
-      sheet.querySelector(".sheet-close")?.addEventListener("click", close);
-
-      sheet.querySelectorAll("[data-country]").forEach(button => {
-        button.addEventListener("click", () => {
-          state.country = button.dataset.country || "";
-          close();
-          setTimeout(render, 120);
-        });
-      });
-    }
-
-    function openTimeSheet() {
-      const originalHour = state.hour;
-      const originalMinute = state.minute;
-
-      let draftHour = state.hour;
-      let draftMinute = state.minute;
-
-      const hours = Array.from({ length: 24 }, (_, i) => i);
-      const minutes = [0, 15, 30, 45];
-
-      const sheet = document.createElement("div");
-      sheet.className = "onboarding-sheet-layer";
-      sheet.innerHTML = `
-        <button class="onboarding-sheet-backdrop" type="button" aria-label="Cerrar"></button>
-        <section class="onboarding-sheet time-sheet" role="dialog" aria-modal="true" aria-label="Elegir horario">
-          <div class="sheet-grabber"></div>
-          <div class="sheet-header time-sheet-header">
-            <div>
-              <span class="onboarding-eyebrow">HORARIO DIARIO</span>
-              <h2>Elegí tu horario</h2>
-            </div>
-          </div>
-
-          <div class="time-wheel-wrap">
-            <div class="time-wheel-highlight" aria-hidden="true"></div>
-
-            <div class="time-wheel-column">
-              <div id="hourWheel" class="time-wheel" aria-label="Hora">
-                ${hours.map(value => `
-                  <button
-                    type="button"
-                    class="time-wheel-item"
-                    data-value="${value}"
-                    tabindex="-1"
-                  >
-                    ${String(value).padStart(2, "0")}
-                  </button>
-                `).join("")}
-              </div>
-              <span class="time-wheel-label">hora</span>
-            </div>
-
-            <div class="time-wheel-separator" aria-hidden="true">:</div>
-
-            <div class="time-wheel-column">
-              <div id="minuteWheel" class="time-wheel" aria-label="Minutos">
-                ${minutes.map(value => `
-                  <button
-                    type="button"
-                    class="time-wheel-item"
-                    data-value="${value}"
-                    tabindex="-1"
-                  >
-                    ${String(value).padStart(2, "0")}
-                  </button>
-                `).join("")}
-              </div>
-              <span class="time-wheel-label">min</span>
-            </div>
-          </div>
-
-          <p class="time-sheet-note">
-            Tu siguiente acción se habilitará a esta hora según
-            <strong>${escapeHtml(friendlyTimezoneLabel(state.timezone))}</strong>.
-          </p>
-
-          <button id="confirmTimeBtn" class="onboarding-primary sheet-confirm" type="button">
-            Confirmar ${formatTime(draftHour, draftMinute)}
-          </button>
-        </section>
-      `;
-
-      overlay.appendChild(sheet);
-
-      const hourWheel = sheet.querySelector("#hourWheel");
-      const minuteWheel = sheet.querySelector("#minuteWheel");
-      const confirm = sheet.querySelector("#confirmTimeBtn");
-      const rowHeight = 56;
-
-      function updateWheelClasses(wheel, selected) {
-        wheel?.querySelectorAll(".time-wheel-item").forEach(item => {
-          item.classList.toggle(
-            "is-selected",
-            Number(item.dataset.value) === selected
-          );
-        });
-      }
-
-      function updateConfirm() {
-        if (confirm) {
-          confirm.textContent = `Confirmar ${formatTime(draftHour, draftMinute)}`;
-        }
-      }
-
-      function bindWheel(wheel, values, onChange) {
-        if (!wheel) return;
-
-        let timer = null;
-
-        wheel.addEventListener(
-          "scroll",
-          () => {
-            clearTimeout(timer);
-            timer = setTimeout(() => {
-              const index = Math.max(
-                0,
-                Math.min(
-                  values.length - 1,
-                  Math.round(wheel.scrollTop / rowHeight)
-                )
-              );
-
-              const value = values[index];
-              wheel.scrollTo({
-                top: index * rowHeight,
-                behavior: "smooth"
-              });
-              onChange(value);
-            }, 55);
-          },
-          { passive: true }
-        );
-
-        wheel.querySelectorAll(".time-wheel-item").forEach((item, index) => {
-          item.addEventListener("click", () => {
-            wheel.scrollTo({
-              top: index * rowHeight,
-              behavior: "smooth"
-            });
-            onChange(values[index]);
-          });
-        });
-      }
-
-      function close({ restore = false } = {}) {
-        if (restore) {
-          state.hour = originalHour;
-          state.minute = originalMinute;
-        }
-
-        sheet.classList.remove("is-open");
-        setTimeout(() => sheet.remove(), 220);
-      }
-
-      bindWheel(hourWheel, hours, value => {
-        draftHour = value;
-        updateWheelClasses(hourWheel, draftHour);
-        updateConfirm();
-      });
-
-      bindWheel(minuteWheel, minutes, value => {
-        draftMinute = value;
-        updateWheelClasses(minuteWheel, draftMinute);
-        updateConfirm();
-      });
-
-      sheet.querySelector(".onboarding-sheet-backdrop")?.addEventListener(
-        "click",
-        () => close({ restore: true })
-      );
-
-      confirm?.addEventListener("click", () => {
-        state.hour = draftHour;
-        state.minute = draftMinute;
-        close();
-        setTimeout(render, 120);
-      });
-
-      requestAnimationFrame(() => {
-        sheet.classList.add("is-open");
-
-        hourWheel.scrollTop = hours.indexOf(draftHour) * rowHeight;
-        minuteWheel.scrollTop = minutes.indexOf(draftMinute) * rowHeight;
-
-        updateWheelClasses(hourWheel, draftHour);
-        updateWheelClasses(minuteWheel, draftMinute);
-      });
-    }
-
-    function bindBirthInputs() {
-      if (isEdit) return;
-
-      const day = document.getElementById("birthDay");
-      const month = document.getElementById("birthMonth");
-      const year = document.getElementById("birthYear");
-
-      const clean = input => {
-        input.value = input.value.replace(/\D/g, "").slice(0, input.maxLength);
+      const pick=()=>{$("nuEntryFile")?.click()};
+      if($("nuEntryPhotoPick"))$("nuEntryPhotoPick").onclick=pick;
+      if($("nuEntryPhotoLabel"))$("nuEntryPhotoLabel").onclick=pick;
+      if($("nuEntryRemovePhoto"))$("nuEntryRemovePhoto").onclick=()=>{state.photo="";render()};
+      if($("nuEntryFile"))$("nuEntryFile").onchange=async e=>{
+        const file=e.target.files?.[0];if(!file)return;
+        const err=$("nuEntryError"),finish=$("nuEntryFinish");
+        if(!file.type.startsWith("image/")||file.size>20*1024*1024){err.textContent="Elegí una imagen de hasta 20 MB.";return}
+        state.busy=true;finish.disabled=true;err.textContent="Preparando foto…";
+        let url="";
+        try{
+          url=URL.createObjectURL(file);
+          const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url});
+          const side=Math.min(image.naturalWidth,image.naturalHeight);
+          if(!side)throw Error("Invalid image");
+          const canvas=document.createElement("canvas");canvas.width=320;canvas.height=320;
+          const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,320,320);
+          ctx.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,320,320);
+          const result=photoUrl(canvas.toDataURL("image/jpeg",.78));if(!result)throw Error("Invalid photo");
+          if(!overlay.isConnected||state.step!==3)return;state.photo=result;state.busy=false;render();
+        }catch{if(overlay.isConnected&&state.step===3){err.textContent="No pudimos leer esa imagen. Probá con otra foto.";finish.disabled=false}}
+        finally{state.busy=false;if(url)URL.revokeObjectURL(url)}
       };
-
-      day?.addEventListener("input", () => {
-        clean(day);
-        state.birthDay = day.value;
-        if (day.value.length === 2) month?.focus();
-      });
-
-      month?.addEventListener("input", () => {
-        clean(month);
-        state.birthMonth = month.value;
-        if (month.value.length === 2) year?.focus();
-      });
-
-      year?.addEventListener("input", () => {
-        clean(year);
-        state.birthYear = year.value;
-      });
-
-      month?.addEventListener("keydown", event => {
-        if (event.key === "Backspace" && !month.value) day?.focus();
-      });
-
-      year?.addEventListener("keydown", event => {
-        if (event.key === "Backspace" && !year.value) month?.focus();
-      });
+      if($("nuEntryFinish"))$("nuEntryFinish").onclick=finish;
+      overlay.querySelector(".nu-entry-body")?.scrollTo?.(0,0);
     }
-
-    function showPreparing() {
-      overlay.innerHTML = `
-        <div class="onboarding-preparing">
-          <div class="preparing-shape preparing-shape-one"></div>
-          <div class="preparing-shape preparing-shape-two"></div>
-          <div class="preparing-shape preparing-shape-three"></div>
-
-          <div class="preparing-content">
-            <div class="preparing-animation" aria-hidden="true">
-              <div class="preparing-spinner"></div>
-
-              <div class="preparing-sparks">
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-              </div>
-            </div>
-
-            <h2>${
-              isEdit
-                ? "Cambios guardados"
-                : "Estamos organizando tu espacio"
-            }</h2>
-
-            <p>
-              ${
-                isEdit
-                  ? "Tu perfil quedó actualizado."
-                  : `Todo listo, ${escapeHtml(state.name)}.`
-              }
-            </p>
-
-          </div>
-        </div>
-      `;
+    function finish(){
+      if(state.busy||!state.name||!state.lastName||!state.country)return;
+      if(isDemo){closeDemo();return}
+      const current=getProfile(),firstProfile=!current;
+      if(isEdit&&existing?.userId&&current?.userId!==existing.userId){$("nuEntryError").textContent="El perfil cambió. Cerrá esta pantalla y volvé a abrirla.";return}
+      const profile={...current,name:state.name,lastName:state.lastName,country:state.country,profilePhoto:state.photo,
+        timezone:current?.timezone||detectedTimezone(),notificationTime:current?.notificationTime||"08:00",
+        objective:current?.objective||"",startedAt:current?.startedAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+      try{saveProfile(profile)}catch{$("nuEntryError").textContent="No se pudo guardar el perfil. Revisá el almacenamiento del dispositivo.";return}
+      clearEntryQuery();
+      if(firstProfile){resetRoutineForNewUser();window.location.reload();return}
+      window.dispatchEvent(new CustomEvent("routine-profile-updated",{detail:profile}));
+      removeOverlay();renderProfileUI();
     }
-
-    async function finish() {
-      const finishButton =
-        document.getElementById("finishOnboardingBtn");
-
-      if (finishButton?.disabled) return;
-
-      if (finishButton) {
-        finishButton.disabled = true;
-        finishButton.textContent =
-          isEdit ? "Guardando…" : "Preparando…";
-      }
-
-      if (isDemo) {
-        closeDemo();
-        return;
-      }
-
-      const firstProfile = !getProfile();
-
-      const profile = {
-        ...(existing?.userId ? { userId: existing.userId } : {}),
-        name: state.name,
-        country: state.country,
-        objective: state.objective,
-        timezone: state.timezone,
-        notificationTime: formatTime(state.hour, state.minute),
-        startedAt: existing?.startedAt || new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      };
-
-      // Intentionally NO birth date here.
-      // The birth date never leaves the in-memory state above.
-      saveProfile(profile);
-
-      window.dispatchEvent(
-        new CustomEvent("routine-profile-updated", {
-          detail: profile
-        })
-      );
-
-      if (firstProfile) {
-        resetRoutineForNewUser();
-      }
-
-      const canRequestPush =
-        firstProfile &&
-        "Notification" in window &&
-        "PushManager" in window &&
-        "serviceWorker" in navigator &&
-        typeof window.PushClient?.subscribe === "function";
-
-      if (canRequestPush) {
-        if (finishButton) {
-          finishButton.textContent = "Activando notificaciones…";
-        }
-
-        try {
-          // Se pide el permiso directamente desde el toque del usuario.
-          // Esto es importante especialmente para navegadores móviles.
-          const permission =
-            await Notification.requestPermission();
-
-          if (permission === "granted") {
-            await window.PushClient.subscribe({
-              permissionAlreadyGranted: true
-            });
-          }
-        } catch (error) {
-          // Las notificaciones son complementarias:
-          // nunca bloquean la creación del perfil ni el inicio de la rutina.
-          console.warn(
-            "No se pudieron activar las notificaciones durante el onboarding.",
-            error
-          );
-        }
-      }
-
-      showPreparing();
-
-      setTimeout(() => {
-        if (firstProfile) {
-          window.location.reload();
-          return;
-        }
-
-        removeOverlay();
-        renderProfileUI();
-      }, 4100);
-    }
-
-    function bindStepEvents() {
-      document.getElementById("onboardingExitDemo")?.addEventListener("click", closeDemo);
-      document.getElementById("onboardingBackBtn")?.addEventListener(
-        "click",
-        () => moveToStep(1)
-      );
-
-      if (state.step === 1) {
-        document.getElementById("onboardingCountryBtn")?.addEventListener(
-          "click",
-          openCountrySheet
-        );
-
-        document.getElementById("presentationContinueBtn")?.addEventListener(
-          "click",
-          () => {
-            if (validatePresentation()) moveToStep(2);
-          }
-        );
-
-        document.getElementById("onboardingName")?.addEventListener(
-          "input",
-          event => {
-            state.name = event.target.value;
-          }
-        );
-
-        document.getElementById("onboardingName")?.addEventListener(
-          "keydown",
-          event => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              if (validatePresentation()) moveToStep(2);
-            }
-          }
-        );
-
-        bindBirthInputs();
-        return;
-      }
-
-      document.querySelectorAll("[data-objective]").forEach(button => {
-        button.addEventListener("click", () => {
-          state.objective = button.dataset.objective || "";
-          document.querySelectorAll("[data-objective]").forEach(item => {
-            const selected = item.dataset.objective === state.objective;
-            item.classList.toggle("is-selected", selected);
-            item.setAttribute("aria-checked", selected ? "true" : "false");
-
-            const radio = item.querySelector(".objective-radio");
-            if (radio) {
-              radio.innerHTML = selected ? icon("check") : "";
-            }
-          });
-
-          setError("objectiveError", "");
-        });
-      });
-
-      document.getElementById("onboardingTimeBtn")?.addEventListener(
-        "click",
-        openTimeSheet
-      );
-
-      document.getElementById("finishOnboardingBtn")?.addEventListener(
-        "click",
-        finish
-      );
-    }
-
     render();
   }
 
@@ -1274,19 +532,12 @@
     const isForcedOnboarding = params.get("onboarding") === "1";
 
     // Demo never resets or saves the real user profile.
-    if (params.get("onboarding") === "demo") {
+    if (params.get("onboarding") === "demo" || isNewUserTest) {
       openOnboarding({ mode: "demo" });
       return;
     }
 
-    handleNewUserTestParam();
-
     if (!previewMode && showInstallationGate()) {
-      return;
-    }
-
-    if (isNewUserTest) {
-      openOnboarding({ mode: "create" });
       return;
     }
 

@@ -225,7 +225,16 @@
       {
         method: "POST",
         body: JSON.stringify({
-          profile,
+          profile: {
+            userId: profile.userId,
+            name: profile.name,
+            country: profile.country,
+            objective: profile.objective,
+            timezone: profile.timezone,
+            notificationTime: profile.notificationTime,
+            startedAt: profile.startedAt,
+            updatedAt: profile.updatedAt
+          },
           localState:
             getLocalRoutineState(),
           completedDays:
