@@ -662,3 +662,38 @@ html body.nu-routines-tab #app #view-hoy.active:not(.day-open) #homeRoutinesTitl
  #app .v15-dream-grid{grid-template-columns:minmax(0,1fr)}
  #app .v15-videos,#app .v15-actions{grid-template-columns:minmax(0,1fr)}
 }
+
+/* V15.16 — distinct secondary canvases and personal travel points.
+   Keep the Home background, layout, navigation and card palette unchanged. */
+html body #app #view-recorrido.nu-editorial-view.active:not(:has(.v15-player)){
+ background:#eef5fa url("assets/editorial-hybrid/organic-journey-community-v1.svg") center top/100% max(100dvh,900px) no-repeat!important;
+}
+html body #app #view-suenos.nu-editorial-view.active{
+ background:#f8efe6 url("assets/editorial-hybrid/organic-dreams-community-v1.svg") center top/100% max(100dvh,900px) no-repeat!important;
+}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open){
+ background:#edf3f5 url("assets/editorial-hybrid/organic-content-community-v1.svg") center top/100% max(100dvh,900px) no-repeat!important;
+}
+html body:has(#app #view-recorrido.active) #app{background:#bccedb!important}
+html body:has(#app #view-suenos.active) #app{background:#dac7b7!important}
+html body.nu-routines-tab:has(#app #view-hoy.active:not(.day-open)) #app{background:#c0d3de!important}
+#nuDreams .v15-qual-entry{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border-radius:25px;background:#e0eaf0!important;padding:20px!important;min-height:110px;margin:4px 0 24px}
+.v15-qual-entry-copy{flex:1;min-width:0}
+.v15-qual-entry-copy strong{display:block;font-weight:400;font-size:28px;line-height:1.1;letter-spacing:-.04em;overflow-wrap:anywhere}
+.v15-qual-entry-copy small{display:block;font-size:14px;color:#53636e;margin-top:8px;overflow-wrap:anywhere}
+#nuDreams .v15-points-card{background:#dceaf1;border-radius:28px;padding:22px;margin:0 0 34px;min-width:0}
+.v15-points-caption{font-size:14px;color:#53636e}
+.v15-points-result{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:23px 0 16px}
+.v15-points-result strong{font-size:clamp(42px,12vw,62px);font-weight:400;line-height:1;letter-spacing:-.06em;color:#243c4a;max-width:100%;overflow-wrap:anywhere}
+.v15-points-result>span{font-size:15px;color:#53636e}
+.v15-points-track{height:6px;background:#bfd1dd;border-radius:20px;overflow:hidden;margin:0 0 23px}
+.v15-points-track i{display:block;height:100%;background:#587f96;border-radius:20px;transition:width .3s ease}
+.v15-points-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.v15-points-fields label{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#465d6c;min-width:0}
+#nuDreams .v15-points-fields input{box-sizing:border-box;min-width:0;max-width:100%;width:100%;min-height:52px;border:0!important;border-radius:16px!important;background:#f5fafc!important;color:#243c4a!important;padding:12px!important;font-size:22px!important;outline-offset:2px}
+#nuDreams .v15-points-fields input:focus-visible{outline:2px solid #759aad!important}
+#nuDreams .v15-points-fields input[aria-invalid="true"]{outline:2px solid #a56b58!important}
+#v15PointsMessage{margin:16px 0 8px;font-size:14px;line-height:1.4;color:#435966;overflow-wrap:anywhere}
+#v15PointsStorage{font-size:12px;line-height:1.4;color:#53636e;display:block}
+@media(max-width:340px){#nuDreams .v15-points-card{padding:16px}.v15-points-fields{gap:8px}#nuDreams .v15-points-fields input{padding:10px!important;font-size:19px!important}}
+@media(prefers-reduced-motion:reduce){.v15-points-track i{transition:none}}
