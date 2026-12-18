@@ -858,3 +858,118 @@ html body[data-active-view].nu-routines-tab:has(#app main > #view-hoy.active:not
 html body #app #view-hoy.active:not(.day-open) .home-greeting{color:#364e73!important}
 #nuDreams .v15-travel{background:#efd29c!important}
 #nuDreams .v15-newdream{border-color:#8b9cb8!important}
+
+/* V16 — compact native feel. Layout-only, preserves established palette,
+   stack order, content and all actions. Scoped outside onboarding. */
+html body:not(.onboarding-open) #app{--nu-native-radius:22px;--nu-native-gap:12px}
+html body #app #view-hoy.active:not(.day-open) .home-page-header{margin-bottom:14px!important}
+#nuEditorialHome .v15-hero{
+ min-height:156px!important;gap:8px!important;padding:17px!important;
+ border-radius:var(--nu-native-radius,22px)!important;margin:0 0 14px!important;
+ box-shadow:0 5px 18px #364e7310!important;
+}
+#nuEditorialHome .v15-hero h2{font-size:32px!important}
+#nuEditorialHome .v15-hero-body{min-height:70px!important;flex:1}
+#nuEditorialHome .v15-progress-label{margin:7px 0 7px!important}
+#nuEditorialHome .v15-hero-body>.v15-round{width:40px;height:40px}
+#app #nuEditorialHome .v15-skool-entry{
+ min-height:135px!important;padding:15px 57px 15px 17px!important;
+ border-radius:var(--nu-native-radius,22px)!important;margin:12px 0 18px!important;
+ box-shadow:0 5px 18px #364e7310;
+}
+#app #nuEditorialHome .v15-skool-wordmark{font-size:30px}
+#app #nuEditorialHome .v15-skool h2{font-size:23px!important;margin:8px 0 5px!important;line-height:1.1}
+#app #nuEditorialHome .v15-skool p{font-size:13px;line-height:1.35}
+#app #nuEditorialHome .v15-skool>.v15-round{width:38px;height:38px;right:13px}
+#nuEditorialHome .v15-heading{font-size:27px!important;margin:20px 0 12px!important}
+#nuEditorialHome .v15-carousel{gap:11px;margin:0 0 15px;padding:3px 0 10px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#nuEditorialHome .v15-tile{
+ flex-basis:60%!important;min-height:166px!important;padding:15px!important;
+ border-radius:22px!important;scroll-snap-align:start;
+ box-shadow:0 5px 12px #364e730e!important;
+}
+#nuEditorialHome .v15-tile strong{font-size:23px;max-width:calc(100% - 28px);overflow-wrap:anywhere}
+#nuEditorialHome .v15-tile-art{top:14px;right:13px;width:min(47%,92px);max-height:90px}
+#nuEditorialHome .v15-tile .v15-round{width:32px;height:32px;right:10px;bottom:11px}
+#nuEditorialHome .v15-tile .v15-round svg{width:18px;height:18px}
+html body #app #nuJourney:has(>.v15-stack)>h1:first-child,
+html body #app #nuDreams:has(>.v15-travel)>.v15-top:first-child,
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines-section .home-section-heading{padding-top:17px!important}
+#app .nu-editorial-view h1{font-size:33px!important;margin-bottom:19px!important}
+#nuJourney>.v15-stack.v15-stack-relief{margin:16px -3px 18px;padding:8px 3px 10px}
+#nuJourney .v15-stack-relief>.v15-day{min-height:112px;padding:14px 14px 28px!important;border-radius:21px!important;gap:11px}
+#nuJourney .v15-stack-relief>.v15-day+.v15-day{margin-top:-19px}
+#nuJourney .v15-stack-relief>.v15-day strong{font-size:22px;line-height:1.08}
+#nuJourney .v15-stack-relief>.v15-day:last-child{padding-bottom:14px!important}
+#nuJourney .v15-stack-relief>.v15-day>.v15-round{width:34px;height:34px}
+#nuJourney .v15-videos,#nuJourney .v15-step-list{gap:10px;margin:13px 0 20px}
+#nuJourney .v15-video-tile{min-height:115px;padding:14px!important;border-radius:20px!important;gap:9px}
+#nuJourney .v15-video-tile strong{font-size:20px}
+#nuJourney .v15-step .v15-action{min-height:78px;padding:13px!important;gap:10px}
+#nuJourney .v15-step-pending .v15-action{padding-right:0!important}
+#nuJourney .v15-step .v15-action strong{font-size:20px}
+#nuJourney .v15-step{border-radius:20px}
+#nuJourney .v15-quick-entry,#nuJourney .v15-tiktok-entry{margin:10px 0!important}
+#nuDreams>.v15-top{margin-bottom:18px}
+#nuDreams .v15-travel{min-height:158px;padding:18px!important;border-radius:22px!important}
+#nuDreams .v15-travel h2{font-size:29px!important}
+#nuDreams .v15-travel>svg{width:60px;height:60px;right:19px;top:17px}
+#nuDreams .v15-heading{font-size:26px!important;margin:22px 0 12px!important}
+#nuDreams .v15-dream-grid{gap:10px}
+#nuDreams .v15-newdream{min-height:124px;border-radius:20px!important}
+#nuDreams .v15-note{border-radius:20px;padding:12px}
+#nuProfile>.v15-actions{margin:17px 0 20px;gap:10px}
+#nuProfile .v15-action{min-height:104px;padding:14px!important;border-radius:20px!important;gap:9px}
+#nuProfile .v15-action strong{font-size:20px}
+html body #app #nuProfile>.v15-profile-head{height:auto;min-height:65px;grid-template-rows:44px auto;row-gap:7px;margin-bottom:15px}
+#nuProfile .v15-profile-head>.v15-avatar{width:44px;height:44px}
+#nuProfile .v15-status{font-size:12px;line-height:1.45}
+html body #app :is(#nuJourney,#nuDreams)>.v15-top:first-child:has(+h1){height:50px;margin-bottom:12px!important}
+html body #app :is(#nuJourney,#nuDreams)>.v15-top:first-child+h1{margin-bottom:18px!important}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines{gap:10px!important}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routine-card{
+ min-height:118px!important;grid-template-columns:minmax(96px,33%) minmax(0,1fr)!important;
+ border-radius:20px!important;margin-bottom:10px!important;
+}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines>.home-routine-card{margin-bottom:0!important}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routine-cover{
+ min-height:118px!important;border-radius:0!important;
+}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routine-body{padding:11px 12px!important;gap:6px!important}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routine-heading h2{font-size:19px!important;line-height:1.15}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routine-continue{min-height:44px!important}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) #homeRoutinesTitle{font-size:33px!important}
+/* Navigation: moving active pill, without changing the 5 icon-only tabs.
+   The pseudo-element is absolutely positioned and never receives events. */
+html body[data-active-view] #app .bottom-nav{
+ --native-tab:.1;isolation:isolate;
+}
+html body[data-active-view] #app .bottom-nav:has(.nav-btn[data-view="recorrido"].active){--native-tab:.3}
+html body[data-active-view] #app .bottom-nav:has(.nav-btn[data-view="suenos"].active){--native-tab:.5}
+html body[data-active-view] #app .bottom-nav:has(.nav-btn[data-view="misrutinas"].active){--native-tab:.7}
+html body[data-active-view] #app .bottom-nav:has(.nav-btn[data-view="perfil"].active){--native-tab:.9}
+@supports selector(:has(*)){
+ html body[data-active-view] #app .bottom-nav::before{
+  content:"";display:block;position:absolute;pointer-events:none;z-index:0;
+  width:46px;height:46px;border-radius:50%;background:#fff;
+  left:calc(10px + (100% - 20px) * var(--native-tab));top:50%;
+  transform:translate(-50%,-50%);transition:left .32s cubic-bezier(.18,.86,.28,1);
+ }
+ html body[data-active-view] #app .bottom-nav .nav-btn{position:relative!important;z-index:1}
+ html body[data-active-view] #app .bottom-nav .nav-btn.active .nav-icon{background:transparent!important;color:#242220!important}
+}
+html body[data-active-view] #app .bottom-nav .nav-btn .nav-icon{
+ transition:transform .22s cubic-bezier(.16,1,.3,1),color .2s;
+}
+html body[data-active-view] #app .bottom-nav .nav-btn.native-press-active .nav-icon{transform:scale(.88)}
+@media(prefers-reduced-motion:no-preference){
+ #app :is(#nuEditorialHome,.nu-editorial-view) :is(button:not(:disabled),a.v15-skool,a.v15-tiktok-entry,a.v15-resource-link):not(.v15-day){
+  transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s ease,filter .2s ease;
+ }
+ #app :is(#nuEditorialHome,.nu-editorial-view) :is(button:not(:disabled),a.v15-skool,a.v15-tiktok-entry,a.v15-resource-link).native-press-active:not(.v15-day){
+  transform:scale(.965)!important;filter:brightness(.97);
+ }
+ #app .v15-progress-track i{transition:width .55s cubic-bezier(.16,1,.3,1)}
+}
+@media(max-width:350px){#nuEditorialHome .v15-tile{flex-basis:65%!important}#nuEditorialHome .v15-tile strong{font-size:21px}#nuJourney .v15-stack-relief>.v15-day strong{font-size:20px}}
+@media(prefers-reduced-motion:reduce){html body[data-active-view] #app .bottom-nav::before,html body[data-active-view] #app .bottom-nav .nav-btn .nav-icon{transition:none!important}}

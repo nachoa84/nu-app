@@ -562,19 +562,20 @@ function nativeViewDirection(fromView, toView) {
 function animateNativeViewEnter(target, direction = 0) {
   if (!target || prefersReducedMotion() || !target.animate) return;
 
-  const distance = direction === 0 ? 0 : 16 * direction;
+  const editorial = ["view-hoy","view-recorrido","view-suenos","view-perfil"].includes(target.id) && !target.classList.contains("day-open");
+  const distance = direction === 0 ? 0 : (editorial ? 28 : 16) * direction;
   target.getAnimations?.().forEach(animation => {
     if (animation.id === "native-view-enter") animation.cancel();
   });
 
   const animation = target.animate(
     [
-      { opacity: .72, transform: `translate3d(${distance}px, 3px, 0)` },
+      { opacity: editorial ? .48 : .72, transform: `translate3d(${distance}px, ${editorial ? 8 : 3}px, 0)` },
       { opacity: 1, transform: "translate3d(0, 0, 0)" }
     ],
     {
-      duration: 210,
-      easing: "cubic-bezier(.22,.8,.24,1)",
+      duration: editorial ? 340 : 210,
+      easing: "cubic-bezier(.16,1,.3,1)",
       fill: "both"
     }
   );
@@ -623,7 +624,10 @@ function setupGlobalNativePressFeedback() {
     ".favorite-folder-card",
     ".bot-resource-card",
     ".native-day-progress-button",
-    ".training-card-open"
+    ".training-card-open",
+    "a.v15-skool",
+    "a.v15-tiktok-entry",
+    "a.v15-resource-link"
   ].join(",");
 
   document.addEventListener("pointerdown", event => {
@@ -643,7 +647,9 @@ function setupGlobalNativePressFeedback() {
 }
 
 function activateMainView(view, { vibrate = false, animate = true } = {}) {
+  const previousLogicalView = currentMainViewName() === "hoy" && document.body.classList.contains("nu-routines-tab") ? "misrutinas" : currentMainViewName();
   const routinesTab = view === "misrutinas";
+  const logicalView = routinesTab ? "misrutinas" : view;
   if (routinesTab) view = "hoy";
   document.body.classList.toggle("nu-routines-tab", routinesTab);
   const target = document.getElementById(`view-${view}`);
@@ -651,14 +657,14 @@ function activateMainView(view, { vibrate = false, animate = true } = {}) {
 
   const previousView = currentMainViewName();
   const previousTarget = document.getElementById(`view-${previousView}`);
-  const changingView = previousView !== view;
-  const direction = nativeViewDirection(previousView, view);
+  const changingView = previousLogicalView !== logicalView;
+  const direction = nativeViewDirection(previousLogicalView, logicalView);
   const navView = routinesTab || ["rutina", "suplementos", "suplementos-acciones", "europa"].includes(view) ? "misrutinas" : view === "guia" ? "recorrido" : ["favoritos","bot"].includes(view) ? "perfil" : view;
   const activeNav = document.querySelector(`.nav-btn[data-view="${navView}"]`);
   const navWasActive = activeNav?.classList.contains("active") === true;
 
   if (changingView && previousTarget) {
-    mainViewScrollPositions.set(previousView, window.scrollY || 0);
+    mainViewScrollPositions.set(previousLogicalView, window.scrollY || 0);
   }
 
   if (vibrate && activeNav && !navWasActive && navigator.vibrate) {
@@ -678,7 +684,7 @@ function activateMainView(view, { vibrate = false, animate = true } = {}) {
     section.classList.toggle("active", section === target);
   });
 
-  const restoreTop = mainViewScrollPositions.get(view) || 0;
+  const restoreTop = mainViewScrollPositions.get(logicalView) || 0;
   window.scrollTo({ top: restoreTop, left: 0, behavior: "auto" });
   document.documentElement.scrollTop = restoreTop;
   document.body.scrollTop = restoreTop;

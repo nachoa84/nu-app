@@ -1,4 +1,4 @@
-const CACHE="nuapp-v192-editorial-photo";
+const CACHE="nuapp-v193-native-density";
 
 const CORE=[
   "./estrategia-europa.css?v=routine-replay-1",
@@ -37,7 +37,9 @@ const CORE=[
   "./favorites.css?v=94-bot-folders",
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
   "./bot-content.js?v=europe-home-1",
-  "./ui-core.js?v=europe-home-1",
+  "./ui-core.js?v=editorial-native-v16",
+  "./nu-editorial-v15.css?v=23-native-density",
+  "./nu-editorial-v15.js?v=17-native-drilldown",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
