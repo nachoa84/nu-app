@@ -85,7 +85,8 @@
     // Safari/Android safety: never wait forever for media events.
     later(showBrand, 4300);
   } else {
-    usePoster();
+    // Keep the original intro duration; the new vector mark reveals in CSS.
+    later(showBrand, 3734);
   }
 
   // Absolute safety: an invisible splash can never block Home.

@@ -47,7 +47,21 @@
 }
 
 .nu-final-poster {
-  visibility: hidden;
+  visibility: visible;
+  animation: nu-brand-reveal 620ms ease-out both;
+}
+
+@keyframes nu-brand-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.app-splash.use-poster .nu-final-poster {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nu-final-poster { animation: none; }
 }
 
 .app-splash.use-poster .nu-write-video {

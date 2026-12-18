@@ -9,7 +9,7 @@ function notificationKind(data={}) {
 }
 
 function notificationVisual(data={}) {
-  const visual={icon:"/icons/nuapp-icon-192.png?v=61b-progress-canonical",badge:"/assets/notifications/badge-v1.png"};
+  const visual={icon:"/icons/nuapp-icon-192.png?v=logo-v1",badge:"/assets/notifications/badge-v1.png?v=logo-v1"};
   if(notificationKind(data)==="call")visual.image="/assets/notifications/call-v1.png";
   return visual;
 }

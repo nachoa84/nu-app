@@ -272,7 +272,7 @@
     overlay.innerHTML = `
       <div class="install-gate-panel">
         <img
-          src="./assets/guide/logo-nu-comunidad-transparent.png"
+          src="./icons/nuapp-logo.svg"
           alt="Nu App"
           class="install-gate-logo"
         >

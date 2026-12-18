@@ -21,7 +21,7 @@ function showNotice(n){
   dialog.id="nuNotificationDialog";dialog.className="nu-notice-dialog";
   dialog.setAttribute("aria-labelledby","nuNoticeTitle");
   const isCall=n.kind==="call";
-  dialog.innerHTML='<div class="nu-notice-head"><img alt="" src="/icons/nuapp-icon-192.png?v=61b-progress-canonical"><span></span><button type="button" class="nu-notice-close" aria-label="Cerrar">×</button></div><div class="nu-notice-art" hidden><img alt="" src="/assets/notifications/call-v1.png"></div><h2 id="nuNoticeTitle"></h2><p class="nu-notice-copy"></p><p class="nu-notice-status" role="status" hidden></p><a class="nu-notice-action nu-notice-join" target="_blank" rel="noopener noreferrer" hidden>Unirme a la llamada</a><button class="nu-notice-action nu-notice-done" type="button">Entendido</button>';
+  dialog.innerHTML='<div class="nu-notice-head"><img alt="" src="/icons/nuapp-icon-192.png?v=logo-v1"><span></span><button type="button" class="nu-notice-close" aria-label="Cerrar">×</button></div><div class="nu-notice-art" hidden><img alt="" src="/assets/notifications/call-v1.png"></div><h2 id="nuNoticeTitle"></h2><p class="nu-notice-copy"></p><p class="nu-notice-status" role="status" hidden></p><a class="nu-notice-action nu-notice-join" target="_blank" rel="noopener noreferrer" hidden>Unirme a la llamada</a><button class="nu-notice-action nu-notice-done" type="button">Entendido</button>';
   dialog.querySelector(".nu-notice-head span").textContent=isCall?"CAPACITACIÓN":"QUÉ HAY DE NUEVO";
   dialog.querySelector("h2").textContent=n.title||(isCall?"Estamos por empezar.":"Novedades de Nu App.");
   dialog.querySelector(".nu-notice-copy").textContent=n.body||(isCall?"Es momento de conectarnos.":"Descubrí las mejoras de Nu App.");
