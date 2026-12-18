@@ -10,6 +10,20 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Nu App</title>
+  <script>
+    // Hide Home before its first paint when the entry flow is expected.
+    (() => {
+      const q = new URLSearchParams(location.search);
+      let profile = null;
+      try { profile = JSON.parse(localStorage.getItem("routineUserProfile") || "null"); } catch {}
+      const preview = q.get("preview") === "1";
+      const force = q.get("onboarding") === "1" || q.get("onboarding") === "demo" || q.get("newuser") === "1";
+      const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      if (force || (!preview && (!profile || (mobile && !standalone)))) document.documentElement.classList.add("nu-onboarding-pending");
+      if (q.get("onboarding") === "demo") document.documentElement.classList.add("nu-onboarding-demo");
+    })();
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,7 +51,7 @@
   <link rel="stylesheet" href="favorites.css?v=94-bot-folders" />
   <link rel="stylesheet" href="favorites-redesign-v1.css?v=146-wellspa-scale" />
   <link rel="stylesheet" href="multiroutine-v92.css?v=106e-lumispa-interior-image">
-  <link rel="stylesheet" href="onboarding.css?v=20260901-onboarding-reference-v5" />
+  <link rel="stylesheet" href="onboarding.css?v=editorial-isolated-v1" />
   <link rel="stylesheet" href="guide.css?v=119a-completion-lock" />
   <link rel="stylesheet" href="native-visual-v117.css?v=117-native-visual-polish" />
   <link rel="stylesheet" href="home-redesign-v1.css?v=20260901-safe-area-gradient-v1" />
@@ -47,6 +61,7 @@
   <link rel="stylesheet" href="estrategia-europa.css?v=routine-replay-1" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" />
   <link rel="stylesheet" href="nu-editorial-v15.css?v=22-blue-amber" />
+  <style>html.nu-onboarding-pending #app{opacity:0!important;visibility:hidden!important;pointer-events:none!important}html.nu-onboarding-pending{background:#e9edf5!important}html.nu-onboarding-demo #appSplash{display:none!important}</style>
 </head>
 
 <body data-active-view="hoy">
@@ -304,7 +319,7 @@
   <script src="/api/review-mode.js"></script>
   <script src="app.js?v=supplements-release-review-1"></script>
   <script src="media-preview.js?v=international-pt-ui-1"></script>
-  <script src="onboarding.js?v=20260901-onboarding-reference-v5"></script>
+  <script src="onboarding.js?v=editorial-isolated-v1"></script>
   <script src="nu-editorial-v15.js?v=15-flight"></script>
 </body>
 </html>

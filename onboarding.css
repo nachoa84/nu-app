@@ -1289,3 +1289,24 @@ body.onboarding-open {
   margin: 0;
   line-height: 1.5;
 }
+
+/* Independent entry flow. The app stays mounted, but invisible and inert. */
+html.nu-onboarding-pending #app,
+html body.onboarding-open > :not(#onboardingOverlay,#installationGate,#appSplash,script,style,link){
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+html:has(body.onboarding-open),html.nu-onboarding-pending,
+html body.onboarding-open{
+  overflow:hidden!important;overscroll-behavior:none;background:#e9edf5!important;
+}
+html body.onboarding-open #onboardingOverlay{
+  position:fixed!important;inset:0!important;width:100%!important;
+  height:100dvh!important;min-height:100dvh!important;z-index:9999!important;
+  background:linear-gradient(150deg,#f5f7fa 0%,#e9edf5 66%,#e0e7f2 100%)!important;
+  opacity:1!important;visibility:visible!important;isolation:isolate;
+}
+html body.onboarding-open #installationGate{
+  background:#f5f7fa!important;z-index:10001!important;opacity:1!important;visibility:visible!important;
+}
+html.nu-onboarding-demo #appSplash{display:none!important}
+#onboardingOverlay .onboarding-demo-exit{font-size:28px;line-height:1;color:#364e73}

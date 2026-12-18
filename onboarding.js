@@ -131,9 +131,36 @@
     );
   }
 
+  // Mount the entry flow independently of the underlying application.
+  let priorInert = null;
+  function lockApp() {
+    const app = document.getElementById("app");
+    if (app && priorInert === null) {
+      priorInert = app.hasAttribute("inert");
+      app.setAttribute("inert", "");
+    }
+    document.body.classList.add("onboarding-open");
+  }
+  function unlockApp() {
+    const app = document.getElementById("app");
+    if (app && priorInert === false) app.removeAttribute("inert");
+    priorInert = null;
+    document.body.classList.remove("onboarding-open");
+    document.documentElement.classList.remove("nu-onboarding-pending", "nu-onboarding-demo");
+  }
   function removeOverlay() {
     document.getElementById("onboardingOverlay")?.remove();
-    document.body.classList.remove("onboarding-open");
+    if (!document.getElementById("installationGate")) unlockApp();
+  }
+  function closeDemo() {
+    document.getElementById("nuSplashVideo")?.pause?.();
+    document.getElementById("appSplash")?.remove();
+    const query = new URLSearchParams(window.location.search);
+    query.delete("onboarding");
+    query.delete("newuser");
+    const rest = query.toString();
+    history.replaceState({}, "", window.location.pathname + (rest ? "?" + rest : "") + (window.location.hash || ""));
+    removeOverlay();
   }
 
   function escapeHtml(value) {
@@ -347,7 +374,7 @@
       </div>
     `;
 
-    document.body.classList.add("onboarding-open");
+    lockApp();
     document.body.appendChild(overlay);
 
     if (!apple) {
@@ -410,7 +437,8 @@
   function openOnboarding({ mode = "create" } = {}) {
     removeOverlay();
 
-    const existing = getProfile();
+    const isDemo = mode === "demo";
+    const existing = isDemo ? null : getProfile();
     const isEdit = mode === "edit";
     const initialTime = parseTime(existing?.notificationTime || "09:00");
 
@@ -434,7 +462,11 @@
     const overlay = document.createElement("div");
     overlay.id = "onboardingOverlay";
     overlay.className = "onboarding-overlay";
-    document.body.classList.add("onboarding-open");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Bienvenida a Nu App");
+    if (isDemo) document.documentElement.classList.add("nu-onboarding-demo");
+    lockApp();
     document.body.appendChild(overlay);
 
     function stepIndicator() {
@@ -456,7 +488,7 @@
                 : `<div class="onboarding-back-spacer"></div>`
             }
             <span class="onboarding-brand">Nu App</span>
-            <div class="onboarding-back-spacer"></div>
+            ${isDemo ? '<button id="onboardingExitDemo" class="onboarding-back onboarding-demo-exit" type="button" aria-label="Salir de la prueba">×</button>' : '<div class="onboarding-back-spacer"></div>'}
           </header>
 
           <div class="onboarding-body">
@@ -1062,6 +1094,11 @@
           isEdit ? "Guardando…" : "Preparando…";
       }
 
+      if (isDemo) {
+        closeDemo();
+        return;
+      }
+
       const firstProfile = !getProfile();
 
       const profile = {
@@ -1136,6 +1173,7 @@
     }
 
     function bindStepEvents() {
+      document.getElementById("onboardingExitDemo")?.addEventListener("click", closeDemo);
       document.getElementById("onboardingBackBtn")?.addEventListener(
         "click",
         () => moveToStep(1)
@@ -1235,6 +1273,12 @@
     const isNewUserTest = params.get("newuser") === "1";
     const isForcedOnboarding = params.get("onboarding") === "1";
 
+    // Demo never resets or saves the real user profile.
+    if (params.get("onboarding") === "demo") {
+      openOnboarding({ mode: "demo" });
+      return;
+    }
+
     handleNewUserTestParam();
 
     if (!previewMode && showInstallationGate()) {
@@ -1272,5 +1316,9 @@
     open: openOnboarding
   };
 
-  init();
+  try {
+    init();
+  } finally {
+    document.documentElement.classList.remove("nu-onboarding-pending");
+  }
 })();
