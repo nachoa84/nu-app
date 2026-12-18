@@ -973,3 +973,30 @@ html body[data-active-view] #app .bottom-nav .nav-btn.native-press-active .nav-i
 }
 @media(max-width:350px){#nuEditorialHome .v15-tile{flex-basis:65%!important}#nuEditorialHome .v15-tile strong{font-size:21px}#nuJourney .v15-stack-relief>.v15-day strong{font-size:20px}}
 @media(prefers-reduced-motion:reduce){html body[data-active-view] #app .bottom-nav::before,html body[data-active-view] #app .bottom-nav .nav-btn .nav-icon{transition:none!important}}
+
+/* V16.1 — Home breathing room, without returning to oversized cards.
+   The old community subtitle is no longer part of the Home layout. */
+html body #app #view-hoy .home-community-label{display:none!important}
+html body[data-active-view="hoy"]:not(.nu-routines-tab) #app main > #view-hoy.active:not(.day-open){
+ padding-top:calc(var(--nu-panel-top,54px) + 12px)!important;
+}
+html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) .home-page-header{
+ row-gap:19px!important;
+ margin-bottom:12px!important;
+}
+html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) #nuEditorialHome{
+ padding-top:20px!important;
+}
+#app #nuEditorialHome .v15-skool-entry{
+ margin-top:16px!important;margin-bottom:22px!important;
+}
+#app #nuEditorialHome .v15-heading{
+ margin-top:25px!important;margin-bottom:15px!important;
+}
+@media(max-height:650px){
+ html body[data-active-view="hoy"]:not(.nu-routines-tab) #app main > #view-hoy.active:not(.day-open){
+  padding-top:calc(var(--nu-panel-top,54px) + 8px)!important;
+ }
+ html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) .home-page-header{row-gap:17px!important}
+ html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open) #nuEditorialHome{padding-top:18px!important}
+}
