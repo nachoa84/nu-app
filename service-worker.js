@@ -1,6 +1,12 @@
-const CACHE="nuapp-v200-sponsored-presentation";
+importScripts("./notification-visual-v1.js?v=1");
+const CACHE="nuapp-v201-notification-visual";
 
 const CORE=[
+  "./notification-visual-v1.js?v=1",
+  "./assets/notifications/badge-v1.png",
+  "./assets/notifications/routine-v1.png",
+  "./assets/notifications/call-v1.png",
+  "./assets/notifications/update-v1.png",
   "./estrategia-europa.css?v=routine-replay-1",
   "./biblioteca-internacional-data.js?v=lumi-boost-1",
   "./biblioteca-internacional-iris.js?v=routine-replay-1",
@@ -46,7 +52,7 @@ const CORE=[
   "./assets/custom/lumispa-boost-home-lumispa.webp",
   "./assets/custom/lumispa-boost-home-boost.webp",
   "./multiroutine-v92.css?v=106e-lumispa-interior-image",
-  "./routine-state.js?v=supplements-pilot-1",
+  "./routine-state.js?v=notification-7am-1",
   "./routine-sync.js?v=routine-replay-1",
   "./routine-replay-v1.js?v=1",
   "./iris-ai-client-escalation-v1.js?v=1",
@@ -70,7 +76,7 @@ const CORE=[
   "./routine-progress-sync-v1.js?v=1-durable-progress-sync",
   "./backend-client.js?v=profile-local-photo-v1",
   "./push-client.js?v=61b-progress-canonical",
-  "./onboarding.js?v=editorial-photo-v7",
+  "./onboarding.js?v=notification-7am-1",
   "./onboarding.css?v=editorial-photo-v7",
   "./guide.css?v=119a-completion-lock",
   "./native-visual-v117.css?v=117-native-visual-polish",
@@ -470,6 +476,7 @@ self.addEventListener(
           {
             body:
               data.body,
+            ...self.nuNotificationVisual(data),
         data: {
           url:
             data.url || "/",

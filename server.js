@@ -567,7 +567,7 @@ function normalizeProfile(input = {}) {
     notificationTime:
       String(
         input.notificationTime ||
-        "09:00"
+        "07:00"
       ).trim()
   };
 
@@ -5216,6 +5216,13 @@ app.get("/api/review-mode.js", (req, res) => {
   res.type("application/javascript").send(
     `window.NuReviewModeAllowed = ${isReviewModeAllowed()};`
   );
+});
+
+// Isolated visual review: never serve the preview page in a published environment.
+app.get("/notification-preview-v1.html", (req, res, next) => {
+  if (!require("./review-mode").isReviewModeAllowed()) return res.status(404).end();
+  res.set("Cache-Control", "no-store");
+  return next();
 });
 
 app.use(

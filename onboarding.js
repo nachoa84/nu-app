@@ -551,7 +551,7 @@
       const current=getProfile(),firstProfile=!current;
       if(isEdit&&existing?.userId&&current?.userId!==existing.userId){$("nuEntryError").textContent="El perfil cambió. Cerrá esta pantalla y volvé a abrirla.";return}
       const profile={...current,name:state.name,lastName:state.lastName,country:state.country,profilePhoto:state.photo,
-        timezone:current?.timezone||detectedTimezone(),notificationTime:current?.notificationTime||"08:00",
+        timezone:current?.timezone||detectedTimezone(),notificationTime:current?.notificationTime||"07:00",
         objective:current?.objective||"",startedAt:current?.startedAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
       try{saveProfile(profile)}catch{$("nuEntryError").textContent="No se pudo guardar el perfil. Revisá el almacenamiento del dispositivo.";return}
       clearEntryQuery();

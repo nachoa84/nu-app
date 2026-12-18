@@ -2,7 +2,7 @@
 // Paso 11J: persistencia, completados, horarios y desbloqueos locales.
 // La sincronización con backend permanece coordinada desde app.js.
 
-const DEFAULT_UNLOCK_HOUR = 9;
+const DEFAULT_UNLOCK_HOUR = 7;
 let TOTAL_PROGRAM_DAYS = getActiveRoutineConfig().totalDays;
 function getRoutineStateStorageKey() { return isBackendManagedRoutine() ? "routineState" : window.NuProductStorage.stateKey(getActiveRoutineId()); }
 

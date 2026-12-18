@@ -16,7 +16,7 @@ function buildPlan({ zones = DEFAULT_ZONES, calls = DEFAULT_CALLS, days = 30 } =
     const key = zoneKey(timezone);
     if (seenZones.has(key)) continue;
     seenZones.add(key);
-    routines.push({ kind: "routine", timezone, cron: "0 8 * * *" });
+    routines.push({ kind: "routine", timezone, cron: "0 7 * * *" });
   }
   const seenCalls = new Set();
   const reminders = calls.map(({ id, timezone, weekday, time }) => {
@@ -39,6 +39,7 @@ function buildPlan({ zones = DEFAULT_ZONES, calls = DEFAULT_CALLS, days = 30 } =
 function selfTest() {
   const example = buildPlan({ zones: ["America/Argentina/Buenos_Aires", "America/Buenos_Aires", "Europe/Madrid"], days: 30 });
   assert.equal(example.schedules.length, 3);
+  assert.equal(example.schedules[0].cron, "0 7 * * *");
   assert.equal(example.schedules[2].cron, "58 18 * * 2");
   assert.equal(example.runs.plannedMin, 64);
   assert.equal(example.runs.plannedMax, 65);

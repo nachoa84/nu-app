@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
   name TEXT NOT NULL,
   country TEXT NOT NULL,
   timezone TEXT NOT NULL,
-  notification_time VARCHAR(5) NOT NULL DEFAULT '09:00',
+  notification_time VARCHAR(5) NOT NULL DEFAULT '07:00',
   current_day INTEGER NOT NULL DEFAULT 1,
   cycle INTEGER NOT NULL DEFAULT 1,
   next_unlock_at TIMESTAMPTZ NULL,
@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- New profiles only; existing choices and pending unlocks are preserved.
+ALTER TABLE users ALTER COLUMN notification_time SET DEFAULT '07:00';
 
 CREATE TABLE IF NOT EXISTS day_progress (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
