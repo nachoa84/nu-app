@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 1500" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="paper" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#e9edf5"/><stop offset=".45" stop-color="#f4f5f8"/><stop offset="1" stop-color="#d7e1ef"/></linearGradient>
+ <linearGradient id="sage" x1=".12" y1=".15" x2=".85" y2=".75"><stop stop-color="#d4e0f1"/><stop offset=".42" stop-color="#b2c4e1"/><stop offset=".78" stop-color="#8ca7d1"/><stop offset="1" stop-color="#718db9"/></linearGradient>
+ <linearGradient id="ivory" x1=".16" y1=".05" x2=".85" y2=".7"><stop stop-color="#fff3db"/><stop offset=".53" stop-color="#f3d8aa"/><stop offset=".82" stop-color="#e8b66a"/><stop offset="1" stop-color="#c99750"/></linearGradient>
+ <linearGradient id="fold" x1="0" y1=".22" x2=".9" y2=".85"><stop stop-color="#edf2f9"/><stop offset=".32" stop-color="#d1dded"/><stop offset=".64" stop-color="#a8bddc"/><stop offset="1" stop-color="#8ca7d1"/></linearGradient>
+ <linearGradient id="soft" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#faf1de"/><stop offset=".56" stop-color="#efdcb7"/><stop offset="1" stop-color="#d6ad73"/></linearGradient>
+ <radialGradient id="veil" cx="0" cy=".42" r=".85"><stop stop-color="#f4f5f8" stop-opacity=".84"/><stop offset=".55" stop-color="#f4f5f8" stop-opacity=".4"/><stop offset="1" stop-color="#f4f5f8" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-.3" y="-.2" width="1.6" height="1.4"><feDropShadow dx="-5" dy="6" stdDeviation="12" flood-color="#364e73" flood-opacity=".14"/></filter>
+</defs>
+<path fill="url(#paper)" d="M0 0H420V1500H0z"/>
+<path fill="url(#sage)" d="M128-35C114 69 149 168 220 246C279 310 370 338 453 326L453-35Z"/>
+<path fill="url(#ivory)" filter="url(#shadow)" d="M301-45C254 19 244 87 278 150C310 213 382 235 453 229V-45Z"/>
+<path fill="url(#fold)" filter="url(#shadow)" d="M451 41C390 91 308 144 259 209C186 307 190 391 252 462C304 519 386 532 451 567Z"/>
+<path fill="url(#ivory)" filter="url(#shadow)" d="M449 247C352 249 271 301 217 377C167 447 153 528 186 594C231 685 355 696 449 750Z"/>
+<path fill="url(#sage)" filter="url(#shadow)" d="M449 501C345 480 277 539 246 614C209 702 244 779 314 835C357 870 402 893 449 900Z"/>
+<path fill="url(#soft)" d="M-30 720C64 665 160 695 235 784C311 873 351 925 449 952L449 1136C305 1106 228 1009 157 936C97 874 39 857-30 887Z"/>
+<path fill="url(#fold)" d="M449 1020C342 983 250 1032 192 1115C122 1216 102 1372 160 1535H449Z"/>
+<path fill="url(#ivory)" d="M-30 1102C61 1066 145 1112 185 1192C231 1285 199 1426 144 1530H-30Z"/>
+<path fill="url(#veil)" d="M0 0H420V1500H0Z"/>
+</svg>

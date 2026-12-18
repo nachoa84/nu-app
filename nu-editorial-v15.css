@@ -821,3 +821,40 @@ html body[data-active-view="suenos"]:has(#app main > #view-suenos.nu-editorial-v
 @keyframes v15-sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media(max-width:340px){.v15-flight-photo{min-height:190px;padding:17px}.v15-flight-data{padding:8px 13px 16px}.v15-flight-metrics{gap:8px}.v15-flight-balance{padding-left:10px}.v15-flight-balance span{font-size:15px}.v15-points-dialog{padding-left:17px;padding-right:17px}}
 @media(prefers-reduced-motion:reduce){#v15FlightPlane,#v15FlightRing,#v15FlightTrail{transition:none}.v15-points-dialog{animation:none}}
+
+/* V15.22 — palette C: blue, slate and amber. Same original SVG geometry.
+   Scope to actual active screens with sufficient specificity to override
+   older shared backgrounds. Do not affect routine-day or video-player views. */
+html body[data-active-view]:not(.nu-routines-tab) #app main > #view-hoy.active:not(.day-open){
+  background:#e9edf5 url("assets/editorial-hybrid/organic-home-blue-amber-v1.svg") center top/100% 100% no-repeat!important;
+}
+html body[data-active-view] #app main > #view-recorrido.nu-editorial-view.active:not(:has(.v15-player)){
+  background:#e9edf5 url("assets/editorial-hybrid/organic-journey-blue-amber-v1.svg") center top/100% max(100dvh,900px) no-repeat!important;
+}
+html body[data-active-view="suenos"] #app main > #view-suenos.nu-editorial-view.active{
+  background:#e9edf5 url("assets/editorial-hybrid/organic-dreams-blue-amber-v1.svg") center top/100% max(100dvh,900px) no-repeat!important;
+}
+html body[data-active-view].nu-routines-tab #app main > #view-hoy.active:not(.day-open){
+  background:#e9edf5 url("assets/editorial-hybrid/organic-content-blue-amber-v1.svg") center top/100% max(100dvh,900px) no-repeat!important;
+}
+html body[data-active-view] #app main > #view-perfil.nu-editorial-view.active{
+  background:#e9edf5 url("assets/editorial-hybrid/organic-profile-blue-amber-v1.svg") center top/100% max(100dvh,900px) no-repeat!important;
+}
+html body[data-active-view]:has(#app main > :is(#view-hoy:not(.day-open),#view-recorrido:not(:has(.v15-player)),#view-perfil).active),
+html body[data-active-view]:has(#app main > :is(#view-hoy:not(.day-open),#view-recorrido:not(:has(.v15-player)),#view-perfil).active) #app{
+  background:#a7b8d2!important;
+}
+html body[data-active-view="suenos"]:has(#app main > #view-suenos.nu-editorial-view.active),
+html body[data-active-view="suenos"]:has(#app main > #view-suenos.nu-editorial-view.active) #app{
+  background:#8ca7d1!important;
+}
+html body[data-active-view].nu-routines-tab:has(#app main > #view-hoy.active:not(.day-open)),
+html body[data-active-view].nu-routines-tab:has(#app main > #view-hoy.active:not(.day-open)) #app{
+  background:#aebfd5!important;
+}
+#nuEditorialHome .v15-hero{background:#f4f6fae6!important;border-color:#ffffff80!important}
+#nuEditorialHome .v15-progress-track{background:#bccbe0}
+#nuEditorialHome .v15-progress-label{color:#364e73}
+html body #app #view-hoy.active:not(.day-open) .home-greeting{color:#364e73!important}
+#nuDreams .v15-travel{background:#efd29c!important}
+#nuDreams .v15-newdream{border-color:#8b9cb8!important}
