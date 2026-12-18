@@ -1367,3 +1367,61 @@ html body.onboarding-open #onboardingOverlay.nu-entry-v2{
 #nuProfile .v15-profile-country{margin:-14px 0 18px;color:#536887;font-size:15px}
 #nuProfile .v15-edit-profile{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:51px;background:#ffffffc9!important;border-radius:99px;padding:12px 17px!important;color:#364e73!important;font-size:16px}
 #nuProfile .v15-edit-profile svg{width:20px;height:20px}
+
+/* V3 — editorial entry, no graphic objects or stock imagery. */
+html body.onboarding-open #onboardingOverlay.nu-entry-v3{
+ --entry-font:"DM Sans",Outfit,system-ui,sans-serif;
+ --entry-title:Georgia,"Times New Roman",serif;
+ background:#f8f8fa!important;
+}
+html body.onboarding-open #onboardingOverlay.nu-entry-v3[data-entry-font="manrope"]{--entry-font:Manrope,Outfit,system-ui,sans-serif}
+html body.onboarding-open #onboardingOverlay.nu-entry-v3[data-entry-font="jakarta"]{--entry-font:"Plus Jakarta Sans",Outfit,system-ui,sans-serif}
+#onboardingOverlay.nu-entry-v3 *{font-family:var(--entry-font)!important}
+#onboardingOverlay.nu-entry-v3 .nu-entry-panel{
+ position:relative;isolation:isolate;background:#f8f8fa;overflow:hidden;
+}
+#onboardingOverlay.nu-entry-v3 .nu-entry-panel::before{
+ content:"";position:absolute;inset:-12%;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 3% 0%,#e8b66a90 0%,transparent 34%),
+ radial-gradient(ellipse at 94% 3%,#8ca7d1b8 0%,transparent 42%),
+ radial-gradient(ellipse at 8% 100%,#8ca7d1ae 0%,transparent 42%),
+ radial-gradient(ellipse at 100% 99%,#e8b66a85 0%,transparent 35%);
+ animation:nu-entry-glow 18s ease-in-out infinite alternate;
+}
+@keyframes nu-entry-glow{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2%,2%,0) scale(1.12)}}
+#onboardingOverlay.nu-entry-v3 .nu-entry-top{padding-top:calc(24px + env(safe-area-inset-top,0px))}
+#onboardingOverlay.nu-entry-v3 .nu-entry-brand{font-size:21px;letter-spacing:-.045em;color:#242220;font-weight:500}
+#onboardingOverlay.nu-entry-v3 .nu-entry-round{background:#ffffff80;box-shadow:none;color:#242220}
+#onboardingOverlay.nu-entry-v3 .nu-entry-body{padding:26px 29px calc(30px + env(safe-area-inset-bottom,0px))}
+#onboardingOverlay.nu-entry-v3 .nu-entry-step{flex:1 0 auto;min-height:0;text-align:center;align-items:stretch;animation:nu-entry-v3-in .33s cubic-bezier(.2,.75,.25,1) both}
+#onboardingOverlay.nu-entry-v3[data-direction="back"] .nu-entry-step{animation-name:nu-entry-v3-back}
+@keyframes nu-entry-v3-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nu-entry-v3-back{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+#onboardingOverlay.nu-entry-v3 .nu-entry-step h1{font-family:var(--entry-title)!important;font-weight:400;font-size:clamp(37px,10.2vw,50px);line-height:1.05;letter-spacing:-.045em;margin:0 0 20px;text-wrap:balance}
+#onboardingOverlay.nu-entry-v3 .nu-entry-step>p,#onboardingOverlay.nu-entry-v3 .nu-entry-welcome-copy p{
+ font-family:var(--entry-font)!important;font-size:17px;font-weight:500;line-height:1.55;letter-spacing:.005em;color:#414954;margin:0 auto 23px;max-width:320px;
+}
+#onboardingOverlay.nu-entry-v3 .nu-entry-welcome-copy{margin:auto 0;text-align:center;padding:22px 0}
+#onboardingOverlay.nu-entry-v3 .nu-entry-welcome-copy h1{font-size:clamp(40px,11.4vw,54px)}
+#onboardingOverlay.nu-entry-v3 .nu-entry-welcome-copy p{margin:25px auto 0}
+#onboardingOverlay.nu-entry-v3 .nu-entry-bottom{display:flex;justify-content:center;margin-top:auto;padding:18px 0 0}
+#onboardingOverlay.nu-entry-v3 .nu-entry-primary{
+ display:grid;place-items:center;width:62px!important;height:62px!important;min-width:62px;min-height:62px;padding:0!important;margin:0!important;
+ border-radius:50%!important;background:#242220!important;color:white!important;box-shadow:none!important;
+ transition:transform .17s,background-color .17s;
+}
+#onboardingOverlay.nu-entry-v3 .nu-entry-primary:active{transform:scale(.94)}
+#onboardingOverlay.nu-entry-v3 .nu-entry-primary svg{width:26px;height:26px}
+#onboardingOverlay.nu-entry-v3 .nu-entry-fields{flex:1;display:flex;flex-direction:column;text-align:left;gap:18px;margin:10px 0 0}
+#onboardingOverlay.nu-entry-v3 .nu-entry-fields label{font-size:13px;color:#414954;font-weight:500;gap:4px}
+#onboardingOverlay.nu-entry-v3 .nu-entry-fields input,#onboardingOverlay.nu-entry-v3 .nu-entry-fields select{
+ border:0!important;border-bottom:1px solid #aab4c5!important;background:transparent!important;border-radius:0!important;min-height:46px;padding:8px 0!important;font-size:17px!important;
+}
+#onboardingOverlay.nu-entry-v3 .nu-entry-fields input:focus,#onboardingOverlay.nu-entry-v3 .nu-entry-fields select:focus{outline:none;border-bottom:2px solid #364e73!important}
+#onboardingOverlay.nu-entry-v3 .nu-entry-sample{text-align:left;background:#ffffff80;border-radius:18px;padding:14px;margin:0 0 16px}
+#onboardingOverlay.nu-entry-v3 .nu-entry-avatar{width:128px;height:128px;background:#e1e7f0!important;border-color:#ffffffb0!important}
+#onboardingOverlay.nu-entry-v3 .nu-entry-avatar-wrap{margin:4px 0 18px}
+#onboardingOverlay.nu-entry-v3 .nu-entry-privacy{font-size:12px!important;color:#535c6c!important;font-weight:400!important;margin:0 auto 14px!important}
+#onboardingOverlay.nu-entry-v3 .nu-entry-dots{padding-top:21px}
+@media(max-height:700px){#onboardingOverlay.nu-entry-v3 .nu-entry-body{padding-top:13px}#onboardingOverlay.nu-entry-v3 .nu-entry-step h1{font-size:37px;margin-bottom:13px}#onboardingOverlay.nu-entry-v3 .nu-entry-avatar{width:100px;height:100px}#onboardingOverlay.nu-entry-v3 .nu-entry-fields{gap:11px}}
+@media(prefers-reduced-motion:reduce){#onboardingOverlay.nu-entry-v3 .nu-entry-panel::before,#onboardingOverlay.nu-entry-v3 .nu-entry-step{animation:none!important}#onboardingOverlay.nu-entry-v3 .nu-entry-primary{transition:none}}

@@ -435,30 +435,46 @@
     const isDemo=mode==="demo",existing=isDemo?null:getProfile(),isEdit=mode==="edit"&&!!existing;
     const state={step:isEdit?2:1,name:existing?.name||"",lastName:existing?.lastName||"",country:existing?.country||"",photo:photoUrl(existing?.profilePhoto),busy:false};
     const overlay=document.createElement("div");
-    overlay.id="onboardingOverlay";overlay.className="onboarding-overlay nu-entry-v2";
+    overlay.id="onboardingOverlay";overlay.className="onboarding-overlay nu-entry-v2 nu-entry-v3";
+    const font=params.get("entryFont");
+    overlay.dataset.entryFont=isDemo&&["manrope","jakarta","dm"].includes(font)?font:"dm";
     overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Bienvenida a Nu App");
     if(isDemo)document.documentElement.classList.add("nu-onboarding-demo");
     lockApp();document.body.appendChild(overlay);
     const $=id=>document.getElementById(id);
-    const art='<svg viewBox="0 0 340 270" fill="none" aria-hidden="true"><defs><linearGradient id="entryBlue" x2="1" y2="1"><stop stop-color="#adc1e1"/><stop offset="1" stop-color="#7895c3"/></linearGradient><linearGradient id="entryGold" x2="1" y2="1"><stop stop-color="#f3d9a6"/><stop offset="1" stop-color="#e8b66a"/></linearGradient></defs><path d="M48 182C7 120 38 37 126 25C207 15 286 58 301 132C315 200 246 247 165 245C116 244 76 226 48 182Z" fill="url(#entryBlue)"/><path d="M133 20C202-7 316 34 318 94C321 150 229 165 189 134C145 100 96 54 133 20Z" fill="url(#entryGold)"/><path d="M51 211C75 159 95 107 142 93C186 80 199 148 245 122C271 107 278 81 290 56" stroke="#f3f6fb" stroke-width="12" stroke-linecap="round"/><circle cx="51" cy="211" r="13" fill="#364e73" stroke="#e9edf5" stroke-width="4"/><path d="m290 56 13-21-24 6" stroke="#364e73" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="m257 193 5 14 14 5-14 5-5 14-5-14-14-5 14-5Z" fill="#f7ead0"/></svg>';
     const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
     const camera='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="4"/></svg>';
     const initials=()=>[state.name,state.lastName].map(v=>v.trim().charAt(0)).join("").toUpperCase()||"NU";
     const progress=()=>'<div class="nu-entry-dots" aria-label="Paso '+state.step+' de 3">'+[1,2,3].map(n=>'<i class="'+(n===state.step?'active':'')+'"></i>').join("")+'</div>';
-    const button=(id,label)=>'<button class="nu-entry-primary" id="'+id+'" type="button">'+label+'<span>'+arrow+'</span></button>';
+    const check='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L19 7"/></svg>';
+    const button=(id,label)=>'<button class="nu-entry-primary" id="'+id+'" type="button" aria-label="'+label+'" title="'+label+'">'+(id==="nuEntryFinish"?check:arrow)+'</button>';
+    let changing=false;
+    async function go(next){
+      if(changing||state.busy||next===state.step||next<1||next>3)return;
+      changing=true;
+      const direction=next>state.step?1:-1;
+      const section=overlay.querySelector(".nu-entry-step");
+      const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      if(section?.animate&&!reduced){
+        try{await section.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY("+(-direction*10)+"px)"}],{duration:170,easing:"ease-in",fill:"forwards"}).finished}catch{}
+      }
+      if(!overlay.isConnected){changing=false;return}
+      overlay.dataset.direction=direction>0?"forward":"back";
+      state.step=next;changing=false;render();
+    }
     const photoMarkup=()=>state.photo?'<img src="'+escapeHtml(state.photo)+'" alt="Tu foto de perfil">':'<span>'+escapeHtml(initials())+'</span>';
     function render() {
-      const welcome='<section class="nu-entry-step nu-entry-welcome"><span class="nu-entry-eyebrow">TU NEGOCIO. TU CAMINO.</span><h1>Todo empieza<br>con vos.</h1><p>Un espacio para crecer, conectar y construir tus metas. Tu comunidad, siempre con vos.</p><div class="nu-entry-art">'+art+'</div><div class="nu-entry-bottom">'+button("nuEntryNext","Empezar")+'</div></section>';
-      const details='<section class="nu-entry-step"><span class="nu-entry-eyebrow">TU PUNTO DE PARTIDA</span><h1>Conozcámonos.</h1><p>Personalizá tu experiencia en Nu App.</p><form id="nuEntryDetails" class="nu-entry-fields"><label for="nuEntryName">Nombre<input id="nuEntryName" type="text" autocomplete="given-name" maxlength="80" required placeholder="Tu nombre" value="'+escapeHtml(state.name)+'"></label><label for="nuEntryLastName">Apellido<input id="nuEntryLastName" type="text" autocomplete="family-name" maxlength="100" required placeholder="Tu apellido" value="'+escapeHtml(state.lastName)+'"></label><label for="nuEntryCountry">País<select id="nuEntryCountry" autocomplete="country-name" required><option value="">Seleccioná tu país</option>'+Array.from(new Set([...COUNTRIES,...(state.country?[state.country]:[])])).map(c=>'<option value="'+escapeHtml(c)+'"'+(c===state.country?' selected':'')+'>'+escapeHtml(c)+'</option>').join("")+'</select></label><p id="nuEntryError" class="nu-entry-error" role="status"></p><button class="nu-entry-primary" type="submit">Continuar<span>'+arrow+'</span></button></form></section>';
-      const picture='<section class="nu-entry-step nu-entry-photo-step"><span class="nu-entry-eyebrow">TU IDENTIDAD</span><h1>Tu propio espacio.</h1><p>Elegí una foto para que Nu App se sienta más tuya.</p><div class="nu-entry-avatar-wrap"><button id="nuEntryPhotoPick" type="button" class="nu-entry-avatar" aria-label="Agregar o cambiar foto de perfil">'+photoMarkup()+'<span class="nu-entry-camera">'+camera+'</span></button><input id="nuEntryFile" type="file" accept="image/*" hidden><button type="button" id="nuEntryPhotoLabel" class="nu-entry-text-button">'+(state.photo?"Cambiar foto":"Agregar foto")+'</button>'+(state.photo?'<button id="nuEntryRemovePhoto" type="button" class="nu-entry-text-button muted">Quitar foto</button>':"")+'</div><div class="nu-entry-sample"><small>ASÍ TE VERÁS EN INICIO</small><div><span class="nu-entry-sample-avatar">'+photoMarkup()+'</span><strong>Hola, '+escapeHtml(state.name)+'</strong></div></div><p class="nu-entry-privacy">La foto es opcional y se guarda en este dispositivo.</p><p id="nuEntryError" class="nu-entry-error" role="status"></p><div class="nu-entry-bottom">'+button("nuEntryFinish",isEdit?"Guardar cambios":"Ingresar a Nu App")+'</div></section>';
+      const welcome='<section class="nu-entry-step nu-entry-welcome"><div class="nu-entry-welcome-copy"><h1>Todo empieza<br>con vos.</h1><p>Tu negocio, tus metas<br>y tu próximo nivel.</p></div><div class="nu-entry-bottom">'+button("nuEntryNext","Empezar")+'</div></section>';
+      const details='<section class="nu-entry-step"><h1>Conozcámonos.</h1><p>Personalizá tu experiencia en Nu App.</p><form id="nuEntryDetails" class="nu-entry-fields"><label for="nuEntryName">Nombre<input id="nuEntryName" type="text" autocomplete="given-name" maxlength="80" required placeholder="Tu nombre" value="'+escapeHtml(state.name)+'"></label><label for="nuEntryLastName">Apellido<input id="nuEntryLastName" type="text" autocomplete="family-name" maxlength="100" required placeholder="Tu apellido" value="'+escapeHtml(state.lastName)+'"></label><label for="nuEntryCountry">País<select id="nuEntryCountry" autocomplete="country-name" required><option value="">Seleccioná tu país</option>'+Array.from(new Set([...COUNTRIES,...(state.country?[state.country]:[])])).map(c=>'<option value="'+escapeHtml(c)+'"'+(c===state.country?' selected':'')+'>'+escapeHtml(c)+'</option>').join("")+'</select></label><p id="nuEntryError" class="nu-entry-error" role="status"></p><div class="nu-entry-bottom"><button class="nu-entry-primary" type="submit" aria-label="Continuar" title="Continuar">'+arrow+'</button></div></form></section>';
+      const picture='<section class="nu-entry-step nu-entry-photo-step"><h1>Tu propio espacio.</h1><p>Elegí una foto para que Nu App se sienta más tuya.</p><div class="nu-entry-avatar-wrap"><button id="nuEntryPhotoPick" type="button" class="nu-entry-avatar" aria-label="Agregar o cambiar foto de perfil">'+photoMarkup()+'<span class="nu-entry-camera">'+camera+'</span></button><input id="nuEntryFile" type="file" accept="image/*" hidden><button type="button" id="nuEntryPhotoLabel" class="nu-entry-text-button">'+(state.photo?"Cambiar foto":"Agregar foto")+'</button>'+(state.photo?'<button id="nuEntryRemovePhoto" type="button" class="nu-entry-text-button muted">Quitar foto</button>':"")+'</div><div class="nu-entry-sample"><small>ASÍ TE VERÁS EN INICIO</small><div><span class="nu-entry-sample-avatar">'+photoMarkup()+'</span><strong>Hola, '+escapeHtml(state.name)+'</strong></div></div><p class="nu-entry-privacy">La foto es opcional y se guarda en este dispositivo.</p><p id="nuEntryError" class="nu-entry-error" role="status"></p><div class="nu-entry-bottom">'+button("nuEntryFinish",isEdit?"Guardar cambios":"Ingresar a Nu App")+'</div></section>';
       overlay.innerHTML='<div class="nu-entry-panel"><header class="nu-entry-top">'+(state.step>(isEdit?2:1)?'<button id="nuEntryBack" class="nu-entry-round" aria-label="Volver" type="button">'+icon("back")+'</button>':'<span class="nu-entry-round-placeholder"></span>')+'<span class="nu-entry-brand">Nu<span>App</span></span>'+(isDemo||isEdit?'<button id="nuEntryExit" class="nu-entry-round" type="button" aria-label="Salir sin guardar">×</button>':'<span class="nu-entry-round-placeholder"></span>')+'</header><main class="nu-entry-body">'+(state.step===1?welcome:state.step===2?details:picture)+progress()+'</main></div>';
-      const next=$("nuEntryNext");if(next)next.onclick=()=>{state.step=2;render()};
-      const back=$("nuEntryBack");if(back)back.onclick=()=>{state.step--;render()};
+      const next=$("nuEntryNext");if(next)next.onclick=()=>go(2);
+      const back=$("nuEntryBack");if(back)back.onclick=()=>{if(state.step===2){state.name=$("nuEntryName")?.value||state.name;state.lastName=$("nuEntryLastName")?.value||state.lastName;state.country=$("nuEntryCountry")?.value||state.country}go(state.step-1)};
       const exit=$("nuEntryExit");if(exit)exit.onclick=()=>{if(isDemo)closeDemo();else{clearEntryQuery();removeOverlay()}};
       const form=$("nuEntryDetails");if(form)form.onsubmit=e=>{
         e.preventDefault();state.name=$("nuEntryName").value.trim();state.lastName=$("nuEntryLastName").value.trim();state.country=$("nuEntryCountry").value;
         if(!state.name||!state.lastName||!state.country){$("nuEntryError").textContent="Completá tu nombre, apellido y país.";return}
-        state.step=3;render();
+        go(3);
       };
       const pick=()=>{$("nuEntryFile")?.click()};
       if($("nuEntryPhotoPick"))$("nuEntryPhotoPick").onclick=pick;
@@ -487,7 +503,7 @@
       overlay.querySelector(".nu-entry-body")?.scrollTo?.(0,0);
     }
     function finish(){
-      if(state.busy||!state.name||!state.lastName||!state.country)return;
+      if(changing||state.busy||!state.name||!state.lastName||!state.country)return;
       if(isDemo){closeDemo();return}
       const current=getProfile(),firstProfile=!current;
       if(isEdit&&existing?.userId&&current?.userId!==existing.userId){$("nuEntryError").textContent="El perfil cambió. Cerrá esta pantalla y volvé a abrirla.";return}

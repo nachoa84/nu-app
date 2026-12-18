@@ -1,4 +1,4 @@
-const CACHE="nuapp-v187-editorial-welcome";
+const CACHE="nuapp-v188-editorial-gradient";
 
 const CORE=[
   "./estrategia-europa.css?v=routine-replay-1",
@@ -68,8 +68,8 @@ const CORE=[
   "./routine-progress-sync-v1.js?v=1-durable-progress-sync",
   "./backend-client.js?v=profile-local-photo-v1",
   "./push-client.js?v=61b-progress-canonical",
-  "./onboarding.js?v=editorial-welcome-v2",
-  "./onboarding.css?v=editorial-welcome-v2",
+  "./onboarding.js?v=editorial-gradient-v3",
+  "./onboarding.css?v=editorial-gradient-v3",
   "./guide.css?v=119a-completion-lock",
   "./native-visual-v117.css?v=117-native-visual-polish",
   "./guide-content.js?v=61c-guide-prototype",
