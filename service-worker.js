@@ -1,12 +1,10 @@
-importScripts("./notification-visual-v1.js?v=1");
-const CACHE="nuapp-v201-notification-visual";
+importScripts("./notification-visual-v1.js?v=2");
+const CACHE="nuapp-v202-compact-notifications";
 
 const CORE=[
-  "./notification-visual-v1.js?v=1",
+  "./notification-visual-v1.js?v=2",
   "./assets/notifications/badge-v1.png",
-  "./assets/notifications/routine-v1.png",
   "./assets/notifications/call-v1.png",
-  "./assets/notifications/update-v1.png",
   "./estrategia-europa.css?v=routine-replay-1",
   "./biblioteca-internacional-data.js?v=lumi-boost-1",
   "./biblioteca-internacional-iris.js?v=routine-replay-1",
