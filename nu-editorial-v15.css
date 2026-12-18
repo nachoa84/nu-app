@@ -1178,47 +1178,62 @@ html body[data-active-view="recorrido"] #app main > #view-recorrido.nu-editorial
 
 
 
-/* Candado deslizable para confirmar una tarea del recorrido. */
-#app #nuJourney .v15-task-finish { display:flex; justify-content:center; margin:20px 0 10px; }
+/* Candado deslizable del recorrido. */
+#app #nuJourney .v15-task-finish {
+  display:flex; justify-content:center; margin:22px 0 12px;
+}
 #app #nuJourney .v15-unlock-track {
-  position:relative; isolation:isolate; overflow:hidden; width:100%; max-width:340px;
-  height:64px; border:1px solid #b7c7db; border-radius:34px;
-  background:#edf2f9; box-shadow:inset 0 1px 3px #364e7310;
+  --slide-span:56px;
+  position:relative; isolation:isolate; overflow:hidden; box-sizing:border-box;
+  width:min(216px, 100%); height:58px;
+  border:1px solid #c4d1e2; border-radius:30px;
+  background:linear-gradient(180deg,#f8faff 0%,#e8eff8 100%);
+  box-shadow:inset 0 1px 2px #ffffff, inset 0 -1px 3px #364e7310, 0 3px 9px #364e7312;
 }
 #app #nuJourney .v15-unlock-fill {
   position:absolute; inset:0 auto 0 0; z-index:-1; border-radius:inherit;
-  width:calc(31px + (100% - 62px) * var(--slide-progress, 0));
-  background:#d6e3f3; transition:width .22s ease;
+  width:calc(28px + (100% - var(--slide-span)) * var(--slide-progress, 0));
+  background:linear-gradient(90deg,#c7d8ef,#dce8f7);
+  transition:width .22s ease;
 }
 #app #nuJourney .v15-unlock-arrows {
-  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-  display:flex; align-items:center; gap:1px; color:#7990ad; pointer-events:none;
-  opacity:calc(1 - var(--slide-progress, 0)); transition:opacity .22s ease;
+  position:absolute; left:49%; top:50%; transform:translate(-50%,-50%);
+  display:flex; align-items:center; gap:0; color:#7189a8;
+  pointer-events:none; opacity:calc(1 - var(--slide-progress, 0)); transition:opacity .22s ease;
 }
-#app #nuJourney .v15-unlock-arrows svg { width:18px; height:18px; }
+#app #nuJourney .v15-unlock-arrows svg { width:17px; height:17px; stroke-width:2; }
+#app #nuJourney .v15-unlock-arrows svg + svg { margin-left:-5px; opacity:.65; }
 #app #nuJourney .v15-unlock-end {
-  position:absolute; right:18px; top:50%; transform:translateY(-50%);
-  color:#7389a5; pointer-events:none; display:grid; place-items:center;
+  position:absolute; right:11px; top:50%; transform:translateY(-50%);
+  width:32px; height:32px; box-sizing:border-box; display:grid; place-items:center;
+  border:1px solid #d0dceb; border-radius:50%; background:#f4f8fd;
+  color:#6982a2; pointer-events:none; transition:opacity .2s ease;
 }
-#app #nuJourney .v15-unlock-end svg { width:23px; height:23px; }
+#app #nuJourney .v15-unlock-end svg { width:18px; height:18px; }
 #app #nuJourney .v15-unlock-thumb {
   position:absolute!important; top:6px!important;
-  left:calc(6px + (100% - 62px) * var(--slide-progress, 0))!important;
-  width:50px!important; height:50px!important; min-width:50px!important;
-  padding:0!important; display:grid!important; place-items:center; border:0!important;
-  border-radius:50%!important; background:#364e73!important; color:#fff!important;
-  box-shadow:0 2px 6px #364e7340!important; cursor:grab; touch-action:none;
-  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
-  transition:left .22s ease, background .22s ease;
+  left:calc(6px + (100% - var(--slide-span)) * var(--slide-progress, 0))!important;
+  width:44px!important; height:44px!important; min-width:44px!important; box-sizing:border-box; padding:0!important;
+  display:grid!important; place-items:center; border:1px solid #526b8d!important;
+  border-radius:50%!important; color:#fff!important;
+  background:linear-gradient(155deg,#536e93 0%,#344e73 58%,#2e4568 100%)!important;
+  box-shadow:inset 0 1px 1px #ffffff42,0 2px 5px #263e6452!important;
+  cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:left .22s ease, box-shadow .2s ease;
 }
 #app #nuJourney .v15-unlock-thumb span { display:grid; place-items:center; pointer-events:none; }
-#app #nuJourney .v15-unlock-thumb svg { width:24px; height:24px; }
-#app #nuJourney .v15-unlock-track.is-dragging :is(.v15-unlock-thumb,.v15-unlock-fill,.v15-unlock-arrows) { transition:none!important; }
-#app #nuJourney .v15-unlock-track.is-dragging .v15-unlock-thumb { cursor:grabbing; }
+#app #nuJourney .v15-unlock-thumb svg { width:21px; height:21px; }
+#app #nuJourney .v15-unlock-track.is-dragging :is(.v15-unlock-thumb,.v15-unlock-fill,.v15-unlock-arrows) {
+  transition:none!important;
+}
+#app #nuJourney .v15-unlock-track.is-dragging .v15-unlock-thumb {
+  cursor:grabbing; box-shadow:inset 0 1px 1px #ffffff42,0 3px 7px #263e6460!important;
+}
 #app #nuJourney .v15-unlock-track.is-unlocked .v15-unlock-fill { width:100%; }
 #app #nuJourney .v15-unlock-track.is-unlocked .v15-unlock-end { opacity:0; }
-#app #nuJourney .v15-unlock-thumb:focus-visible { outline:3px solid #5678a8; outline-offset:2px; }
+#app #nuJourney .v15-unlock-thumb:focus-visible { outline:3px solid #7899c5; outline-offset:2px; }
 @media (prefers-reduced-motion:reduce) {
   #app #nuJourney .v15-unlock-thumb, #app #nuJourney .v15-unlock-fill,
-  #app #nuJourney .v15-unlock-arrows { transition:none!important; }
+  #app #nuJourney .v15-unlock-arrows, #app #nuJourney .v15-unlock-end { transition:none!important; }
 }

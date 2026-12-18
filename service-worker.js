@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v206-journey-reminders";
+const CACHE="nuapp-v207-compact-slider";
 
 const CORE=[
   "./notification-visual-v1.js?v=5",
@@ -44,9 +44,9 @@ const CORE=[
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
   "./bot-content.js?v=europe-home-1",
   "./ui-core.js?v=editorial-native-v16",
-  "./nu-editorial-v15.css?v=30-journey-confirm",
+  "./nu-editorial-v15.css?v=31-compact-slider",
   "./journey-slider-v1.js?v=1",
-  "./nu-editorial-v15.js?v=24-journey-reminders",
+  "./nu-editorial-v15.js?v=25-compact-slider",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
