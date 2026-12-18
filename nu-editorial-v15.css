@@ -398,8 +398,8 @@ html body #app .nu-editorial-view.active:not(:has(.v15-player)){
   background:#eeeee7 url("assets/editorial-hybrid/organic-inner-v3.svg") center top/100% max(100dvh,900px) no-repeat!important;
 }
 html body:not(.nu-routines-tab) #app #view-hoy.active:not(.day-open){
-  background-color:#eae7df!important;
-  background-image:url("assets/editorial-hybrid/organic-home-v3.svg")!important;
+  background-color:#f7f9fa!important;
+  background-image:url("assets/editorial-hybrid/organic-home-community-v1.svg")!important;
   background-size:100% 100%!important;
   background-position:center top!important;
   background-repeat:no-repeat!important;
