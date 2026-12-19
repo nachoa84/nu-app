@@ -170,7 +170,13 @@
   const drafts = new Map();
   const rootEl = () => document.getElementById("nuProductContent");
   const docUrl = file => "/assets/iris/fichas-tecnicas/es-ar/" + file;
-  const cover = () => typeof ROUTINE_CATALOG !== "undefined" ? ROUTINE_CATALOG[productId]?.cover || "" : "";
+  const artworkOverrides = {
+    "galvanicspa-10": "assets/custom/routine-galvanicspa-hero-v4.png"
+  };
+  const productArtwork = id => typeof ROUTINE_CATALOG !== "undefined"
+    ? artworkOverrides[id] || ROUTINE_CATALOG[id]?.hero || ROUTINE_CATALOG[id]?.cover || ""
+    : "";
+  const cover = () => productArtwork(productId);
   const days = () => typeof getRoutineDays === "function" ? getRoutineDays(productId) || {} : {};
   const countDays = () => Object.keys(days()).length;
   const media = n => publicationMedia(productId, n, days()[n]?.blocks);
@@ -311,6 +317,9 @@
     document.querySelectorAll(".home-routine-card[data-routine-id]").forEach(card => {
       const id = card.dataset.routineId;
       if (!products[id]) return;
+      const image = card.querySelector(".home-routine-cover img");
+      const artwork = productArtwork(id);
+      if (image && artwork && image.getAttribute("src") !== artwork) image.src = artwork;
       const label = card.querySelector(".home-routine-day");
       const button = card.querySelector("button");
       if (label && label.textContent !== (id === "collagen-30" ? "30" : "10") + " días de contenido")

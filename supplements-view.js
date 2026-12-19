@@ -32,6 +32,7 @@ function renderSupplements() {
     if (config.id === "colageno-10") {
       card.querySelector(".home-routine-heading h2").textContent = "Colágeno · 10 días";
     }
+    card.querySelector(".home-routine-continue").setAttribute("aria-label", "Explorar contenido de " + config.title);
     const state = getRoutineCardStateV92b(config);
     const replay = window.NuRoutineReplayV1?.state(config.id);
     let completed = 0;
@@ -51,7 +52,7 @@ function renderSupplements() {
   });
   products.appendChild(cards);
   root.append(general, products);
-  document.getElementById("supplementsBackBtn").onclick = () => activateMainView("hoy");
+  document.getElementById("supplementsBackBtn").onclick = () => activateMainView("misrutinas");
 }
 
 function renderSupplementActions() {
@@ -94,7 +95,8 @@ createUpcomingPharmanexCardV123 = function createSupplementsEntry() {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "home-routine-continue";
-  button.textContent = "Comenzar rutina";
+  button.innerHTML = '<span>Explorar contenido</span><span aria-hidden="true">→</span>';
+  button.setAttribute("aria-label", "Explorar contenido de Suplementos");
   button.onclick = () => activateMainView("suplementos");
   card.querySelector(".home-routine-placeholder-label").replaceWith(button);
   return card;

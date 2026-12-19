@@ -90,7 +90,7 @@ test("LumiSpa + Boost connects the existing international gallery to the collect
   assert.equal(active,"europa");assert.equal(config.totalDays,5);
   assert.equal(config.getItems(1)[0].mediaType,"image");
   config.openGallery(1,0);assert.equal(opened[2],1);
-  config.onBack();assert.equal(active,"hoy");
+  config.onBack();assert.equal(active,"misrutinas");
 });
 test("European markets retain separate collections and localized media",async()=>{
   class Element {

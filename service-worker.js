@@ -1,11 +1,11 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v231-mindset-daily";
+const CACHE="nuapp-v234-covers-back";
 
 const CORE=[
-  "./mindset-daily-v1.js?v=1",
-  "./mindset-daily-v1.css?v=1",
-  "./product-content-v1.js?v=6-media-collections",
-  "./product-content-v1.css?v=4",
+  "./mindset-daily-v1.js?v=2",
+  "./mindset-daily-v1.css?v=2",
+  "./product-content-v1.js?v=7-transparent-covers",
+  "./product-content-v1.css?v=5-transparent-covers",
   "./notification-visual-v1.js?v=5",
   "./notification-entry-v1.js?v=3",
   "./notification-entry-v1.css?v=1",
@@ -13,10 +13,10 @@ const CORE=[
   "./assets/notifications/call-v1.png",
   "./estrategia-europa.css?v=routine-replay-1",
   "./biblioteca-internacional-data.js?v=lumi-boost-1",
-  "./biblioteca-internacional-iris.js?v=media-collections-1",
+  "./biblioteca-internacional-iris.js?v=media-collections-2",
   "./product-routine-config.js?v=5",
   "./supplements-content.js?v=7",
-  "./supplements-view.js?v=routine-replay-1",
+  "./supplements-view.js?v=content-back-1",
   "./supplements.css?v=9",
   "./assets/supplements/covers/colageno-10.png",
   "./assets/supplements/covers/lifepak-5.png",

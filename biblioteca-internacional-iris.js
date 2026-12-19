@@ -121,7 +121,7 @@
   function showGroups(){
     const group=groups.find(entry=>entry.market===market);
     const list=frame("Estrategia Europa","Elegí el mercado y explorá sus estrategias",
-      ()=>activateMainView("hoy"));
+      ()=>activateMainView("misrutinas"));
     if(!list)return;
     const markets=create("div","europe-markets");
     markets.setAttribute("role","group");
@@ -164,14 +164,14 @@
         canComplete:day=>Number(replay()?.currentDay)===day,
         onComplete:day=>window.NuRoutineReplayV1.complete(replayId,day),
         onBack:()=>{
-          if(id==="lumispa-boost/ar")activateMainView("hoy");
+          if(id==="lumispa-boost/ar")activateMainView("misrutinas");
           else{activateMainView("europa");showGroups();}
         }
       });
       return;
     }
     const list=frame(title(id),ui(id,"Elegí uno de los "+duration(id)+" días","Scegli uno dei "+duration(id)+" giorni"),
-      id==="lumispa-boost/ar"?()=>activateMainView("hoy"):showGroups,locale(id));
+      id==="lumispa-boost/ar"?()=>activateMainView("misrutinas"):showGroups,locale(id));
     if(!list)return;
     const replay=window.NuRoutineReplayV1?.state(id);
     if(replay){
