@@ -1,10 +1,10 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v232-mindset-audio-only";
+const CACHE="nuapp-v231-mindset-daily";
 
 const CORE=[
-  "./mindset-daily-v1.js?v=2",
-  "./mindset-daily-v1.css?v=2",
-  "./product-content-v1.js?v=5",
+  "./mindset-daily-v1.js?v=1",
+  "./mindset-daily-v1.css?v=1",
+  "./product-content-v1.js?v=6-media-collections",
   "./product-content-v1.css?v=4",
   "./notification-visual-v1.js?v=5",
   "./notification-entry-v1.js?v=3",
@@ -13,7 +13,7 @@ const CORE=[
   "./assets/notifications/call-v1.png",
   "./estrategia-europa.css?v=routine-replay-1",
   "./biblioteca-internacional-data.js?v=lumi-boost-1",
-  "./biblioteca-internacional-iris.js?v=routine-replay-1",
+  "./biblioteca-internacional-iris.js?v=media-collections-1",
   "./product-routine-config.js?v=5",
   "./supplements-content.js?v=7",
   "./supplements-view.js?v=routine-replay-1",

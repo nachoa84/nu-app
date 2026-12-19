@@ -166,7 +166,7 @@
     whatsapp: "M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.5-4.8a8.5 8.5 0 1 1 16-4.2Z M8.4 7.4c-.7.4-1.2 1.3-.9 2.4.6 2.6 3.5 5.6 6.2 6.2 1.1.3 2-.2 2.4-.9l.4-1.2-2.7-1.4-1 1a8 8 0 0 1-3.6-3.6l1-1-1.4-2.7z"
   };
   const icon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (paths[key] || paths.arrow) + '"/></svg>';
-  let productId = "", section = "", day = 1, allDays = false;
+  let productId = "", section = "", day = 1, allDays = false, collection = null;
   const drafts = new Map();
   const rootEl = () => document.getElementById("nuProductContent");
   const docUrl = file => "/assets/iris/fichas-tecnicas/es-ar/" + file;
@@ -190,17 +190,23 @@
       '</strong><small>PDF · Argentina</small></div><div class="npc-doc-actions">' +
       docAction(f, "Abrir", "external", false) + docAction(f, "Descargar", "download", true) + '</div></div>').join("");
   }
-  function dayPicker(total) {
+  const collectionLabels = {
+    es: {publish:"Para publicar", day:"Día", of:"de", content:"Contenido por día", previous:"Día anterior", next:"Día siguiente", all:"Todos los días", material:"Material", materials:"materiales", image:"Imagen", video:"Video", loading:"Cargando materiales…", empty:"No hay materiales disponibles para este día.", retry:"Reintentar", complete:"Marcar día como hecho"},
+    it: {publish:"Da pubblicare", day:"Giorno", of:"di", content:"Contenuti per giorno", previous:"Giorno precedente", next:"Giorno successivo", all:"Tutti i giorni", material:"Materiale", materials:"materiali", image:"Immagine", video:"Video", loading:"Caricamento…", empty:"Nessun materiale disponibile per questo giorno.", retry:"Riprova", complete:"Segna il giorno come completato"},
+    pt: {publish:"Para publicar", day:"Dia", of:"de", content:"Conteúdo por dia", previous:"Dia anterior", next:"Dia seguinte", all:"Todos os dias", material:"Material", materials:"materiais", image:"Imagem", video:"Vídeo", loading:"Carregando materiais…", empty:"Não há materiais disponíveis para este dia.", retry:"Tentar novamente", complete:"Marcar dia como concluído"}
+  };
+  function dayPicker(total, lang = "es") {
+    const l = collectionLabels[lang] || collectionLabels.es;
     const dayButton = n => '<button type="button" class="npc-day" data-npc="day:' + n +
-      '" aria-label="Día ' + n + '" aria-pressed="' + (day === n) + '">' + n + '</button>';
+      '" aria-label="' + l.day + ' ' + n + '" aria-pressed="' + (day === n) + '">' + n + '</button>';
     const stepButton = (n, label, glyph, disabled) =>
       '<button type="button" class="npc-day-step" data-npc="step:' + n + '" aria-label="' + label +
       '" title="' + label + '"' + (disabled ? " disabled" : "") + '>' + icon(glyph) + '</button>';
     return '<section class="npc-day-picker" aria-label="Elegir día">' +
-      '<div class="npc-day-head"><div><small>Contenido por día</small><strong>Día ' + day + ' de ' + total + '</strong></div>' +
-      '<div class="npc-day-tools">' + stepButton(-1, "Día anterior", "previous", day <= 1) +
-      stepButton(1, "Día siguiente", "next", day >= total) +
-      '<button type="button" class="npc-calendar" data-npc="all-days" aria-label="Todos los días" title="Todos los días" aria-expanded="' +
+      '<div class="npc-day-head"><div><small>' + l.content + '</small><strong>' + l.day + ' ' + day + ' ' + l.of + ' ' + total + '</strong></div>' +
+      '<div class="npc-day-tools">' + stepButton(-1, l.previous, "previous", day <= 1) +
+      stepButton(1, l.next, "next", day >= total) +
+      '<button type="button" class="npc-calendar" data-npc="all-days" aria-label="' + l.all + '" title="' + l.all + '" aria-expanded="' +
       allDays + '">' + icon("calendar") + '</button></div></div>' +
       (allDays ? '<div class="npc-all-days">' + Array.from({length:total}, (_, i) => dayButton(i + 1)).join("") + '</div>' :
         '<div class="npc-days">' + dayWindow(day, total).map(dayButton).join("") + '</div>') + '</section>';
@@ -211,6 +217,7 @@
       '</span><span>' + esc(label) + '</span></button>';
   }
   function render() {
+    if (collection) { renderCollection(); return; }
     const el = rootEl(), p = products[productId];
     if (!el || !p) return;
     if (!section) {
@@ -262,10 +269,41 @@
     } else if (section === "docs") body = '<p class="npc-note">Documentación archivada · Argentina.</p>' + documentLinks();
     el.innerHTML = header(current[1], p.name) + body;
   }
+  // Media-only collections share the product gallery and day selector.
+  function openCollection(config) {
+    if (!config || !Number.isInteger(config.totalDays) || config.totalDays < 1) return;
+    collection = config; productId = ""; section = "publish"; allDays = false;
+    const initial = Number(config.initialDay || 1);
+    day = Math.max(1, Math.min(config.totalDays, Number.isFinite(initial) ? Math.floor(initial) : 1));
+    activateMainView("product-content"); render(); scrollTop();
+  }
+  function renderCollection() {
+    const el = rootEl(), c = collection;
+    if (!el || !c) return;
+    const items = c.getItems(day), l = collectionLabels[c.lang] || collectionLabels.es;
+    let body = dayPicker(c.totalDays, c.lang);
+    body += '<h2 class="npc-heading">' + l.day + ' ' + day + (Array.isArray(items) ? ' <small>· ' + items.length + ' ' + l.materials + '</small>' : '') + '</h2>';
+    if (c.getError?.()) body += '<p class="npc-empty" role="status">' + esc(c.getError()) + '</p><button class="npc-legacy" type="button" data-npc="collection-retry">' + l.retry + '</button>';
+    else if (!Array.isArray(items)) body += '<p class="npc-empty" role="status">' + l.loading + '</p>';
+    else if (!items.length) body += '<p class="npc-empty">' + l.empty + '</p>';
+    else body += '<div class="npc-media-grid">' + items.map((m, i) => {
+      const poster = m.mediaType === "video" && typeof resolveRoutineVideoPoster === "function"
+        ? resolveRoutineVideoPoster(m.src, m.poster) : (m.mediaType === "video" ? m.poster : (m.thumbSrc || m.src));
+      return '<button type="button" class="npc-media" data-npc="media:' + i + '" aria-label="' + l.material + ' ' + (i + 1) + '">' +
+        (poster ? '<img loading="lazy" alt="" src="' + esc(poster) + '">' : '<video preload="metadata" muted playsinline src="' + esc(m.src) + '"></video>') +
+        (m.mediaType === "video" ? '<span class="npc-play">' + icon("play") + '</span>' : '') +
+        '<small>' + l.material + ' ' + (i + 1) + ' · ' + (m.mediaType === "video" ? l.video : l.image) + '</small></button>';
+    }).join("") + '</div>';
+    if (c.canComplete?.(day)) body += '<button class="npc-legacy" type="button" data-npc="collection-complete">' + l.complete + ' <span class="npc-round-icon">' + icon("check") + '</span></button>';
+    if (c.onProgress) body += '<button class="npc-legacy" type="button" data-npc="collection-progress">Ver rutina y progreso <span class="npc-round-icon">' + icon("arrow") + '</span></button>';
+    body += '<p class="npc-status" role="status" id="npcCollectionStatus"></p>';
+    el.innerHTML = header(l.publish, c.name) + body;
+  }
+  window.NuProductContent = {openCollection, refreshCollection: () => { if (collection) renderCollection(); }};
   function scrollTop() { window.scrollTo({top:0, behavior:"auto"}); }
   function openProduct(id) {
     if (!products[id]) return;
-    productId = id; section = ""; day = 1; allDays = false;
+    collection = null; productId = id; section = ""; day = 1; allDays = false;
     activateMainView("product-content");
     render(); scrollTop();
   }
@@ -303,11 +341,43 @@
     const key = event.target.dataset?.npcDraft;
     if (key) drafts.set(key, event.target.value);
   });
+  // Supplement cards retain their original routine state and task view.
+  document.addEventListener("click", event => {
+    if (document.body.dataset.activeView !== "suplementos") return;
+    const button = event.target.closest(".supplement-routines .home-routine-card[data-routine-id] button");
+    const id = button?.closest("[data-routine-id]")?.dataset.routineId;
+    const config = id && typeof ROUTINE_CATALOG !== "undefined" && ROUTINE_CATALOG[id];
+    if (!config || config.category !== "supplements") return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    setActiveRoutineV92(id);
+    const state = window.NuRoutineReplayV1?.state(id);
+    openCollection({
+      name: config.title, totalDays: config.totalDays, initialDay: state?.currentDay || getRoutineState().currentDay || 1,
+      getItems: n => (getRoutineDays(id)[n]?.blocks || []).filter(b => b.type === "media" && b.src),
+      onBack: () => activateMainView("suplementos"),
+      onProgress: () => { setActiveRoutineV92(id); activateMainView("rutina"); }
+    });
+  }, true);
   document.addEventListener("click", async event => {
     const button = event.target.closest("#nuProductContent [data-npc]");
     if (!button) return;
     const [action, value, item] = button.dataset.npc.split(":");
-    if (action === "back") {
+    if (action === "back" && collection) {
+      const back = collection.onBack;
+      collection = null; section = ""; productId = "";
+      if (back) back(); else activateMainView("misrutinas");
+    } else if (action === "collection-progress" && collection) {
+      const progress = collection.onProgress;
+      collection = null; section = ""; productId = "";
+      progress?.();
+    } else if (action === "collection-retry" && collection) {
+      collection.onRetry?.();
+    } else if (action === "collection-complete" && collection) {
+      const c = collection, status = document.getElementById("npcCollectionStatus");
+      button.disabled = true;
+      try { await c.onComplete(day); if (collection === c) renderCollection(); }
+      catch (error) { button.disabled = false; if (status) status.textContent = error.message || "No se pudo guardar."; }
+    } else if (action === "back") {
       if (section) { section = ""; render(); scrollTop(); }
       else { productId = ""; activateMainView("misrutinas"); }
     } else if (action === "progress") {
@@ -318,12 +388,17 @@
       allDays = !allDays; render();
       rootEl().querySelector('[data-npc="all-days"]')?.focus({preventScroll:true});
     } else if (action === "day" || action === "step") {
-      const total = countDays();
+      const total = collection ? collection.totalDays : countDays();
       const next = action === "day" ? Number(value) : day + Number(value);
-      day = Math.max(1, Math.min(total, next)); allDays = false; render();
+      day = Math.max(1, Math.min(collection ? collection.totalDays : total, next)); allDays = false;
+      collection?.onDayChange?.(day); render();
       rootEl().querySelector('[data-npc="day:' + day + '"]')?.focus({preventScroll:true});
     } else if (action === "media") {
-      if (typeof openMediaPreview === "function") openMediaPreview(media(day), Number(value), day, {productStyle:true});
+      if (collection) {
+        const items = collection.getItems(day) || [];
+        if (collection.openGallery) collection.openGallery(day, Number(value));
+        else if (typeof openMediaPreview === "function") openMediaPreview(items, Number(value), day, {productStyle:true});
+      } else if (typeof openMediaPreview === "function") openMediaPreview(media(day), Number(value), day, {productStyle:true});
     } else if (action === "copy" || action === "share") {
       const key = productId + ":" + value + ":" + item;
       const message = drafts.get(key) ?? products[productId][value === "advice" ? "messages" : "closeMessages"][Number(item)];
@@ -336,8 +411,12 @@
       }
     }
   });
+  for (const type of ["nu-international-catalog-ready", "nu-international-catalog-error", "nu-routine-replay-updated"]) {
+    window.addEventListener(type, () => { if (collection && document.body.dataset.activeView === "product-content") renderCollection(); });
+  }
   window.addEventListener("nu-main-view-change", event => {
-    if (event.detail.view === "product-content" && productId) render();
+    if (event.detail.view === "product-content" && (productId || collection)) render();
+    else if (event.detail.view !== "product-content" && collection) { collection = null; section = ""; }
   });
 })(typeof globalThis !== "undefined" ? globalThis : this);
 

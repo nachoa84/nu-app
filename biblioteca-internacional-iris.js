@@ -142,6 +142,34 @@
     }
   }
   function showDays(id){
+    if(window.NuProductContent){
+      const replayId=id, replay=()=>window.NuRoutineReplayV1?.state(replayId);
+      window.NuProductContent.openCollection({
+        name:title(id), totalDays:duration(id), lang:locale(id),
+        initialDay:replay()?.currentDay || (id==="lumispa-boost/ar"?lumiBoostSavedDay():1),
+        getItems:day=>{
+          if(window.NuInternationalLibraryStatus==="loading")return null;
+          return entries(id,day).filter(isValid).map(file=>({
+            src:file.src, mediaType:file.type, poster:file.poster, thumbSrc:file.thumbSrc,
+            label:"Material", international:true, locale:locale(id)
+          }));
+        },
+        getError:()=>window.NuInternationalLibraryStatus==="error"?ui(id,"No se pudo cargar el contenido.","Impossibile caricare i contenuti."):null,
+        onRetry:()=>window.NuReloadInternationalCatalog?.(),
+        openGallery:(day,index)=>{
+          const files=entries(id,day), file=files.filter(isValid)[index];
+          if(file)showCanonicalGallery(id,day,files.indexOf(file));
+        },
+        onDayChange:day=>{if(id==="lumispa-boost/ar")syncLumiBoostProgress(day,true);},
+        canComplete:day=>Number(replay()?.currentDay)===day,
+        onComplete:day=>window.NuRoutineReplayV1.complete(replayId,day),
+        onBack:()=>{
+          if(id==="lumispa-boost/ar")activateMainView("hoy");
+          else{activateMainView("europa");showGroups();}
+        }
+      });
+      return;
+    }
     const list=frame(title(id),ui(id,"Elegí uno de los "+duration(id)+" días","Scegli uno dei "+duration(id)+" giorni"),
       id==="lumispa-boost/ar"?()=>activateMainView("hoy"):showGroups,locale(id));
     if(!list)return;
@@ -256,7 +284,7 @@
     }).filter(Boolean);
     if(!items.length)return;
     const selected=files.slice(0,index).filter(isValid).length;
-    window.openMediaPreview(items,selected,day);
+    window.openMediaPreview(items,selected,day,{productStyle:true});
   }
   function showPreview(id,day,index){
     const files=entries(id,day),file=files[index];
