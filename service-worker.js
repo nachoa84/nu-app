@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v212-dream-board";
+const CACHE="nuapp-v213-dream-templates";
 
 const CORE=[
   "./notification-visual-v1.js?v=5",
@@ -46,9 +46,9 @@ const CORE=[
   "./ui-core.js?v=editorial-native-v16",
   "./nu-editorial-v15.css?v=32-soft-glass",
   "./journey-slider-v1.js?v=1",
-  "./dream-board-v1.js?v=4",
-  "./dream-board-v1.css?v=4",
-  "./nu-editorial-v15.js?v=30-dream-board",
+  "./dream-board-v1.js?v=5",
+  "./dream-board-v1.css?v=5",
+  "./nu-editorial-v15.js?v=31-dream-templates",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",

@@ -117,6 +117,14 @@ test("local writes are ordered, copied, and separated by account", async () => {
   await board.saveWallpapers("one", []);
   assert.deepEqual(await board.loadWallpapers("one"), []);
   assert.equal((await board.load("one"))[0].text, "Casa");
+  await board.save("one", [{text:"Mi viaje",photo:"data:image/jpeg;base64,abc",slot:"p3"}, {text:"Avanzo",slot:"q1"}]);
+  const settingWrite = board.saveBoardSettings("one","focus");
+  const settingRead = board.loadBoardSettings("one");
+  await settingWrite;
+  assert.deepEqual(await settingRead, [{template:"focus"}]);
+  assert.deepEqual(await board.loadBoardSettings("two"), []);
+  assert.deepEqual((await board.load("one")).map(d=>d.slot), ["p3","q1"]);
+  await assert.rejects(board.saveBoardSettings("one","unknown"));
   delete global.indexedDB;
 });
 
@@ -131,4 +139,38 @@ test("personal board keeps every photo and phrase in three balanced columns", ()
   for (const tile of columns.flat()) assert.ok(tile.ratio >= 1 && tile.ratio <= 1.85);
   const heights = columns.map(c => c.reduce((sum,t) => sum + t.ratio + .035, 0));
   assert.ok(Math.max(...heights) - Math.min(...heights) <= 1.9);
+});
+
+test("three templates have nine nonoverlapping rectangular photo and phrase slots", () => {
+  const ids = ["p0","p1","p2","p3","p4","p5","q0","q1","q2"].sort();
+  for (const name of ["mosaic","focus","pairs"]) {
+    assert.equal(board.isTemplate(name), true);
+    const layout = board.templateLayout(name);
+    assert.deepEqual(layout.cells.map(c => c.id).sort(), ids);
+    const occupied = new Set();
+    for (const cell of layout.cells) {
+      assert.ok(cell.rows > 0 && cell.cols > 0);
+      for (let y=cell.row; y<cell.row+cell.rows; y++) for (let x=cell.col; x<cell.col+cell.cols; x++) {
+        assert.ok(y<layout.rows && x<layout.columns);
+        assert.ok(!occupied.has(y+","+x), name+" overlaps");
+        occupied.add(y+","+x);
+      }
+    }
+    assert.equal(occupied.size, layout.rows*layout.columns);
+  }
+  assert.equal(board.isTemplate("__proto__"), false);
+  assert.deepEqual(board.templateLayout("unknown"), board.templateLayout("mosaic"));
+});
+
+test("slot assignment preserves explicit positions and keeps overflow without mixing types", () => {
+  const items = [
+    {photo:"a",slot:"p3"}, {text:"Frase",slot:"q2"}, {photo:"b"},
+    {text:"Otra",slot:"p1"}, {photo:"c",slot:"p3"},
+    ...Array.from({length:5}, () => ({photo:"extra"}))
+  ];
+  const slots = board.assignSlots(items);
+  assert.deepEqual(slots.slice(0,5), ["p3","q2","p0","q0","p1"]);
+  assert.equal(slots.filter(s => s === "extra").length, 2);
+  assert.equal(new Set(slots.filter(s => s !== "extra")).size, 8);
+  assert.deepEqual(board.assignSlots([{photo:"a",slot:"extra"}]), ["p0"]);
 });

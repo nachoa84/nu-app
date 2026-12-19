@@ -60,9 +60,64 @@
   function load(id) { return readRecord(id, "map:" + id); }
   function save(id, dreams) {
     // Snapshot before queuing so subsequent edits cannot change this write.
-    const snapshot = dreams.map(d => ({ text: String(d.text || ""), photo: String(d.photo || "") }));
+    const snapshot = dreams.map(d => ({
+      text: String(d.text || ""), photo: String(d.photo || ""),
+      ...(isDreamSlot(d.slot) || d.slot === "extra" ? { slot: d.slot } : {})
+    }));
     return writeRecord(id, "map:" + id, snapshot);
   }
+  const templateRows = {
+    mosaic: [
+      "p0 p1 q0", "p0 p1 q0", "p2 p1 p3", "p2 q1 p3",
+      "p2 q1 p3", "p4 p5 q2", "p4 p5 q2", "p4 p5 q2"
+    ],
+    focus: [
+      "p0 p0 p0", "p0 p0 p0", "p0 p0 p0", "p0 p0 p0", "p0 p0 p0",
+      "q0 q0 q0", "q0 q0 q0", "p1 p2 p3", "p1 p2 p3", "p1 p2 p3",
+      "q1 p4 p5", "q1 p4 p5", "q1 p4 p5", "q2 q2 q2", "q2 q2 q2"
+    ],
+    pairs: [
+      "p0 p1", "p0 p1", "p0 p1", "q0 p2", "q0 p2", "q0 p2",
+      "p3 q1", "p3 q1", "p3 q1", "p4 p5", "p4 p5", "p4 p5", "q2 q2", "q2 q2"
+    ]
+  };
+  const dreamSlots = ["p0","p1","p2","p3","p4","p5","q0","q1","q2"];
+  function isDreamSlot(slot) { return dreamSlots.includes(slot); }
+  function isTemplate(id) { return Object.hasOwn(templateRows, id); }
+  function templateLayout(id) {
+    const rows = (isTemplate(id) ? templateRows[id] : templateRows.mosaic).map(row => row.split(" "));
+    const bounds = new Map();
+    rows.forEach((row, y) => row.forEach((slot, x) => {
+      const b = bounds.get(slot) || { id: slot, row: y, col: x, rows: 0, cols: 0 };
+      b.rows = Math.max(b.rows, y - b.row + 1);
+      b.cols = Math.max(b.cols, x - b.col + 1);
+      bounds.set(slot, b);
+    }));
+    return { columns: rows[0].length, rows: rows.length, cells: [...bounds.values()] };
+  }
+  // Preserve assigned positions when importing older maps or changing templates.
+  function assignSlots(items) {
+    const used = new Set(), result = Array(items.length).fill(null);
+    const matches = (item, slot) => isDreamSlot(slot) && slot[0] === (item.photo ? "p" : "q");
+    items.forEach((item, i) => {
+      if (matches(item, item.slot) && !used.has(item.slot)) {
+        result[i] = item.slot; used.add(item.slot);
+      }
+    });
+    items.forEach((item, i) => {
+      if (result[i] !== null) return;
+      const slot = dreamSlots.find(s => matches(item, s) && !used.has(s));
+      result[i] = slot || "extra";
+      if (slot) used.add(slot);
+    });
+    return result;
+  }
+  function loadBoardSettings(id) { return readRecord(["board-settings", id], "settings:" + id); }
+  function saveBoardSettings(id, template) {
+    if (!isTemplate(template)) return Promise.reject(new Error("Plantilla inválida."));
+    return writeRecord(["board-settings", id], "settings:" + id, [{ template }]);
+  }
+
   function loadWallpapers(id) { return readRecord(["wallpapers", id], "walls:" + id); }
   function saveWallpapers(id, wallpapers) {
     const snapshot = wallpapers.map(w => ({
@@ -466,5 +521,5 @@
     renderLayouts(); renderList(); dialog.showModal(); schedule();
   }
 
-  return { load, save, loadWallpapers, saveWallpapers, readImage, layout, wallLayout, draw, open, mountSaved, clearGallery, mosaicColumns };
+  return { load, save, loadWallpapers, saveWallpapers, readImage, layout, wallLayout, draw, open, mountSaved, clearGallery, mosaicColumns, templateLayout, assignSlots, isTemplate, saveBoardSettings, loadBoardSettings };
 });
