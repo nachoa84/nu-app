@@ -290,7 +290,6 @@ const saleTexts=[
  ["Seguimiento de consulta","¡Hola! ¿Cómo estás? Quería saber si pudiste mirar la información que te pasé. ¿Te quedó alguna duda o querés que revisemos alguna opción?"],
  ["Acompañar la compra","¡Genial! Te puedo guiar con el pedido, confirmar el precio y las opciones de entrega antes de que decidas. Cuando lo recibas, te ayudo con las indicaciones de uso."]
 ];
-const invitationReport="¡Hola! Ya tengo mi lista de contactos y estoy por empezar a invitar. ¿Coordinamos una llamada para preparar mis primeras invitaciones juntas?";
 function assistEntry(back){return '<button type="button" class="v15-quick-entry v15-assist-entry" data-v15="assist:'+back+'"><span>'+icon("users")+'</span><div><strong>Asesoramiento y ventas.</strong><small>Respuestas listas para copiar</small></div>'+arrow()+'</button>'}
 
 function shareControls(id){
@@ -299,9 +298,31 @@ function shareControls(id){
 function assistance(back="journey"){
  $("nuJourney").innerHTML=top("Consultas",back)+'<h1>Asesoramiento y ventas.</h1><p class="v15-assist-intro">Elegí una situación, adaptá el mensaje a la persona y compartilo. Usá información y precios vigentes del producto.</p>'+saleTexts.map(([title,msg],i)=>{const id="v15Sale"+i;return '<details class="v15-message-card" style="--msg-color:'+colors[i%6]+'"><summary>'+esc(title)+'<span>'+icon("arrow")+'</span></summary><textarea id="'+id+'" aria-label="'+esc(title)+'" rows="5" data-v15-field="sale'+i+'">'+esc(data.fields["sale"+i]??msg)+'</textarea>'+shareControls(id)+'</details>'}).join("")+'<h2 class="v15-heading">Profundizá.</h2>'+assistResources.map(([t,url])=>'<a class="v15-resource-link" href="'+url+'" target="_blank" rel="noopener noreferrer">'+esc(t)+arrow()+'</a>').join("");window.scrollTo?.({top:0,behavior:"auto"});
 }
+function sponsorDayLabel(value){
+ const parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value||"");
+ if(!parts)return "[día disponible]";
+ const date=new Date(Number(parts[1]),Number(parts[2])-1,Number(parts[3]),12);
+ return new Intl.DateTimeFormat("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(date).replace(",","");
+}
+function sponsorMessage(dayLabel){
+ return "¡Hola! Ya tengo lista mi historia. Tengo disponibilidad para las presentaciones el "+dayLabel+". ¿Podemos coordinar?";
+}
+function sponsorReady(message){return Boolean(message?.trim()&&!message.includes("[día disponible]"))}
 function invitationSponsor(){
- const id="v15SponsorMessage";
- return '<article class="v15-write v15-report-write v15-invite-sponsor" style="--card:'+colors[3]+'"><h2>Mensaje a mi patrocinadora</h2><p>Podés editar el mensaje y compartirlo por WhatsApp.</p><textarea id="'+id+'" data-v15-field="report1" aria-label="Mensaje a mi patrocinadora" rows="4">'+esc(data.fields.report1??invitationReport)+'</textarea><div class="v15-share-controls v15-sponsor-controls"><div class="v15-sponsor-control">'+round("sharetext:"+id,"whatsapp","Compartir por WhatsApp",true)+'<span>WhatsApp</span></div><div class="v15-sponsor-control">'+round("copytext:"+id,"copy","Copiar mensaje",true)+'<span>Copiar</span></div><span class="v15-copy-status" role="status"></span></div></article>';
+ const id="v15SponsorMessage",date=data.fields.sponsorDate||"",label=sponsorDayLabel(date);
+ const message=data.fields.sponsorMessage??sponsorMessage(label);
+ const share=round("sharetext:"+id,"whatsapp","Compartir por WhatsApp",true);
+ return '<article class="v15-write v15-report-write v15-invite-sponsor v15-sponsor-between"><h2 id="v15SponsorHeading" tabindex="-1">Mensaje a mi patrocinadora</h2><p>Con tu historia lista, avisale qué día podés participar de las presentaciones.</p><label class="v15-sponsor-date">Día disponible<input type="date" data-v15-field="sponsorDate" value="'+esc(date)+'"></label><textarea id="'+id+'" data-v15-field="sponsorMessage" data-sponsor-day="'+esc(label)+'" aria-label="Mensaje a mi patrocinadora" rows="4">'+esc(message)+'</textarea><div class="v15-share-controls v15-sponsor-controls"><div class="v15-sponsor-control">'+(sponsorReady(message)?share:share.replace("<button ","<button disabled "))+'<span>WhatsApp</span></div><div class="v15-sponsor-control">'+round("copytext:"+id,"copy","Copiar mensaje",true)+'<span>Copiar</span></div><span class="v15-copy-status" role="status"></span></div></article>';
+}
+function updateSponsorMessage(field){
+ const message=$("v15SponsorMessage");if(!message)return;
+ if(field==="sponsorDate"){
+  const label=sponsorDayLabel(data.fields.sponsorDate),previous=message.dataset.sponsorDay||"[día disponible]";
+  message.value=message.value.replace(previous,label);message.dataset.sponsorDay=label;
+  data.fields.sponsorMessage=message.value;
+ }
+ const share=document.querySelector('[data-v15="sharetext:v15SponsorMessage"]');
+ if(share)share.disabled=!sponsorReady(message.value);
 }
 async function copyMessage(id,b){
  const t=$(id),status=b.closest?.(".v15-share-controls")?.querySelector(".v15-copy-status");if(!t)return;try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(t.value);if(status)status.textContent="Texto copiado."}catch{t.focus();t.select();if(status)status.textContent="Texto seleccionado. Usá Copiar en tu dispositivo."}
@@ -346,7 +367,7 @@ function detail(){
   const open=actionOpen(day,i),done=completed>offset(day)+i;
   const state=done?"done":open?"current":"locked";
   const label=x[0]+(done?", tarea completada. Revisar":open?", tarea actual":", tarea bloqueada");
-  return '<article class="v15-step v15-step-'+state+(!open?' v15-locked':'')+'" style="--card:'+colors[i%6]+'"><button type="button" class="v15-action" data-v15="step:'+i+'" aria-label="'+esc(label)+'" '+(!open?'disabled':!done?'aria-current="step"':'')+'>'+icon("play")+'<strong>'+esc(x[0])+'</strong>'+statusIcon(done?"check":open?"arrow":"lock")+'</button></article>';
+  return (day===1&&i===1?invitationSponsor():"")+'<article class="v15-step v15-step-'+state+(!open?' v15-locked':'')+'" style="--card:'+colors[i%6]+'"><button type="button" class="v15-action" data-v15="step:'+i+'" aria-label="'+esc(label)+'" '+(!open?'disabled':!done?'aria-current="step"':'')+'>'+icon("play")+'<strong>'+esc(x[0])+'</strong>'+statusIcon(done?"check":open?"arrow":"lock")+'</button></article>';
  }).join("")+'</div>';
 }
 // Practical learning cards: existing milestone order and completion offsets remain intact.
@@ -402,7 +423,7 @@ function tool(a){
  go("recorrido");
  const g=practice[a],root=$("nuJourney"),back=returnTo==="day"?"detail":returnTo==="journey"?"journey":returnTo==="profile"?"profile":"home";
  const valid=guidedTask&&guidedTask.day===day&&days[day]?.[1]?.[guidedTask.index]?.[1]===a&&completed===offset(day)+guidedTask.index;
- let content='<div class="v15-practice-title"><h1>'+esc(g.title)+'</h1></div>'+(a==="invite"?invitationSponsor():"")+shortLesson(a)+training(a);
+ let content='<div class="v15-practice-title"><h1>'+esc(g.title)+'</h1></div>'+shortLesson(a)+training(a);
  content+='<article class="v15-practice-task v15-task-compact"><small>TU ACCIÓN</small><p>'+esc(g.task)+'</p></article>';
  if(a==="goal")content+='<section class="v15-goal-notes" aria-label="Mis metas">'+prompts.map((p,i)=>'<article class="v15-note v15-goal-note v15-goal-note-'+i+'" style="--card:'+colors[[0,1,2][i]]+'"><h2><label for="v15GoalNote'+i+'">'+esc(p)+'</label></h2><textarea id="v15GoalNote'+i+'" data-v15-field="goal'+i+'" rows="3" placeholder="'+esc(["Mi meta y cuándo quiero alcanzarla…","Esto es importante para mí porque…","Me comprometo a…"][i])+'">'+esc(data.fields["goal"+i])+'</textarea></article>').join("")+'</section><p id="v15GoalSaveStatus" class="v15-goal-save-status" role="status">'+(goalsKey()?"Guardado automático en este dispositivo.":"Guardado disponible al identificar tu cuenta.")+'</p>';
  if(a==="contacts")content+='<article class="v15-practice-example v15-task-fields"><h2>Mi lista. <small>'+data.contacts.length+' / 30</small></h2><div class="v15-add"><input id="v15Name" maxlength="100" placeholder="Agregar una persona" aria-label="Nombre">'+round("addcontact","plus","Agregar contacto")+'</div><div class="v15-contact-list">'+data.contacts.map((n,i)=>'<div class="v15-contact"><span>'+esc(n.slice(0,2).toUpperCase())+'</span><strong>'+esc(n)+'</strong>'+round("remove:"+i,"trash","Eliminar contacto",true)+'</div>').join("")+'</div></article>';
@@ -432,6 +453,12 @@ function finishJourneyTask(i,button){
  const advance=()=>{
   if(!button.isConnected||!$("view-recorrido")?.classList.contains("active")||completed!==offset(finishedDay)+i+1)return;
   if(completed>=total){journey(finishedDay);return}
+  if(finishedDay===1&&i===0){
+   day=finishedDay;returnTo="day";go("recorrido");detail();
+   const heading=$("v15SponsorHeading");
+   if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:"center",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"})}
+   return;
+  }
   day=dayDone(finishedDay)?finishedDay+1:finishedDay;
   const next=completed-offset(day);returnTo="day";guidedTask={day,index:next};
   openLesson(days[day][1][next][1]);window.scrollTo?.({top:0,behavior:"auto"});
@@ -742,5 +769,14 @@ window.addEventListener("routine-profile-updated",()=>{home();profile();syncJour
 window.addEventListener("routine-profile-synced",()=>{home();profile();syncJourneyProgress()});
 window.addEventListener("online",()=>syncJourneyProgress());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncJourneyProgress()});
+document.addEventListener("input",e=>{
+ const field=e.target?.dataset?.v15Field;
+ if(field==="sponsorDate"||field==="sponsorMessage")updateSponsorMessage(field);
+});
+document.addEventListener("change",e=>{
+ if(e.target?.dataset?.v15Field==="sponsorDate"){
+  data.fields.sponsorDate=e.target.value;updateSponsorMessage("sponsorDate");
+ }
+});
 home();journey();dreams();profile();syncJourneyProgress();
 })();

@@ -1311,3 +1311,22 @@ html body[data-active-view="recorrido"] #app main > #view-recorrido.nu-editorial
   flex-basis:100%; color:#365343; font-size:13px;
 }
 #app #nuJourney .v15-sponsor-controls .v15-copy-status:empty { display:none; }
+
+/* La coordinación forma parte de la pantalla de la etapa 2. */
+#app #nuJourney .v15-step-list .v15-sponsor-between {
+  margin:0; padding:16px; border-radius:20px;
+}
+#app #nuJourney .v15-sponsor-between .v15-sponsor-date {
+  display:grid; gap:5px; margin:12px 0; color:#365343;
+  font-size:14px; font-weight:600;
+}
+#app #nuJourney .v15-sponsor-date input {
+  box-sizing:border-box; width:100%; min-height:42px; padding:8px 10px;
+  border:1px solid #a3bca9; border-radius:12px; background:#ffffffd9;
+  color:#263e32; font:inherit; font-weight:400;
+}
+#app #nuJourney .v15-sponsor-between textarea {height:112px; min-height:96px;}
+#app #nuJourney .v15-sponsor-between h2 {scroll-margin:90px 0;}
+#app #nuJourney .v15-sponsor-controls button:disabled {
+  opacity:.5; cursor:not-allowed;
+}
