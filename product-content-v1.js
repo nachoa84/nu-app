@@ -119,10 +119,8 @@
   };
   const sections = [
     ["publish", "Para publicar", "Imágenes y videos por día", "image"],
-    ["advice", "Cómo asesorar", "Mensajes para conversar", "chat"],
-    ["close", "Cerrar la venta", "Mensajes para acompañar la compra", "check"],
-    ["faq", "Preguntas frecuentes", "Consultas sobre el producto", "help"],
-    ["use", "Cómo se usa", "Indicaciones del producto", "play"],
+    ["advice", "Asesoramiento y cierre", "Mensajes para conversar y acompañar la compra", "chat"],
+    ["faq", "Uso y preguntas frecuentes", "Indicaciones y dudas del producto", "help"],
     ["docs", "Documentos", "Fichas técnicas en PDF", "file"],
     ["about", "Conocé el producto", "Características y diferenciales", "spark"]
   ];
@@ -209,31 +207,30 @@
           (m.mediaType === "video" ? '<span class="npc-play">' + icon("play") + '</span>' : '') +
           '<small>Material ' + (i + 1) + ' · ' + (m.mediaType === "video" ? "Video" : "Imagen") + '</small></button>';
       }).join("") + '</div>' : '<p class="npc-empty">No hay materiales para publicar identificados en este día.</p>';
-    } else if (section === "advice" || section === "close") {
-      const labels = section === "advice" ? p.advice : p.close;
-      const messages = section === "advice" ? p.messages : p.closeMessages;
-      body = '<p class="npc-note">Adaptá cada mensaje a la conversación antes de compartirlo.</p>' + labels.map((label, i) => {
-        const key = productId + ":" + section + ":" + i;
-        return '<article class="npc-message"><h2>' + esc(label) + '</h2><textarea rows="5" data-npc-draft="' + key +
-          '" aria-label="' + esc(label) + '">' + esc(drafts.get(key) ?? messages[i]) + '</textarea><div class="npc-actions">' +
-          '<button type="button" data-npc="copy:' + i + '">' + icon("copy") + ' Copiar</button>' +
-          '<button type="button" data-npc="share:' + i + '">WhatsApp</button></div><small role="status" class="npc-status"></small></article>';
-      }).join("");
+    } else if (section === "advice") {
+      body = '<p class="npc-note">Adaptá cada mensaje a la conversación antes de compartirlo.</p>' +
+        [["advice", "Cómo asesorar", p.advice, p.messages], ["close", "Cerrar la venta", p.close, p.closeMessages]]
+          .map(([group, title, labels, messages]) => '<section class="npc-message-group"><h2 class="npc-heading">' +
+            esc(title) + '</h2>' + labels.map((label, i) => {
+              const key = productId + ":" + group + ":" + i;
+              return '<article class="npc-message"><h3>' + esc(label) + '</h3><textarea rows="5" data-npc-draft="' + key +
+                '" aria-label="' + esc(label) + '">' + esc(drafts.get(key) ?? messages[i]) + '</textarea><div class="npc-actions">' +
+                '<button type="button" data-npc="copy:' + group + ':' + i + '">' + icon("copy") + ' Copiar</button>' +
+                '<button type="button" data-npc="share:' + group + ':' + i + '">WhatsApp</button></div><small role="status" class="npc-status"></small></article>';
+            }).join("") + '</section>').join("");
     } else if (section === "faq") {
-      body = '<p class="npc-note">Respuestas basadas en la ficha archivada de ' + reference[productId].year +
-        '. Confirmá la información con el rótulo o manual vigente.</p>' +
+      const ref = reference[productId];
+      body = '<p class="npc-note">Información de la ficha archivada de ' + esc(ref.year) +
+        '. Confirmá las indicaciones con el rótulo o manual vigente.</p>' +
+        '<article class="npc-message"><h2>Cómo se usa</h2><p>' + esc(ref.use) + '</p></article>' +
+        '<h2 class="npc-heading">Preguntas frecuentes</h2>' +
         p.questions.map((q, i) => '<details class="npc-faq"><summary>' + esc(q) + '</summary><p>' +
-          esc(reference[productId].answers[i]) + '</p><a href="' + docUrl(p.doc) +
-          '" target="_blank" rel="noopener">Consultar ficha técnica</a></details>').join("");
+          esc(ref.answers[i]) + '</p></details>').join("");
     } else if (section === "docs") body = '<p class="npc-note">Documentación archivada · Argentina.</p>' + documentLinks();
-    else if (section === "use") {
-      body = '<article class="npc-message"><h2>Indicaciones de uso</h2><p>' +
-        esc(reference[productId].use) + '</p><small>Ficha archivada · ' + reference[productId].year +
-        '</small></article>' + documentLinks();
-    } else if (section === "about") {
+    else if (section === "about") {
       body = '<article class="npc-message"><h2>Características</h2><p>' +
         esc(reference[productId].about) + '</p><small>Ficha archivada · ' + reference[productId].year +
-        '</small></article>' + documentLinks();
+        '</small></article>';
     }
     el.innerHTML = header(current[1], p.name) + body;
   }
@@ -281,7 +278,7 @@
   document.addEventListener("click", async event => {
     const button = event.target.closest("#nuProductContent [data-npc]");
     if (!button) return;
-    const [action, value] = button.dataset.npc.split(":");
+    const [action, value, item] = button.dataset.npc.split(":");
     if (action === "back") {
       if (section) { section = ""; render(); scrollTop(); }
       else { productId = ""; activateMainView("misrutinas"); }
@@ -295,8 +292,8 @@
     } else if (action === "media") {
       if (typeof openMediaPreview === "function") openMediaPreview(media(day), Number(value), day);
     } else if (action === "copy" || action === "share") {
-      const key = productId + ":" + section + ":" + value;
-      const message = drafts.get(key) ?? products[productId][section === "advice" ? "messages" : "closeMessages"][Number(value)];
+      const key = productId + ":" + value + ":" + item;
+      const message = drafts.get(key) ?? products[productId][value === "advice" ? "messages" : "closeMessages"][Number(item)];
       const status = button.closest(".npc-message").querySelector(".npc-status");
       if (action === "share") {
         window.open("https://wa.me/?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");

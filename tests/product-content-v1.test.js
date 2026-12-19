@@ -2,9 +2,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { products, sections, publicationMedia } = require("../product-content-v1.js");
 
-test("each product has all seven sections and an Argentine document", () => {
-  assert.equal(sections.length, 7);
-  assert.equal(new Set(sections.map(s => s[0])).size, 7);
+test("each product has all five sections and an Argentine document", () => {
+  assert.equal(sections.length, 5);
+  assert.equal(new Set(sections.map(s => s[0])).size, 5);
   assert.equal(Object.keys(products).length, 4);
   for (const product of Object.values(products)) {
     assert.ok(product.doc.endsWith(".pdf"));
@@ -27,3 +27,7 @@ test("does not infer day-one publications without a publishing boundary", () => 
   assert.deepEqual(publicationMedia("wellspa-10", 1, null), []);
 });
 
+
+test("groups advice and closing, and usage and FAQs", () => {
+  assert.deepEqual(sections.map(s => s[0]), ["publish", "advice", "faq", "docs", "about"]);
+});
