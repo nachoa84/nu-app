@@ -80,7 +80,7 @@
 #app #nuDreams .nu-dream-option strong { display: block; font-size: 12px; margin: 5px 0 2px; }
 #app #nuDreams .nu-dream-option small { font-size: 11px; color: #52616b; line-height: 1.3; }
 #app #nuDreams .v15-flight-photo {
-  background-image: linear-gradient(0deg,#173450b0,transparent 90%),url("./assets/dream-features/madrid.webp") !important;
+  background-image: linear-gradient(0deg,#173450b0,transparent 90%),url("./assets/dream-features/punta-cana.jpg") !important;
   background-position: center 42% !important; background-size: cover !important;
 }
 @media (min-width: 650px) {
@@ -253,3 +253,5 @@
   #app #nuDreams .nu-trip-clip-copy strong { font-size: 14px; }
   #app #nuDreams .nu-trip-lesson { padding: 12px; }
 }
+
+#app #nuDreams .nu-trip-photo-credit { color: #52616b; font-size: 11px; margin: -14px 0 20px; }

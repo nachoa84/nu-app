@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v219-compact-video";
+const CACHE="nuapp-v220-punta-cana";
 
 const CORE=[
   "./notification-visual-v1.js?v=5",
@@ -48,14 +48,14 @@ const CORE=[
   "./journey-slider-v1.js?v=1",
   "./dream-board-v1.js?v=6-dream-icons",
   "./dream-board-v1.css?v=6",
-  "./dream-feature-cards-v1.css?v=4-compact-video",
-  "./assets/dream-features/madrid.webp",
+  "./dream-feature-cards-v1.css?v=5-punta-cana",
+  "./assets/dream-features/punta-cana.jpg",
   "./assets/dream-features/plane.webp",
   "./assets/dream-features/car.webp",
   "./assets/dream-features/family.webp",
   "./assets/dream-features/spring.webp",
   "./nu-trip-player-v1.js?v=1",
-  "./nu-editorial-v15.js?v=37-compact-video",
+  "./nu-editorial-v15.js?v=38-punta-cana",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
