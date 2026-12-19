@@ -300,25 +300,37 @@ function assistance(back="journey"){
 }
 function sponsorDayLabel(value){
  const parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value||"");
- if(!parts)return "[día disponible]";
+ if(!parts)return "";
  const date=new Date(Number(parts[1]),Number(parts[2])-1,Number(parts[3]),12);
  return new Intl.DateTimeFormat("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(date).replace(",","");
 }
-function sponsorMessage(dayLabel){
- return "¡Hola! Ya tengo lista mi historia. Tengo disponibilidad para las presentaciones el "+dayLabel+". ¿Podemos coordinar?";
+const invitationDayLabel=value=>sponsorDayLabel(value)||"[día de invitaciones]";
+function presentationQuestion(value){
+ const label=sponsorDayLabel(value);
+ return label?"¿Podemos coordinar una posible presentación para el "+label+"?":"¿Qué día te queda bien para una posible presentación?";
 }
-function sponsorReady(message){return Boolean(message?.trim()&&!message.includes("[día disponible]"))}
-function invitationSponsor(){
- const id="v15SponsorMessage",date=data.fields.sponsorDate||"",label=sponsorDayLabel(date);
- const message=data.fields.sponsorMessage??sponsorMessage(label);
+function sponsorMessage(invitationDate,presentationDate){
+ return "¡Hola! Ya tengo lista mi historia. ¿Me ayudás a preparar mis primeras invitaciones? Puedo invitar el "+invitationDayLabel(invitationDate)+". "+presentationQuestion(presentationDate);
+}
+function sponsorReady(message){return Boolean(message?.trim()&&!message.includes("[día de invitaciones]"))}
+function sponsorEntry(){
+ return '<article class="v15-sponsor-entry"><div><strong>Coordiná con tu patrocinadora</strong><small>Prepará tus invitaciones y presentaciones</small></div>'+round("sponsor","arrow","Abrir coordinación con tu patrocinadora",true)+'</article>';
+}
+function sponsor(){
+ if(day!==1||!dayOpen(day)){detail();return}
+ const id="v15SponsorMessage",inviteDate=data.fields.sponsorInviteDate||"",presentationDate=data.fields.sponsorDate||"";
+ const message=data.fields.sponsorMessage??sponsorMessage(inviteDate,presentationDate);
  const share=round("sharetext:"+id,"whatsapp","Compartir por WhatsApp",true);
- return '<article class="v15-write v15-report-write v15-invite-sponsor v15-sponsor-between"><h2 id="v15SponsorHeading" tabindex="-1">Mensaje a mi patrocinadora</h2><p>Con tu historia lista, avisale qué día podés participar de las presentaciones.</p><label class="v15-sponsor-date">Día disponible<input type="date" data-v15-field="sponsorDate" value="'+esc(date)+'"></label><textarea id="'+id+'" data-v15-field="sponsorMessage" data-sponsor-day="'+esc(label)+'" aria-label="Mensaje a mi patrocinadora" rows="4">'+esc(message)+'</textarea><div class="v15-share-controls v15-sponsor-controls"><div class="v15-sponsor-control">'+(sponsorReady(message)?share:share.replace("<button ","<button disabled "))+'<span>WhatsApp</span></div><div class="v15-sponsor-control">'+round("copytext:"+id,"copy","Copiar mensaje",true)+'<span>Copiar</span></div><span class="v15-copy-status" role="status"></span></div></article>';
+ $("nuJourney").innerHTML=top("Coordinación","detail")+'<div class="v15-sponsor-intro"><h1>Coordiná con tu patrocinadora.</h1><p>Con tu historia lista, tu patrocinadora puede ayudarte a preparar las primeras invitaciones y presentar la oportunidad a tus contactos.</p><p>Acuerden qué días podés invitar y cuándo podrían hacer una presentación. Así sabés cuándo contar con su acompañamiento.</p></div><article class="v15-write v15-report-write v15-invite-sponsor"><h2>Prepará tu mensaje</h2><div class="v15-sponsor-dates"><label class="v15-sponsor-date">Día para invitar<input type="date" data-v15-field="sponsorInviteDate" value="'+esc(inviteDate)+'"></label><label class="v15-sponsor-date">Posible presentación <small>Opcional</small><input type="date" data-v15-field="sponsorDate" value="'+esc(presentationDate)+'"></label></div><textarea id="'+id+'" data-v15-field="sponsorMessage" data-invite-day="'+esc(invitationDayLabel(inviteDate))+'" data-presentation-question="'+esc(presentationQuestion(presentationDate))+'" aria-label="Mensaje a mi patrocinadora" rows="5">'+esc(message)+'</textarea><div class="v15-share-controls v15-sponsor-controls"><div class="v15-sponsor-control">'+(sponsorReady(message)?share:share.replace("<button ","<button disabled "))+'<span>WhatsApp</span></div><div class="v15-sponsor-control">'+round("copytext:"+id,"copy","Copiar mensaje",true)+'<span>Copiar</span></div><span class="v15-copy-status" role="status"></span></div></article>';
+ window.scrollTo?.({top:0,behavior:"auto"});
 }
 function updateSponsorMessage(field){
  const message=$("v15SponsorMessage");if(!message)return;
- if(field==="sponsorDate"){
-  const label=sponsorDayLabel(data.fields.sponsorDate),previous=message.dataset.sponsorDay||"[día disponible]";
-  message.value=message.value.replace(previous,label);message.dataset.sponsorDay=label;
+ if(field==="sponsorInviteDate"||field==="sponsorDate"){
+  const invite=invitationDayLabel(data.fields.sponsorInviteDate),question=presentationQuestion(data.fields.sponsorDate);
+  if(field==="sponsorInviteDate")message.value=message.value.replace(message.dataset.inviteDay||"[día de invitaciones]",invite);
+  else message.value=message.value.replace(message.dataset.presentationQuestion||presentationQuestion(""),question);
+  message.dataset.inviteDay=invite;message.dataset.presentationQuestion=question;
   data.fields.sponsorMessage=message.value;
  }
  const share=document.querySelector('[data-v15="sharetext:v15SponsorMessage"]');
@@ -367,7 +379,7 @@ function detail(){
   const open=actionOpen(day,i),done=completed>offset(day)+i;
   const state=done?"done":open?"current":"locked";
   const label=x[0]+(done?", tarea completada. Revisar":open?", tarea actual":", tarea bloqueada");
-  return (day===1&&i===1?invitationSponsor():"")+'<article class="v15-step v15-step-'+state+(!open?' v15-locked':'')+'" style="--card:'+colors[i%6]+'"><button type="button" class="v15-action" data-v15="step:'+i+'" aria-label="'+esc(label)+'" '+(!open?'disabled':!done?'aria-current="step"':'')+'>'+icon("play")+'<strong>'+esc(x[0])+'</strong>'+statusIcon(done?"check":open?"arrow":"lock")+'</button></article>';
+  return (day===1&&i===1?sponsorEntry():"")+'<article class="v15-step v15-step-'+state+(!open?' v15-locked':'')+'" style="--card:'+colors[i%6]+'"><button type="button" class="v15-action" data-v15="step:'+i+'" aria-label="'+esc(label)+'" '+(!open?'disabled':!done?'aria-current="step"':'')+'>'+icon("play")+'<strong>'+esc(x[0])+'</strong>'+statusIcon(done?"check":open?"arrow":"lock")+'</button></article>';
  }).join("")+'</div>';
 }
 // Practical learning cards: existing milestone order and completion offsets remain intact.
@@ -455,8 +467,8 @@ function finishJourneyTask(i,button){
   if(completed>=total){journey(finishedDay);return}
   if(finishedDay===1&&i===0){
    day=finishedDay;returnTo="day";go("recorrido");detail();
-   const heading=$("v15SponsorHeading");
-   if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:"center",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"})}
+   const entry=$("nuJourney")?.querySelector('[data-v15="sponsor"]');
+   if(entry){entry.focus({preventScroll:true});entry.scrollIntoView({block:"center",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"})}
    return;
   }
   day=dayDone(finishedDay)?finishedDay+1:finishedDay;
@@ -732,7 +744,7 @@ function travel(){
 function profile(){checkOwner();$("nuProfile").innerHTML='<div class="v15-profile-head"><button class="v15-avatar" data-v15="editprofile" aria-label="Editar perfil">'+avatar()+'</button>'+round("editprofile","image","Editar perfil",true)+'<span class="v15-profile-name">'+esc(profileName())+'</span></div><h1>Mi perfil.</h1><p class="v15-profile-country">'+esc(getRoutineProfile()?.country||"")+'</p><button type="button" class="v15-edit-profile" data-v15="editprofile">Editar perfil '+icon("arrow")+'</button><div class="v15-actions">'+button("goal","Metas",0,"target")+button("dreams","Mapa de sueños",2,"spark")+button("iris","Iris",3)+button("favorites","Favoritos",4)+button("legacy","Guía anterior",5)+'</div><p class="v15-status">El avance se sincroniza con tu cuenta. Las metas y la foto de perfil se guardan en este dispositivo. El mapa de sueños se guarda en este dispositivo cuando el almacenamiento está disponible.</p>'+sk()}
 function photo(target){if(target?.startsWith("d")){chooseDreamPhotos(Number(target.slice(1)));return}const input=document.createElement("input");input.type="file";input.accept="image/*";input.onchange=()=>{const f=input.files[0];if(!f)return;const reader=new FileReader();const currentOwner=owner;reader.onload=()=>{if(currentOwner!==account())return;const im=new Image();im.onload=()=>{if(currentOwner!==account())return;const scale=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);const v=c.toDataURL("image/jpeg",.8);if(target==="avatar"){data.avatar=v;profile();home()}else if(target==="travel"){data.travel.photo=v;travel()}else{const n=data.dreams[Number(target.slice(1))];if(n)n.photo=v;dreams()}};im.src=reader.result};reader.readAsDataURL(f)};input.click()}
 document.addEventListener("input",e=>{checkOwner();const t=e.target;if(t.id==="v15InitialPoints"||t.id==="v15NewPoints"){t.removeAttribute?.("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+t.value)));return}if(t.dataset.v15Field){data.fields[t.dataset.v15Field]=t.value;if(goalKeys.includes(t.dataset.v15Field)){fitGoalNote(t);updateGoalStatus(saveGoals())}}if(t.dataset.v15Dream!==undefined&&data.dreams[Number(t.dataset.v15Dream)]){data.dreams[Number(t.dataset.v15Dream)].text=t.value;queueDreamSave()}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){syncJourneyProgress(true);guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;syncJourneyProgress(true);day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"}) }else if(a==="dreams"){dreamSection="overview";travelPlaying="";go("suenos");dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamboard"){dreamSection="board";dreamChoosing=false;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travel"){travelPlaying="";travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travelplay"){travelWatch(v)}else if(a==="travelback"){travelBack()}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="dreamtemplates"){dreamChoosing=true;dreams();$("nuDreams")?.querySelector?.(".nu-dream-chooser")?.scrollIntoView?.({block:"nearest",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"})}else if(a==="dreamtemplatesclose"){dreamChoosing=false;dreams()}else if(a==="dreamtemplate"){selectDreamTemplate(v)}else if(a==="dreamslot"){
+document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){syncJourneyProgress(true);guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;syncJourneyProgress(true);day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="sponsor"){guidedTask=null;returnTo="day";sponsor()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"}) }else if(a==="dreams"){dreamSection="overview";travelPlaying="";go("suenos");dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamboard"){dreamSection="board";dreamChoosing=false;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travel"){travelPlaying="";travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travelplay"){travelWatch(v)}else if(a==="travelback"){travelBack()}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="dreamtemplates"){dreamChoosing=true;dreams();$("nuDreams")?.querySelector?.(".nu-dream-chooser")?.scrollIntoView?.({block:"nearest",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"})}else if(a==="dreamtemplatesclose"){dreamChoosing=false;dreams()}else if(a==="dreamtemplate"){selectDreamTemplate(v)}else if(a==="dreamslot"){
  if(!dreamReady)return;
  if(v?.startsWith("p"))chooseDreamPhotos(null,v);else if(v?.startsWith("q"))openDreamEditor(null,v);
 }else if(a==="dreamedit"){openDreamEditor(Number(v))}else if(a==="dreamphotos"){chooseDreamPhotos()}else if(a==="dreamaddquote"){openDreamEditor()}else if(a==="dreamwall"){
@@ -744,7 +756,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(
 let nativeBefore=null;
 const nativeRoot=()=>document.querySelector("#view-recorrido.active #nuJourney, #view-suenos.active #nuDreams");
 const nativeTab=()=>document.querySelector(".bottom-nav .nav-btn.active")?.dataset.view||"";
-const nativeDrilldown=new Set(["day","detail","video","step","goal","contacts","story","invite","presentation","follow","sales","team","strategy","travel","travelplay","travelback","qualification","dreams","journey","assist","practice","finish","lessonplay","lessonaction","next","prev"]);
+const nativeDrilldown=new Set(["day","detail","sponsor","video","step","goal","contacts","story","invite","presentation","follow","sales","team","strategy","travel","travelplay","travelback","qualification","dreams","journey","assist","practice","finish","lessonplay","lessonaction","next","prev"]);
 document.addEventListener("click",e=>{
  const b=e.target.closest?.("[data-v15]"),a=b?.dataset.v15?.split(":")[0],root=nativeRoot();
  nativeBefore=b&&nativeDrilldown.has(a)&&root?{b,a,root,first:root.firstElementChild,tab:nativeTab()}:null;
@@ -771,11 +783,12 @@ window.addEventListener("online",()=>syncJourneyProgress());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncJourneyProgress()});
 document.addEventListener("input",e=>{
  const field=e.target?.dataset?.v15Field;
- if(field==="sponsorDate"||field==="sponsorMessage")updateSponsorMessage(field);
+ if(field==="sponsorInviteDate"||field==="sponsorDate"||field==="sponsorMessage")updateSponsorMessage(field);
 });
 document.addEventListener("change",e=>{
- if(e.target?.dataset?.v15Field==="sponsorDate"){
-  data.fields.sponsorDate=e.target.value;updateSponsorMessage("sponsorDate");
+ const field=e.target?.dataset?.v15Field;
+ if(field==="sponsorInviteDate"||field==="sponsorDate"){
+  data.fields[field]=e.target.value;updateSponsorMessage(field);
  }
 });
 home();journey();dreams();profile();syncJourneyProgress();

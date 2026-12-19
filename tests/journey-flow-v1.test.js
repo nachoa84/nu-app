@@ -15,7 +15,8 @@ function section(start, end) {
 function harness(initial, stage, task) {
   const timers = [], opened = [], root = { innerHTML: "", querySelector: () => null };
   const view = { classList: { contains: () => true } };
-  const message = { value: "¡Hola! Tengo disponibilidad el [día disponible].", dataset: { sponsorDay: "[día disponible]" } };
+  const message = { value: "¡Hola! Puedo invitar el [día de invitaciones]. ¿Qué día te queda bien para una posible presentación?",
+    dataset: { inviteDay: "[día de invitaciones]", presentationQuestion: "¿Qué día te queda bien para una posible presentación?" } };
   const share = { disabled: true };
   const context = {
     $: id => id === "nuJourney" ? root : id === "view-recorrido" ? view : id === "v15SponsorMessage" ? message : null,
@@ -43,7 +44,7 @@ function harness(initial, stage, task) {
     section("function sponsorDayLabel(", "async function copyMessage(") +
     section("function messageExample(", "function finishJourneyTask(") +
     section("function finishJourneyTask(", "function video(") +
-    "globalThis.api={detail,tool,finishJourneyTask,sponsorDayLabel,sponsorReady,updateSponsorMessage,state:()=>({completed,day,guidedTask}),advance:()=>timers.shift()(),select:(d,i)=>{day=d;guidedTask={day:d,index:i}},setDate:d=>{data.fields.sponsorDate=d;updateSponsorMessage('sponsorDate')}};",
+    "globalThis.api={detail,tool,sponsor,finishJourneyTask,sponsorDayLabel,sponsorReady,updateSponsorMessage,state:()=>({completed,day,guidedTask}),advance:()=>timers.shift()(),select:(d,i)=>{day=d;guidedTask={day:d,index:i}},setDate:(field,d)=>{data.fields[field]=d;updateSponsorMessage(field)}};",
     Object.assign(context, { timers })
   );
   const status = { textContent: "" }, classes = new Set();
@@ -57,11 +58,15 @@ test("la coordinación aparece entre las tareas después de contar la historia",
   const h = harness(2, 1, 0);
   h.detail();
   const html = h.root.innerHTML;
-  assert.ok(html.indexOf("step:0") < html.indexOf("v15-sponsor-between"));
-  assert.ok(html.indexOf("v15-sponsor-between") < html.indexOf("step:1"));
+  assert.ok(html.indexOf("step:0") < html.indexOf('data-v15="sponsor"'));
+  assert.ok(html.indexOf('data-v15="sponsor"') < html.indexOf("step:1"));
   assert.match(html, /data-v15="step:1"[^>]*disabled/);
-  assert.match(html, /id="v15SponsorMessage"/);
-  assert.match(html, /data-v15="sharetext:v15SponsorMessage"/);
+  assert.doesNotMatch(html, /id="v15SponsorMessage"/);
+  h.sponsor();
+  assert.match(h.root.innerHTML, /Con tu historia lista/);
+  assert.match(h.root.innerHTML, /Día para invitar/);
+  assert.match(h.root.innerHTML, /Posible presentación/);
+  assert.match(h.root.innerHTML, /data-v15="sharetext:v15SponsorMessage"/);
   h.finishJourneyTask(0, h.button);
   assert.equal(h.state().completed, 3);
   h.advance();
@@ -82,20 +87,27 @@ test("la coordinación aparece entre las tareas después de contar la historia",
   assert.doesNotMatch(review.root.innerHTML, /v15-day-next|Siguiente etapa/);
 });
 
-test("el mensaje aparece solo en la etapa 2 y permite compartir el día elegido", () => {
-  const h = harness(4, 2, 0);
+test("la coordinación prepara invitaciones y una presentación opcional", () => {
+  const h = harness(4, 1, 0);
+  h.sponsor();
+  assert.match(h.root.innerHTML, /¿Qué día te queda bien para una posible presentación/);
+  assert.match(h.root.innerHTML, /button disabled[^>]*sharetext:v15SponsorMessage/);
+  h.setDate("sponsorInviteDate", "2026-12-23");
+  assert.match(h.message.value, /miércoles 23 de diciembre de 2026/);
+  assert.equal(h.share.disabled, false);
+  h.setDate("sponsorDate", "2026-12-24");
+  assert.match(h.message.value, /posible presentación para el jueves 24 de diciembre de 2026/);
+  h.setDate("sponsorDate", "");
+  assert.match(h.message.value, /¿Qué día te queda bien para una posible presentación/);
+  h.setDate("sponsorInviteDate", "");
+  assert.equal(h.share.disabled, true);
+  h.select(2, 0);
   h.detail();
-  assert.doesNotMatch(h.root.innerHTML, /v15-sponsor-between/);
+  assert.doesNotMatch(h.root.innerHTML, /data-v15="sponsor"/);
   h.tool("invite");
   assert.doesNotMatch(h.root.innerHTML, /v15SponsorMessage/);
   h.tool("presentation");
   assert.doesNotMatch(h.root.innerHTML, /Mensaje a mi patrocinadora|v15SponsorMessage/);
-  h.setDate("2026-12-23");
-  assert.match(h.message.value, /miércoles 23 de diciembre de 2026/);
-  assert.equal(h.share.disabled, false);
-  h.setDate("");
-  assert.match(h.message.value, /\[día disponible\]/);
-  assert.equal(h.share.disabled, true);
 });
 
 test("el candado confirma una sola vez y cancela un arrastre incompleto", () => {
