@@ -1,0 +1,132 @@
+/* Product content uses the light palette and compact cards of Nu App. */
+#app #view-product-content {
+  --npc-ink:#263b59;
+  --npc-muted:#52657d;
+  --npc-line:#c5d2e2;
+  --npc-blue:#dce8f6;
+  --npc-amber:#f5e5c3;
+  background:#edf2f8!important;
+  color:var(--npc-ink)!important;
+}
+#app #nuProductContent {
+  font-family:Outfit,system-ui,sans-serif;
+  max-width:760px;
+  margin:0 auto;
+  padding-bottom:20px;
+}
+#nuProductContent *, #nuProductContent *::before, #nuProductContent *::after {box-sizing:border-box}
+#nuProductContent button, #nuProductContent textarea, #nuProductContent a {font:inherit}
+#nuProductContent button {cursor:pointer;color:inherit}
+#nuProductContent button:focus-visible, #nuProductContent a:focus-visible,
+#nuProductContent textarea:focus-visible, #nuProductContent summary:focus-visible {
+  outline:3px solid #5478a6;outline-offset:3px;
+}
+#nuProductContent svg {width:22px;height:22px;flex:none}
+#nuProductContent .npc-top {display:flex;align-items:center;gap:12px;margin:0 0 17px}
+#nuProductContent .npc-top span {font-size:13px;color:var(--npc-muted)}
+#nuProductContent .npc-top h1 {margin:0!important;line-height:1.1;font-size:clamp(27px,7vw,38px)!important}
+#nuProductContent .npc-back, #nuProductContent .npc-arrow {
+  display:grid;place-items:center;flex:none;border-radius:50%;
+  background:#fff;border:1px solid #d1dce9;color:var(--npc-ink);
+}
+#nuProductContent .npc-back {width:44px;height:44px}
+#nuProductContent .npc-sub {color:var(--npc-muted);margin:0 0 16px}
+#nuProductContent .npc-hero {
+  display:flex;align-items:center;gap:15px;min-height:145px;
+  background:linear-gradient(120deg,#d9e6f6,#f2e3c8);
+  border:1px solid #c4d2e2;border-radius:22px;padding:14px;
+  box-shadow:0 6px 18px #364e7312;overflow:hidden;
+}
+#nuProductContent .npc-hero img {
+  width:clamp(85px,28vw,155px);height:120px;object-fit:contain;border-radius:15px;
+}
+#nuProductContent .npc-hero div, #nuProductContent .npc-tile-copy {display:grid;gap:4px;min-width:0}
+#nuProductContent .npc-hero small, #nuProductContent small {color:var(--npc-muted)}
+#nuProductContent .npc-hero strong {font-size:clamp(24px,6vw,36px);font-weight:600;line-height:1.08}
+#nuProductContent .npc-hero span {font-size:15px;color:var(--npc-muted)}
+#nuProductContent .npc-heading {font-size:25px!important;margin:22px 0 12px!important;line-height:1.15}
+#nuProductContent .npc-sections {display:grid;gap:10px}
+#nuProductContent .npc-tile {
+  display:flex;align-items:center;gap:12px;text-align:left;min-height:74px;
+  width:100%;padding:12px;border:1px solid var(--npc-line);border-radius:20px;
+  background:#f9fbfe;box-shadow:0 4px 12px #364e730b;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+#nuProductContent .npc-tile:active, #nuProductContent .npc-media:active {transform:scale(.98)}
+#nuProductContent .npc-tone-0 {background:#dce8f6}
+#nuProductContent .npc-tone-1 {background:#f5e5c3}
+#nuProductContent .npc-tone-2 {background:#e3ebf5}
+#nuProductContent .npc-tone-3 {background:#f7f9fc}
+#nuProductContent .npc-symbol {
+  display:grid;place-items:center;width:43px;height:43px;flex:none;
+  border-radius:15px;background:#ffffffb8;color:var(--npc-ink);
+}
+#nuProductContent .npc-tile-copy {flex:1}
+#nuProductContent .npc-tile-copy strong {font-size:20px;font-weight:500;line-height:1.15}
+#nuProductContent .npc-tile-copy small {font-size:14px;line-height:1.3}
+#nuProductContent .npc-arrow {width:33px;height:33px}
+#nuProductContent .npc-arrow svg {width:17px;height:17px}
+#nuProductContent .npc-legacy {
+  display:flex;align-items:center;gap:6px;margin:17px 0 0;padding:8px 0;
+  border:0;background:transparent;color:var(--npc-muted);font-size:14px;
+}
+#nuProductContent .npc-days {
+  display:flex;gap:8px;overflow:auto;padding:4px 2px 10px;scrollbar-width:thin;
+  overscroll-behavior-x:contain;
+}
+#nuProductContent .npc-days button, #nuProductContent .npc-actions button {
+  border:1px solid var(--npc-line);background:#fff;border-radius:24px;
+  padding:9px 15px;white-space:nowrap;min-height:42px;
+}
+#nuProductContent .npc-days button[aria-pressed="true"] {background:#364e73;color:white;border-color:#364e73}
+#nuProductContent .npc-media-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#nuProductContent .npc-media {
+  display:block;position:relative;overflow:hidden;min-width:0;padding:0;text-align:left;
+  border:1px solid var(--npc-line);border-radius:17px;background:#f9fbfe;
+}
+#nuProductContent .npc-media img, #nuProductContent .npc-media video {
+  display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#dce5ef;
+}
+#nuProductContent .npc-media small {display:block;padding:8px 10px;font-size:13px}
+#nuProductContent .npc-play {
+  position:absolute;top:9px;right:9px;display:grid;place-items:center;
+  width:34px;height:34px;border-radius:50%;background:#263b59c9;color:#fff;
+}
+#nuProductContent .npc-play svg {width:17px;height:17px}
+#nuProductContent .npc-message, #nuProductContent .npc-faq, #nuProductContent .npc-doc {
+  background:#f9fbfe;border:1px solid var(--npc-line);border-radius:20px;
+  padding:15px;margin:0 0 10px;
+}
+#nuProductContent .npc-message h2 {font-size:20px!important;margin:0 0 10px!important}
+#nuProductContent .npc-message p, #nuProductContent .npc-faq p {line-height:1.5;margin:8px 0}
+#nuProductContent .npc-message textarea {
+  display:block;width:100%;min-height:110px;resize:vertical;padding:12px;
+  border:1px solid var(--npc-line);border-radius:14px;background:#fff;color:var(--npc-ink);
+  font-size:16px;line-height:1.4;
+}
+#nuProductContent .npc-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#nuProductContent .npc-actions button {display:flex;align-items:center;gap:6px}
+#nuProductContent .npc-actions svg {width:17px;height:17px}
+#nuProductContent .npc-status {display:block;margin-top:4px}
+#nuProductContent .npc-status:empty {display:none}
+#nuProductContent .npc-note, #nuProductContent .npc-empty {
+  background:#e0e9f5;border-radius:15px;padding:12px 14px;color:var(--npc-muted);
+  font-size:14px;line-height:1.45;margin:0 0 13px;
+}
+#nuProductContent .npc-faq summary {cursor:pointer;font-size:18px;font-weight:500}
+#nuProductContent a {color:#315a8c;text-decoration:underline}
+#nuProductContent .npc-doc {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#nuProductContent .npc-doc div {display:grid;gap:3px;flex:1;min-width:110px}
+#nuProductContent .npc-doc a {padding:8px;min-height:40px}
+@media(min-width:600px) {
+  #nuProductContent .npc-sections {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #nuProductContent .npc-media-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce) {
+  #nuProductContent .npc-tile {transition:none}
+}
+/* Only the four product entries in Contenido are restyled. */
+body.nu-routines-tab #app .home-routines .home-routine-card:is([data-routine-id="collagen-30"],[data-routine-id="lumispa-10"],[data-routine-id="galvanicspa-10"],[data-routine-id="wellspa-10"]) .home-routine-progress-row {
+  display:none!important;
+}
+

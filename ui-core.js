@@ -550,7 +550,7 @@ function currentMainViewName() {
 }
 
 function nativeViewDirection(fromView, toView) {
-  const homeChildViews = new Set(["rutina", "guia", "suplementos", "suplementos-acciones", "europa"]);
+  const homeChildViews = new Set(["product-content", "rutina", "guia", "suplementos", "suplementos-acciones", "europa"]);
   const fromNav = homeChildViews.has(fromView) ? "hoy" : fromView;
   const toNav = homeChildViews.has(toView) ? "hoy" : toView;
   const fromIndex = MAIN_VIEW_ORDER.indexOf(fromNav);
@@ -659,7 +659,7 @@ function activateMainView(view, { vibrate = false, animate = true } = {}) {
   const previousTarget = document.getElementById(`view-${previousView}`);
   const changingView = previousLogicalView !== logicalView;
   const direction = nativeViewDirection(previousLogicalView, logicalView);
-  const navView = routinesTab || ["rutina", "suplementos", "suplementos-acciones", "europa"].includes(view) ? "misrutinas" : view === "guia" ? "recorrido" : ["favoritos","bot"].includes(view) ? "perfil" : view;
+  const navView = routinesTab || ["product-content", "rutina", "suplementos", "suplementos-acciones", "europa"].includes(view) ? "misrutinas" : view === "guia" ? "recorrido" : ["favoritos","bot"].includes(view) ? "perfil" : view;
   const activeNav = document.querySelector(`.nav-btn[data-view="${navView}"]`);
   const navWasActive = activeNav?.classList.contains("active") === true;
 

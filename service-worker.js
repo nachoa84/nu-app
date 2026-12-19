@@ -1,7 +1,9 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v225-mensaje-simple";
+const CACHE="nuapp-v226-product-content";
 
 const CORE=[
+  "./product-content-v1.js?v=1",
+  "./product-content-v1.css?v=1",
   "./notification-visual-v1.js?v=5",
   "./notification-entry-v1.js?v=3",
   "./notification-entry-v1.css?v=1",
@@ -43,7 +45,7 @@ const CORE=[
   "./favorites.css?v=94-bot-folders",
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
   "./bot-content.js?v=europe-home-1",
-  "./ui-core.js?v=editorial-native-v16",
+  "./ui-core.js?v=editorial-native-v16-product-content-1",
   "./nu-editorial-v15.css?v=37-mensaje-simple",
   "./journey-slider-v1.js?v=1",
   "./dream-board-v1.js?v=6-dream-icons",
