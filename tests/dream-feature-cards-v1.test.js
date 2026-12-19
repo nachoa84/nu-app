@@ -19,7 +19,7 @@ assert.equal((el.innerHTML.match(/class="nu-feature-hit"/g)||[]).length,2);
 assert(!el.innerHTML.includes('<button type="button" class="nu-feature-hit" data-v15="travel">Viaje'));
 click('travel');assert.match(el.innerHTML,/Madrid 2026/);assert.match(el.innerHTML,/travelplay:madrid/);
 click('travelplay:madrid');assert.match(el.innerHTML,/youtube-nocookie.com\/embed\/6W0__X2f3Uw/);
-click('tripvideo:spring');assert.match(el.innerHTML,/spring.webp/);
+click('travelback');assert.match(el.innerHTML,/spring.webp/);assert.match(el.innerHTML,/nu-trip-clip/);
 click('travelplay:spring');assert.match(el.innerHTML,/embed\/WXxDOVNx0qc/);
 });
 test('board and template selection preserve personal photos',()=>{
@@ -57,4 +57,15 @@ test("a new map offers three designs before editing",()=>{
  assert(!el.innerHTML.includes('nu-dream-template-board'));
  click('dreamtemplate:pairs');assert.match(el.innerHTML,/nu-dream-template-board/);
  assert.equal(ctx.dreamTemplateConfirmed,true);
+});
+test("compact trip previews open the selected lesson and return to the list",()=>{
+ const mounted=[];let destroyed=0;
+ ctx.window.NuTripPlayer={mount:(_,video)=>mounted.push(video),destroy:()=>destroyed++};
+ try{
+  click("travel");assert.equal((el.innerHTML.match(/class="nu-trip-clip"/g)||[]).length,2);
+  assert(!el.innerHTML.includes("data-trip-player"));
+  click("travelplay:spring");assert.match(el.innerHTML,/nu-trip-lesson/);
+  assert.equal(mounted[0].id,"WXxDOVNx0qc");
+  click("travelback");assert.match(el.innerHTML,/nu-trip-clips/);assert(destroyed>=2);
+ }finally{delete ctx.window.NuTripPlayer}
 });

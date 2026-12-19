@@ -11,7 +11,7 @@ const tripVideos={
  madrid:{id:"6W0__X2f3Uw",title:"Madrid 2026",channel:"Nu Skin North America"},
  spring:{id:"WXxDOVNx0qc",title:"Primavera 2027",channel:"Nu Skin North America"}
 };
-let dreamSection="overview",travelPlaying="",travelPreviewSelection="madrid";
+let dreamSection="overview",travelPlaying="";
 const colors=["#f4d0c7","#dce9f4","#f7edbf","#dbe9df","#e6def5","#eedcc1"];
 const paths={slideLock:"M7 10V8a5 5 0 0 1 10 0v2M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3",slideUnlock:"M7 10V8a5 5 0 0 1 9.8-1.4M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3",slideChevron:"m9 6 6 6-6 6",lock:"M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3",check:"m5 12 4 4L19 6",lockOpen:"M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm3 0V7a4 4 0 0 1 7.5-2M12 14v3",arrow:"M5 12h14m-6-6 6 6-6 6",back:"m14 5-7 7 7 7",plus:"M12 5v14M5 12h14",play:"m9 5 11 7-11 7z",target:"M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-4a4 4 0 1 0 0-8 4 4 0 0 0 0 8",users:"M5 21v-2a7 7 0 0 1 14 0v2M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0",spark:"m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z",image:"M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5",trash:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",layers:"m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"};
 const journeyLockGlyph=()=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="v15-lock-shackle" d="M7 10V8a5 5 0 0 1 10 0v2"/><path d="M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3"/></svg>';
@@ -304,7 +304,7 @@ function invitationSponsor(){
 async function copyMessage(id,b){
  const t=$(id),status=b.closest?.(".v15-share-controls")?.querySelector(".v15-copy-status");if(!t)return;try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(t.value);if(status)status.textContent="Texto copiado."}catch{t.focus();t.select();if(status)status.textContent="Texto seleccionado. Usá Copiar en tu dispositivo."}
 }
-function checkOwner(){const k=account();if(owner!==k){window.NuTripPlayer?.destroy();flushDreams();const wall=$("nuDreamWallpaper");if(wall?.open)wall.close();const editor=$("nuDreamEditor");if(editor?.open)editor.close();const savedWall=$("nuDreamSavedPreview");if(savedWall?.open)savedWall.close();window.NuDreamBoard?.clearGallery();const dlg=$("v15PointsDialog");if(dlg?.open)dlg.close();if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl="";}data=fresh();dreamSection="overview";travelPlaying="";travelPreviewSelection="madrid";owner=k;step=0;day=0;pendingContentDay=-1;guidedTask=null;completed=loadProgress();data.travel.points=loadTravelPoints();data.published=loadPublished();Object.assign(data.fields,loadGoals());loadDreams();refreshDreamMap();}}
+function checkOwner(){const k=account();if(owner!==k){window.NuTripPlayer?.destroy();flushDreams();const wall=$("nuDreamWallpaper");if(wall?.open)wall.close();const editor=$("nuDreamEditor");if(editor?.open)editor.close();const savedWall=$("nuDreamSavedPreview");if(savedWall?.open)savedWall.close();window.NuDreamBoard?.clearGallery();const dlg=$("v15PointsDialog");if(dlg?.open)dlg.close();if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl="";}data=fresh();dreamSection="overview";travelPlaying="";owner=k;step=0;day=0;pendingContentDay=-1;guidedTask=null;completed=loadProgress();data.travel.points=loadTravelPoints();data.published=loadPublished();Object.assign(data.fields,loadGoals());loadDreams();refreshDreamMap();}}
 const field=(key,placeholder)=>'<textarea data-v15-field="'+key+'" aria-label="'+esc(placeholder)+'" placeholder="'+esc(placeholder)+'">'+esc(data.fields[key])+'</textarea>';
 const go=v=>activateMainView(v);
 const tileArt={
@@ -578,22 +578,40 @@ function dreamEditor(){
 }
 
 function travelMedia(){
- const source=travelPreviewUrl||travelVideoSource;
- const video=tripVideos[travelPreviewSelection]||tripVideos.madrid;
- const playing=travelPlaying===travelPreviewSelection;
+ const local=travelPreviewUrl||travelVideoSource;
+ const row=(id,title,subtitle,poster)=>'<article class="nu-trip-clip">'+
+  '<div class="nu-trip-clip-thumb">'+(poster?'<img src="'+esc(poster)+'" alt="">':'<span>'+icon("play")+'</span>')+'</div>'+
+  '<div class="nu-trip-clip-copy"><strong>'+esc(title)+'</strong><small>'+esc(subtitle)+'</small></div>'+
+  round("travelplay:"+id,"play","Reproducir "+esc(title),true)+'</article>';
  const preview=typeof location!=="undefined"&&(location.hostname.endsWith("replit.dev")||location.hostname==="localhost"||location.hostname==="127.0.0.1");
- let stage;
- if(source)stage='<video class="v15-travel-video" controls playsinline preload="metadata" src="'+esc(source)+'" aria-label="Video de Nu Skin"></video>';
- else if(playing&&window.NuTripPlayer)stage='<div class="nu-trip-player" data-trip-player style="--trip-poster:url('+dreamFeatureAssets+travelPreviewSelection+'.webp)"></div>';
- else if(playing)stage='<iframe class="nu-trip-embed" src="https://www.youtube-nocookie.com/embed/'+video.id+'?autoplay=1&amp;playsinline=1" title="'+esc(video.title+" · "+video.channel)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
- else stage='<div class="nu-trip-poster"><img src="'+dreamFeatureAssets+travelPreviewSelection+'.webp" alt=""><span class="nu-trip-poster-tag">Nu Skin · Video oficial</span><button type="button" class="nu-trip-play" data-v15="travelplay:'+travelPreviewSelection+'" aria-label="Reproducir '+esc(video.title)+'" title="Reproducir">'+icon("play")+'</button></div>';
- // The second video is explicitly labelled as North American.
- return '<section class="v15-travel-media nu-trip-media" aria-label="Video de Nu Skin">'+(playing&&!source&&window.NuTripPlayer?stage:'<div class="v15-travel-stage">'+stage+'</div>')+
-  '<div class="nu-trip-video-caption"><div><strong>'+esc(travelPreviewUrl?"Video de prueba":travelVideoSource?"Video local":video.title)+'</strong><small>'+esc(source?"Reproducción local":"Video oficial · "+video.channel)+'</small></div>'+
-  (source?round("travelclear","back","Volver al video oficial",true):'<a href="https://www.youtube.com/watch?v='+video.id+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir video en YouTube" title="Abrir video en YouTube">'+icon("arrow")+'</a>')+'</div>'+
-  '<div class="nu-trip-video-choice"><div><strong>'+(travelPreviewSelection==="madrid"?"Primavera 2027":"Madrid 2026")+'</strong><small>Otro video · Nu Skin North America</small></div>'+
-  round("tripvideo:"+(travelPreviewSelection==="madrid"?"spring":"madrid"),"play","Ver otro video",true)+'</div>'+
+ return '<section class="nu-trip-clips" aria-label="Videos del viaje"><h2>Videos del viaje.</h2>'+
+  Object.entries(tripVideos).map(([id,v])=>row(id,v.title,"Video oficial · "+v.channel,dreamFeatureAssets+id+".webp")).join("")+
+  (local?row("local","Video de prueba","Archivo de este dispositivo",""):"")+
+  (travelPreviewUrl?'<div class="nu-feature-labelled">'+round("travelclear","trash","Quitar video de prueba",true)+'<span>Quitar video de prueba</span></div>':"")+
   (preview?'<label class="v15-video-upload">'+icon("plus")+' Probar con un video<input type="file" accept="video/mp4,video/webm,video/*" data-v15-travel-video aria-label="Seleccionar video de prueba"></label>':"")+'</section>';
+}
+function travelWatch(id){
+ const local=travelPreviewUrl||travelVideoSource;
+ if(id==="local"?!local:!Object.hasOwn(tripVideos,id))return;
+ window.NuTripPlayer?.destroy();
+ travelPlaying=id;dreamSection="tripwatch";
+ const video=tripVideos[id],title=id==="local"?"Video de prueba":video.title;
+ const stage=id==="local"?'<video class="nu-trip-local-video" controls playsinline autoplay src="'+esc(local)+'" aria-label="Video de prueba"></video>':
+  window.NuTripPlayer?'<div class="nu-trip-player" data-trip-player style="--trip-poster:url('+dreamFeatureAssets+id+'.webp)"></div>':
+  '<iframe class="nu-trip-native" src="https://www.youtube-nocookie.com/embed/'+video.id+'?autoplay=1&amp;playsinline=1" title="'+esc(title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
+ $("nuDreams").innerHTML='<section class="nu-trip-lesson" aria-label="Reproductor de '+esc(title)+'">'+
+  '<header class="nu-trip-lesson-top">'+round("travelback","back","Volver al Viaje de Éxito",true)+'<span>VIDEO DEL VIAJE</span><i aria-hidden="true"></i></header>'+
+  '<div class="nu-trip-lesson-stage">'+stage+'</div>'+
+  '<div class="nu-trip-lesson-copy"><small>VIAJE DE ÉXITO</small><h1>'+esc(title)+'</h1><p>'+esc(id==="local"?"Archivo de prueba":"Video oficial · "+video.channel)+'</p>'+
+  (video?'<a class="nu-trip-external" href="https://www.youtube.com/watch?v='+video.id+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir en YouTube" title="Abrir en YouTube">'+icon("arrow")+'</a>':"")+'</div></section>';
+ const host=$("nuDreams")?.querySelector?.("[data-trip-player]");
+ if(host&&video&&window.NuTripPlayer)window.NuTripPlayer.mount(host,{id:video.id,title:title+" · "+video.channel});
+ window.scrollTo?.({top:0,behavior:"auto"});
+}
+function travelBack(){
+ const id=travelPlaying;travel();
+ const button=$("nuDreams")?.querySelector?.('[data-v15="travelplay:'+id+'"]');
+ button?.focus?.({preventScroll:true});button?.scrollIntoView?.({block:"nearest"});
 }
 const routePoint=p=>{const t=Math.max(0,Math.min(1,p/100));return {x:15+290*t,y:32-13*Math.sin(2*Math.PI*t),angle:Math.atan2(-26*Math.PI*Math.cos(2*Math.PI*t),290)*180/Math.PI}};
 const routeTransform=p=>{const q=routePoint(p);return "translate("+q.x.toFixed(2)+"px,"+q.y.toFixed(2)+"px) rotate("+q.angle.toFixed(2)+"deg)"};
@@ -672,12 +690,9 @@ function travelQualification(){
  '<div class="v15-qual-official"><p>La meta de puntos, los requisitos de título y las condiciones para asistir deben consultarse en el programa oficial de cada cuenta. Calificar no está garantizado.</p><div class="nu-feature-labelled"><a href="https://www.nuskin.com/es_AR/office/Office-Library/business_materials.html" target="_blank" rel="noopener noreferrer" aria-label="Consultar Nu Skin" title="Consultar Nu Skin">'+icon("arrow")+'</a><span>Consultar Nu Skin</span></div><small>Oficina virtual → Recursos → Programas → Viajes de Éxito. Resumen revisado el 18/12/2026; no sustituye el reglamento.</small></div></section>';
 }
 
-function travel(){ window.NuTripPlayer?.destroy();dreamSection="travel";$("nuDreams").innerHTML=top("Mapa de sueños","dreams")+'<h1>Mi Viaje de Éxito.</h1>'+travelMedia()+'<article class="v15-write" style="--card:'+colors[2]+'">'+(data.travel.photo?'<img class="v15-travel-photo" src="'+esc(data.travel.photo)+'" alt="Mi imagen del viaje">':"")+'<div class="v15-top"><h2>Visualizalo.</h2>'+round("photo:travel","image","Agregar foto",true)+'</div>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article><article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>'+qualificationEntry();
- const host=$("nuDreams")?.querySelector?.("[data-trip-player]");
- if(host&&window.NuTripPlayer){
-  const video=tripVideos[travelPreviewSelection]||tripVideos.madrid;
-  window.NuTripPlayer.mount(host,{id:video.id,title:video.title+" · "+video.channel});
- }
+function travel(){
+ window.NuTripPlayer?.destroy();travelPlaying="";dreamSection="travel";
+ $("nuDreams").innerHTML=top("Mapa de sueños","dreams")+'<h1>Mi Viaje de Éxito.</h1>'+travelMedia()+'<article class="v15-write" style="--card:'+colors[2]+'">'+(data.travel.photo?'<img class="v15-travel-photo" src="'+esc(data.travel.photo)+'" alt="Mi imagen del viaje">':"")+'<div class="v15-top"><h2>Visualizalo.</h2>'+round("photo:travel","image","Agregar foto",true)+'</div>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article><article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>'+qualificationEntry();
 }
 function profile(){checkOwner();$("nuProfile").innerHTML='<div class="v15-profile-head"><button class="v15-avatar" data-v15="editprofile" aria-label="Editar perfil">'+avatar()+'</button>'+round("editprofile","image","Editar perfil",true)+'<span class="v15-profile-name">'+esc(profileName())+'</span></div><h1>Mi perfil.</h1><p class="v15-profile-country">'+esc(getRoutineProfile()?.country||"")+'</p><button type="button" class="v15-edit-profile" data-v15="editprofile">Editar perfil '+icon("arrow")+'</button><div class="v15-actions">'+button("goal","Metas",0,"target")+button("dreams","Mapa de sueños",2,"spark")+button("iris","Iris",3)+button("favorites","Favoritos",4)+button("legacy","Guía anterior",5)+'</div><p class="v15-status">El avance se sincroniza con tu cuenta. Las metas y la foto de perfil se guardan en este dispositivo. El mapa de sueños se guarda en este dispositivo cuando el almacenamiento está disponible.</p>'+sk()}
 function photo(target){if(target?.startsWith("d")){chooseDreamPhotos(Number(target.slice(1)));return}const input=document.createElement("input");input.type="file";input.accept="image/*";input.onchange=()=>{const f=input.files[0];if(!f)return;const reader=new FileReader();const currentOwner=owner;reader.onload=()=>{if(currentOwner!==account())return;const im=new Image();im.onload=()=>{if(currentOwner!==account())return;const scale=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);const v=c.toDataURL("image/jpeg",.8);if(target==="avatar"){data.avatar=v;profile();home()}else if(target==="travel"){data.travel.photo=v;travel()}else{const n=data.dreams[Number(target.slice(1))];if(n)n.photo=v;dreams()}};im.src=reader.result};reader.readAsDataURL(f)};input.click()}
@@ -692,7 +707,7 @@ document.addEventListener("change",e=>{
  travel();
 });
 document.addEventListener("input",e=>{checkOwner();const t=e.target;if(t.id==="v15InitialPoints"||t.id==="v15NewPoints"){t.removeAttribute?.("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+t.value)));return}if(t.dataset.v15Field){data.fields[t.dataset.v15Field]=t.value;if(goalKeys.includes(t.dataset.v15Field)){fitGoalNote(t);updateGoalStatus(saveGoals())}}if(t.dataset.v15Dream!==undefined&&data.dreams[Number(t.dataset.v15Dream)]){data.dreams[Number(t.dataset.v15Dream)].text=t.value;queueDreamSave()}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){syncJourneyProgress(true);guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;syncJourneyProgress(true);day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"}) }else if(a==="dreams"){dreamSection="overview";travelPlaying="";go("suenos");dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamboard"){dreamSection="board";dreamChoosing=false;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travel"){travelPlaying="";travelPreviewSelection="madrid";travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travelplay"){if(tripVideos[v]){travelPreviewSelection=v;travelPlaying=v;travel();$("nuDreams")?.querySelector(".nu-trip-media")?.scrollIntoView?.({block:"nearest"})}}else if(a==="tripvideo"||a==="travelclear"){if(a==="travelclear"||tripVideos[v]){if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl=""}if(a==="tripvideo")travelPreviewSelection=v;travelPlaying="";travel();$("nuDreams")?.querySelector(".nu-trip-media")?.scrollIntoView?.({block:"start"})}}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="dreamtemplates"){dreamChoosing=true;dreams();$("nuDreams")?.querySelector?.(".nu-dream-chooser")?.scrollIntoView?.({block:"nearest",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"})}else if(a==="dreamtemplatesclose"){dreamChoosing=false;dreams()}else if(a==="dreamtemplate"){selectDreamTemplate(v)}else if(a==="dreamslot"){
+document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){syncJourneyProgress(true);guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;syncJourneyProgress(true);day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"}) }else if(a==="dreams"){dreamSection="overview";travelPlaying="";go("suenos");dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamboard"){dreamSection="board";dreamChoosing=false;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travel"){travelPlaying="";travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travelplay"){travelWatch(v)}else if(a==="travelback"){travelBack()}else if(a==="travelclear"){if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl=""}travel()}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="dreamtemplates"){dreamChoosing=true;dreams();$("nuDreams")?.querySelector?.(".nu-dream-chooser")?.scrollIntoView?.({block:"nearest",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"})}else if(a==="dreamtemplatesclose"){dreamChoosing=false;dreams()}else if(a==="dreamtemplate"){selectDreamTemplate(v)}else if(a==="dreamslot"){
  if(!dreamReady)return;
  if(v?.startsWith("p"))chooseDreamPhotos(null,v);else if(v?.startsWith("q"))openDreamEditor(null,v);
 }else if(a==="dreamedit"){openDreamEditor(Number(v))}else if(a==="dreamphotos"){chooseDreamPhotos()}else if(a==="dreamaddquote"){openDreamEditor()}else if(a==="dreamwall"){
@@ -704,7 +719,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(
 let nativeBefore=null;
 const nativeRoot=()=>document.querySelector("#view-recorrido.active #nuJourney, #view-suenos.active #nuDreams");
 const nativeTab=()=>document.querySelector(".bottom-nav .nav-btn.active")?.dataset.view||"";
-const nativeDrilldown=new Set(["day","detail","video","step","goal","contacts","story","invite","presentation","follow","sales","team","strategy","travel","qualification","dreams","journey","assist","practice","finish","lessonplay","lessonaction","next","prev"]);
+const nativeDrilldown=new Set(["day","detail","video","step","goal","contacts","story","invite","presentation","follow","sales","team","strategy","travel","travelplay","travelback","qualification","dreams","journey","assist","practice","finish","lessonplay","lessonaction","next","prev"]);
 document.addEventListener("click",e=>{
  const b=e.target.closest?.("[data-v15]"),a=b?.dataset.v15?.split(":")[0],root=nativeRoot();
  nativeBefore=b&&nativeDrilldown.has(a)&&root?{b,a,root,first:root.firstElementChild,tab:nativeTab()}:null;
@@ -714,7 +729,7 @@ document.addEventListener("click",e=>{
  if(!prev||prev.b!==e.target.closest?.("[data-v15]")||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)return;
  const root=nativeRoot();
  if(!root||root!==prev.root||root.firstElementChild===prev.first||nativeTab()!==prev.tab)return;
- const backwards=["detail","dreams","journey","prev"].includes(prev.a);
+ const backwards=["detail","dreams","journey","prev","travelback"].includes(prev.a);
  // Animate new content only, not the persistent background or bottom navigation.
  if(!["next","prev"].includes(prev.a))window.scrollTo?.({top:0,left:0,behavior:"auto"});
  Array.from(root.children).filter(el=>el.tagName!=="DIALOG"&&!el.classList.contains("v15-stack-relief")).slice(0,5).forEach((el,i)=>{
