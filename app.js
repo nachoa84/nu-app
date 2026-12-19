@@ -80,6 +80,8 @@ function activateWaitingWorkerV142(registration) {
   return true;
 }
 
+const SHOW_APP_UPDATE_PROMPT = false;
+
 async function registerAppServiceWorker() {
   const registration = await navigator.serviceWorker.register(
     "./service-worker.js",
@@ -89,6 +91,8 @@ async function registerAppServiceWorker() {
   let updatePromptVisible = false;
 
   const handleReadyUpdate = () => {
+    // Keep update prompts hidden for now.
+    if (!SHOW_APP_UPDATE_PROMPT) return;
     if (!registration.waiting || updatePromptVisible) return;
     if (typeof toast !== "function") return;
 

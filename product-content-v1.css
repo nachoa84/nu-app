@@ -243,3 +243,19 @@ html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines .h
   [data-routine-id="collagen-30"],[data-routine-id="lumispa-10"],
   [data-routine-id="galvanicspa-10"],[data-routine-id="wellspa-10"]
 ) .home-routine-continue > span:last-child {font-size:25px;line-height:1}
+
+/* Center incomplete rows without leaving an empty tile. */
+#nuProductContent .npc-media-grid {
+  display:flex;flex-wrap:wrap;justify-content:center;background:transparent;
+}
+#nuProductContent .npc-media-grid > .npc-media {
+  flex:0 0 calc((100% - 12px) / 2);
+}
+@media (min-width:600px) {
+  #nuProductContent .npc-media-grid > .npc-media {
+    flex-basis:calc((100% - 24px) / 3);
+  }
+}
+#nuProfile .v15-instagram {text-decoration:none;color:inherit}
+#nuProfile .v15-instagram:disabled {cursor:default}
+#nuProfile .v15-instagram small {font-size:12px;line-height:1.3}

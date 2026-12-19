@@ -1,9 +1,9 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v229-product-controls";
+const CACHE="nuapp-v230-product-ui-fixes";
 
 const CORE=[
-  "./product-content-v1.js?v=4",
-  "./product-content-v1.css?v=3",
+  "./product-content-v1.js?v=5",
+  "./product-content-v1.css?v=4",
   "./notification-visual-v1.js?v=5",
   "./notification-entry-v1.js?v=3",
   "./notification-entry-v1.css?v=1",
@@ -57,7 +57,7 @@ const CORE=[
   "./assets/dream-features/family.webp",
   "./assets/dream-features/spring.webp",
   "./nu-trip-player-v1.js?v=1",
-  "./nu-editorial-v15.js?v=43-mensaje-simple",
+  "./nu-editorial-v15.js?v=44-profile-instagram",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
@@ -84,7 +84,7 @@ const CORE=[
   "./routine-ui-polish-v1.js?v=supplements-polish-1",
   "./progress-view.js?v=routine-replay-1",
   "./media-preview.js?v=product-controls-1",
-  "./app.js?v=supplements-release-review-1",
+  "./app.js?v=product-ui-fixes-1",
   "./routine-progress-sync-v1.js?v=1-durable-progress-sync",
   "./backend-client.js?v=profile-local-photo-v1",
   "./push-client.js?v=61b-progress-canonical",

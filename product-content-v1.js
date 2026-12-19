@@ -157,9 +157,15 @@
     spark: "M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z",
     back: "M15 5l-7 7 7 7",
     arrow: "M5 12h14 M13 6l6 6-6 6",
-    copy: "M8 8h12v13H8z M16 8V3H3v13h5"
+    copy: "M8 8h12v13H8z M16 8V3H3v13h5",
+    calendar: "M4 6h16v15H4z M4 10h16 M8 3v6 M16 3v6",
+    previous: "m15 5-7 7 7 7",
+    next: "m9 5 7 7-7 7",
+    download: "M12 3v12 m-5-5 5 5 5-5 M4 17v4h16v-4",
+    external: "M13 4h7v7 M20 4 10 14 M10 6H5v14h14v-5",
+    whatsapp: "M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.5-4.8a8.5 8.5 0 1 1 16-4.2Z M8.4 7.4c-.7.4-1.2 1.3-.9 2.4.6 2.6 3.5 5.6 6.2 6.2 1.1.3 2-.2 2.4-.9l.4-1.2-2.7-1.4-1 1a8 8 0 0 1-3.6-3.6l1-1-1.4-2.7z"
   };
-  const icon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[key] + '"/></svg>';
+  const icon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (paths[key] || paths.arrow) + '"/></svg>';
   let productId = "", section = "", day = 1, allDays = false;
   const drafts = new Map();
   const rootEl = () => document.getElementById("nuProductContent");
