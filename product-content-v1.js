@@ -122,7 +122,6 @@
     ["advice", "Asesoramiento y cierre", "Mensajes para conversar y acompañar la compra", "chat"],
     ["faq", "Uso y preguntas frecuentes", "Indicaciones y dudas del producto", "help"],
     ["docs", "Documentos", "Fichas técnicas en PDF", "file"],
-    ["about", "Conocé el producto", "Características y diferenciales", "spark"]
   ];
   // Preserve original ordering. The legacy collections mix training media and
   // publications. Exclude explicitly named tutorials and media before the
@@ -224,14 +223,10 @@
         '. Confirmá las indicaciones con el rótulo o manual vigente.</p>' +
         '<article class="npc-message"><h2>Cómo se usa</h2><p>' + esc(ref.use) + '</p></article>' +
         '<h2 class="npc-heading">Preguntas frecuentes</h2>' +
+        '<details class="npc-faq"><summary>¿Qué es ' + esc(p.name) + '?</summary><p>' + esc(ref.about) + '</p></details>' +
         p.questions.map((q, i) => '<details class="npc-faq"><summary>' + esc(q) + '</summary><p>' +
           esc(ref.answers[i]) + '</p></details>').join("");
     } else if (section === "docs") body = '<p class="npc-note">Documentación archivada · Argentina.</p>' + documentLinks();
-    else if (section === "about") {
-      body = '<article class="npc-message"><h2>Características</h2><p>' +
-        esc(reference[productId].about) + '</p><small>Ficha archivada · ' + reference[productId].year +
-        '</small></article>';
-    }
     el.innerHTML = header(current[1], p.name) + body;
   }
   function scrollTop() { window.scrollTo({top:0, behavior:"auto"}); }

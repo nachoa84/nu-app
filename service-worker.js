@@ -1,8 +1,8 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v227-product-content-groups";
+const CACHE="nuapp-v228-product-content-groups";
 
 const CORE=[
-  "./product-content-v1.js?v=2",
+  "./product-content-v1.js?v=3",
   "./product-content-v1.css?v=2",
   "./notification-visual-v1.js?v=5",
   "./notification-entry-v1.js?v=3",
