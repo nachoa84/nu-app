@@ -1,9 +1,9 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v231-mindset-daily";
+const CACHE="nuapp-v232-mindset-audio-only";
 
 const CORE=[
-  "./mindset-daily-v1.js?v=1",
-  "./mindset-daily-v1.css?v=1",
+  "./mindset-daily-v1.js?v=2",
+  "./mindset-daily-v1.css?v=2",
   "./product-content-v1.js?v=5",
   "./product-content-v1.css?v=4",
   "./notification-visual-v1.js?v=5",

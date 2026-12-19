@@ -34,59 +34,42 @@
     ["Avanzar con propósito", "Recordá por qué empezaste este proyecto y qué cambió desde entonces. Elegí una decisión de hoy que esté alineada con ese motivo. Si tu objetivo cambió, actualizalo. El propósito también puede evolucionar con la experiencia.", "¿Qué decisión conecta hoy con tu propósito?"]
   ].map(([title, text, question]) => ({ title, text, question }));
 
-  const glyphs = {
-    play: "M8 5l12 7-12 7z",
-    pause: "M8 5v14 M16 5v14",
-    headphones: "M3 14v-3a9 9 0 0 1 18 0v3 M3 14h3v6H4a1 1 0 0 1-1-1z M21 14h-3v6h2a1 1 0 0 0 1-1z",
-    chevron: "m9 5 7 7-7 7"
-  };
-  const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + glyphs[name] + '"/></svg>';
+  const icon = playing => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+    (playing ? "M8 5v14 M16 5v14" : "M8 5l12 7-12 7z") + '"/></svg>';
   const dailyIndex = () => {
     const now = new Date();
     const date = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     return ((Math.floor(date / 86400000) % reflections.length) + reflections.length) % reflections.length;
   };
-  let expanded = false, selected = null, playing = null, sentence = 0, run = 0, error = "";
+  let playing = false, sentence = 0, run = 0, currentDay = dailyIndex(), error = "";
   const speech = () => window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function";
-  const sentences = i => reflections[i].text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [reflections[i].text];
+  const sentences = () => reflections[currentDay].text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [reflections[currentDay].text];
 
   function card() {
-    const today = dailyIndex(), item = reflections[today], current = selected ?? today;
-    const detail = reflections[current];
-    const playButton = (i, label) => '<button type="button" class="nmd-play" data-nmd-play="' + i + '" aria-label="' +
-      (playing === i ? "Pausar " : "Escuchar ") + label + '">' + icon(playing === i ? "pause" : "play") + '</button>';
+    const item = reflections[currentDay];
     return '<section id="nuMindsetHome" class="nmd-card" aria-label="Mindset del día">' +
       '<div class="nmd-top"><div class="nmd-copy"><span class="nmd-kicker">Mindset del día</span><strong>' + item.title +
-      '</strong><small>Audio breve · Voz del dispositivo</small></div>' + playButton(today, item.title) + '</div>' +
-      '<button type="button" class="nmd-expand" data-nmd-expand aria-expanded="' + expanded + '">' +
-      (expanded ? "Cerrar detalle" : "Reflexión y biblioteca") + icon("chevron") + '</button>' +
-      (expanded ? '<div class="nmd-detail"><strong>' + detail.title + '</strong><p>' + detail.text + '</p>' +
-        '<div class="nmd-question"><b>Para reflexionar</b><p>' + detail.question + '</p></div>' +
-        '<div class="nmd-list-title">' + playButton(current, detail.title) + '<span>Escuchar este audio</span></div>' +
-        '<details class="nmd-library"><summary>Biblioteca de audios</summary><div>' +
-        reflections.map((r, i) => '<button type="button" data-nmd-select="' + i + '" aria-pressed="' + (i === current) + '">' + r.title + '</button>').join("") +
-        '</div></details></div>' : '') +
+      '</strong><small>Audio breve · Voz del dispositivo</small></div>' +
+      '<button type="button" class="nmd-play" data-nmd-play aria-label="' + (playing ? "Pausar audio" : "Escuchar audio") +
+      '" aria-pressed="' + playing + '">' + icon(playing) + '</button></div>' +
       (error ? '<p class="nmd-error" role="status">' + error + '</p>' : '') + '</section>';
   }
-  function refresh(focusSelector) {
+  function refresh(focus = false) {
     const el = document.getElementById("nuMindsetHome");
-    const libraryOpen = !!el?.querySelector(".nmd-library")?.open;
     if (!el) return;
     el.outerHTML = card();
-    const library = document.querySelector("#nuMindsetHome .nmd-library");
-    if (libraryOpen && library) library.open = true;
-    if (focusSelector) document.querySelector("#nuMindsetHome " + focusSelector)?.focus({preventScroll:true});
+    if (focus) document.querySelector("#nuMindsetHome [data-nmd-play]")?.focus({preventScroll:true});
   }
   function stop() {
     run++;
-    if (playing !== null && speech()) window.speechSynthesis.cancel();
-    playing = null;
+    if (playing && speech()) window.speechSynthesis.cancel();
+    playing = false;
   }
-  function speakNext(i, token) {
-    if (token !== run || playing !== i) return;
-    const parts = sentences(i);
+  function speakNext(token) {
+    if (token !== run || !playing) return;
+    const parts = sentences();
     if (sentence >= parts.length) {
-      playing = null; sentence = 0; refresh(); return;
+      playing = false; sentence = 0; refresh(); return;
     }
     const utterance = new window.SpeechSynthesisUtterance(parts[sentence].trim());
     const voices = window.speechSynthesis.getVoices();
@@ -97,63 +80,41 @@
     utterance.rate = 0.92;
     utterance.onend = () => {
       if (token !== run) return;
-      sentence++;
-      speakNext(i, token);
+      sentence++; speakNext(token);
     };
     utterance.onerror = () => {
       if (token !== run) return;
-      playing = null;
-      error = "No se pudo reproducir la voz en este dispositivo. Podés leer el texto en el detalle.";
-      expanded = true; selected = i; refresh();
+      playing = false;
+      error = "No se pudo reproducir el audio en este dispositivo.";
+      refresh();
     };
     window.speechSynthesis.speak(utterance);
   }
-  function toggle(i) {
-    error = "";
-    if (playing === i) {
-      stop(); refresh('[data-nmd-play="' + i + '"]'); return;
-    }
-    const resume = playing === null && selected === i;
-    const previousSentence = resume ? sentence : 0;
-    stop();
-    if (!speech()) {
-      expanded = true; selected = i;
-      error = "Este dispositivo no ofrece lectura por voz. Podés leer el texto en el detalle.";
-      refresh(); return;
-    }
-    selected = i; sentence = previousSentence; playing = i;
-    refresh('[data-nmd-play="' + i + '"]');
-    speakNext(i, run);
-  }
   document.addEventListener("click", e => {
-    const b = e.target.closest?.("#nuMindsetHome button");
-    if (!b) return;
-    if (b.hasAttribute("data-nmd-play")) {
-      const i = Number(b.dataset.nmdPlay);
-      if (reflections[i]) toggle(i);
-    } else if (b.hasAttribute("data-nmd-expand")) {
-      expanded = !expanded; refresh("[data-nmd-expand]");
-    } else if (b.hasAttribute("data-nmd-select")) {
-      const i = Number(b.dataset.nmdSelect);
-      if (!reflections[i]) return;
-      if (playing !== null && playing !== i) { stop(); sentence = 0; }
-      selected = i; refresh('[data-nmd-select="' + i + '"]');
+    if (!e.target.closest?.("#nuMindsetHome [data-nmd-play]")) return;
+    error = "";
+    if (playing) { stop(); refresh(true); return; }
+    if (!speech()) {
+      error = "Este dispositivo no ofrece reproducción por voz.";
+      refresh(true); return;
     }
+    stop(); playing = true; refresh(true); speakNext(run);
   });
   window.addEventListener("nu-main-view-change", e => {
-    if (e.detail?.view !== "hoy" && playing !== null) { stop(); sentence = 0; refresh(); }
+    if (e.detail?.view !== "hoy" && playing) { stop(); sentence = 0; refresh(); }
   });
   window.addEventListener("pagehide", () => { stop(); sentence = 0; });
+  function updateDay() {
+    const next = dailyIndex();
+    if (next !== currentDay) {
+      stop(); sentence = 0; error = ""; currentDay = next; refresh();
+    }
+  }
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") refresh();
+    if (document.visibilityState === "visible") updateDay();
   });
   window.NuMindsetDaily = {card};
   const placeholder = document.getElementById("nuMindsetHome");
   if (placeholder) placeholder.outerHTML = card();
-  // Refresh the featured reflection when the local calendar day changes.
-  let lastDay = dailyIndex();
-  setInterval(() => {
-    const next = dailyIndex();
-    if (next !== lastDay) { lastDay = next; refresh(); }
-  }, 60000);
+  setInterval(updateDay, 60000);
 })();

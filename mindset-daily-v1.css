@@ -37,34 +37,5 @@
   color:#fff;
 }
 #nuMindsetHome .nmd-play svg {width:21px;height:21px}
-#nuMindsetHome .nmd-expand {
-  display:flex;
-  align-items:center;
-  gap:5px;
-  margin-top:12px;
-  padding:4px 0;
-  background:none;
-  border:0;
-  font-size:13px;
-  color:#354e6d;
-}
-#nuMindsetHome .nmd-expand svg {width:15px;height:15px}
-#nuMindsetHome .nmd-expand[aria-expanded="true"] svg {transform:rotate(90deg)}
-#nuMindsetHome .nmd-detail {border-top:1px solid #b8a78e65;margin-top:12px;padding-top:14px}
-#nuMindsetHome .nmd-detail p {font-size:15px;line-height:1.55;margin:7px 0}
-#nuMindsetHome .nmd-question {background:#ffffff8c;border-radius:16px;padding:12px;margin:12px 0}
-#nuMindsetHome .nmd-question b {font-size:13px}
-#nuMindsetHome .nmd-list-title {display:flex;align-items:center;gap:10px;margin:12px 0;font-size:14px}
-#nuMindsetHome .nmd-library summary {cursor:pointer;font-size:15px;padding:8px 0}
-#nuMindsetHome .nmd-library > div {display:grid;gap:5px;max-height:260px;overflow:auto}
-#nuMindsetHome .nmd-library button {
-  text-align:left;
-  padding:10px;
-  border:1px solid #cbd3dc;
-  border-radius:12px;
-  background:#f8f7f4;
-  font-size:14px;
-}
-#nuMindsetHome .nmd-library button[aria-pressed="true"] {background:#dce6f2;border-color:#768ba4}
-#nuMindsetHome .nmd-error {font-size:13px;line-height:1.4}
-#nuMindsetHome button:focus-visible, #nuMindsetHome summary:focus-visible {outline:2px solid #365b89;outline-offset:3px}
+#nuMindsetHome .nmd-error {font-size:13px;line-height:1.4;margin:8px 0 0}
+#nuMindsetHome button:focus-visible {outline:2px solid #365b89;outline-offset:3px}
