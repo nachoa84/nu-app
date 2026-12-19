@@ -1,0 +1,127 @@
+/* Mapa de sueños and its local wallpaper preview. */
+#nuDreams .v15-dream-board-tools {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 18px;
+  border: 1px solid #ffffffb3;
+  border-radius: 24px;
+  background: #f8f6efdc;
+  box-shadow: 0 8px 24px #3d4d6220;
+  color: #25384b;
+}
+#nuDreams .v15-dream-board-tools h3,
+#nuDreams .v15-dream-board-tools p { margin: 0; }
+#nuDreams .v15-dream-board-tools h3 { font-size: 21px; font-weight: 600; }
+#nuDreams .v15-dream-board-tools p { font-size: 14px; line-height: 1.45; }
+#nuDreams .v15-dream-board-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#nuDreams .v15-dream-board-actions button,
+.nu-dream-wall-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 10px 16px !important;
+  border: 1px solid #a9bac7 !important;
+  border-radius: 999px !important;
+  background: #fffaf3 !important;
+  color: #25384b !important;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#nuDreams .v15-dream-board-actions button[data-v15="dreamwall"],
+.nu-dream-wall-actions button[data-wall="download"] {
+  background: #253d55 !important;
+  border-color: #253d55 !important;
+  color: #fff !important;
+}
+#nuDreams .v15-dream-board-actions button:disabled,
+.nu-dream-wall-actions button:disabled { opacity: .5; cursor: not-allowed; }
+#nuDreams .v15-dream-board-actions svg { width: 20px; height: 20px; }
+#nuDreams .v15-dream-board-storage { color: #52616c; font-size: 12px; }
+.nu-dream-wall {
+  box-sizing: border-box;
+  width: min(94vw, 660px);
+  max-width: 94vw;
+  max-height: min(92dvh, 900px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(16px, 4vw, 26px);
+  border: 1px solid #d6dce1;
+  border-radius: 26px;
+  background: #f8f6f0;
+  color: #25384b;
+  box-shadow: 0 18px 60px #182d4250;
+  font-family: inherit;
+}
+.nu-dream-wall::backdrop { background: #1727359c; backdrop-filter: blur(4px); }
+.nu-dream-wall *, .nu-dream-wall *::before, .nu-dream-wall *::after { box-sizing: border-box; }
+.nu-dream-wall-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.nu-dream-wall-head small { color: #51657a; font-size: 13px; }
+.nu-dream-wall-head h2 { margin: 2px 0 0; font-size: clamp(23px, 5vw, 32px); line-height: 1.1; }
+.nu-dream-wall-head button, .nu-dream-wall-row button {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #c7d2da !important;
+  border-radius: 50% !important;
+  color: #25384b !important;
+  background: #fffaf3 !important;
+  font-size: 20px;
+  cursor: pointer;
+}
+.nu-dream-wall > p { margin: 10px 0 14px; line-height: 1.45; }
+.nu-dream-wall-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.nu-dream-wall-options label, .nu-dream-wall-label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
+.nu-dream-wall-label { margin-top: 10px; }
+.nu-dream-wall select, .nu-dream-wall-label input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px !important;
+  border: 1px solid #c7d2da !important;
+  border-radius: 12px !important;
+  background: #fffdf8 !important;
+  color: #25384b !important;
+  font: inherit;
+  font-size: 16px;
+}
+.nu-dream-wall-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 16px 0;
+  padding: 12px;
+  border-radius: 20px;
+  background: #e3e8eb;
+}
+.nu-dream-wall-preview canvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: min(48dvh, 480px);
+  border-radius: 10px;
+  box-shadow: 0 5px 18px #22364a3b;
+}
+.nu-dream-wall-preview canvas.nu-dream-wall-landscape {
+  width: 100%;
+  height: auto;
+  max-height: 42dvh;
+  object-fit: contain;
+}
+.nu-dream-wall-preview canvas[hidden], .nu-dream-wall button[hidden] { display: none !important; }
+.nu-dream-wall details { margin: 12px 0; }
+.nu-dream-wall summary { cursor: pointer; font-weight: 600; }
+.nu-dream-wall details p { font-size: 14px; line-height: 1.5; }
+.nu-dream-wall-row { display: flex; align-items: center; gap: 5px; padding: 6px 0; }
+.nu-dream-wall-row label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.nu-dream-wall-row label span { overflow-wrap: anywhere; }
+.nu-dream-wall-row img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+.nu-dream-wall-row input { width: 18px; height: 18px; accent-color: #253d55; }
+.nu-dream-wall-row button:disabled { opacity: .35; cursor: default; }
+.nu-dream-wall-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.nu-dream-wall-status { color: #52616c; font-size: 13px; }
+.nu-dream-wall :focus-visible, #nuDreams .v15-dream-board-tools :focus-visible { outline: 3px solid #6488ab; outline-offset: 2px; }

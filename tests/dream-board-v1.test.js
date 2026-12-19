@@ -1,0 +1,87 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const board = require("../dream-board-v1.js");
+
+test("layout includes each image within the available area", () => {
+  for (const [width, height] of [[1340, 2100], [2380, 1250]]) {
+    for (const count of [1, 2, 3, 4, 5, 7, 10, 19, 30, 80]) {
+      const cells = board.layout(count, width, height, 16);
+      assert.equal(cells.length, count);
+      for (const cell of cells) {
+        assert.ok(cell.w > 0 && cell.h > 0);
+        assert.ok(cell.x >= 0 && cell.y >= 0);
+        assert.ok(cell.x + cell.w <= width + 0.001);
+        assert.ok(cell.y + cell.h <= height + 0.001);
+      }
+      for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) {
+        const a = cells[i], b = cells[j];
+        assert.ok(a.x + a.w <= b.x + .001 || b.x + b.w <= a.x + .001 ||
+          a.y + a.h <= b.y + .001 || b.y + b.h <= a.y + .001);
+      }
+    }
+  }
+  assert.deepEqual(board.layout(0, 100, 100, 5), []);
+});
+
+test("export draws every image at wallpaper dimensions", () => {
+  const calls = [];
+  const ctx = {
+    createLinearGradient: () => ({ addColorStop() {} }),
+    fillRect() {}, fillText() {}, save() {}, beginPath() {}, roundRect() {},
+    clip() {}, restore() {}, drawImage(...args) { calls.push(args); }
+  };
+  const canvas = { getContext: () => ctx };
+  const images = Array.from({ length: 5 }, () => ({ naturalWidth: 1200, naturalHeight: 800 }));
+  board.draw(canvas, images, { orientation: "portrait", theme: "night", title: "Mis sueños" });
+  assert.deepEqual([canvas.width, canvas.height], [1440, 2560]);
+  assert.equal(calls.length, 5);
+  for (const [image, sx, sy, sw, sh] of calls) {
+    assert.ok(sx >= 0 && sy >= 0 && sw > 0 && sh > 0);
+    assert.ok(sx + sw <= image.naturalWidth + .001);
+    assert.ok(sy + sh <= image.naturalHeight + .001);
+  }
+  board.draw(canvas, images, { orientation: "landscape", theme: "sand", title: "" });
+  assert.deepEqual([canvas.width, canvas.height], [2560, 1440]);
+  assert.equal(calls.length, 10);
+  board.draw(canvas, images, { orientation: "portrait", fit: "contain" });
+  assert.equal(calls.length, 15);
+  assert.equal(calls[10].length, 5);
+  assert.ok(Math.abs(calls[10][3] / calls[10][4] - 1.5) < .001);
+});
+
+test("local writes are ordered, copied, and separated by account", async () => {
+  const records = new Map();
+  const db = {
+    close() {}, createObjectStore() {},
+    transaction() {
+      const tx = { objectStore: () => ({
+        put(value, id) {
+          queueMicrotask(() => { records.set(id, structuredClone(value)); tx.oncomplete?.(); });
+        },
+        get(id) {
+          const req = {};
+          queueMicrotask(() => { req.result = records.get(id); tx.oncomplete?.(); });
+          return req;
+        }
+      }) };
+      return tx;
+    }
+  };
+  global.indexedDB = { open() {
+    const request = { result: db };
+    queueMicrotask(() => { request.onupgradeneeded?.(); request.onsuccess?.(); });
+    return request;
+  } };
+  const dreams = [{ text: "Viaje", photo: "data:image/jpeg;base64,abc" }];
+  const first = board.save("one", dreams);
+  dreams[0].text = "Casa";
+  const second = board.save("one", dreams);
+  const third = board.save("two", [{ text: "Heladera", photo: "" }]);
+  dreams[0].text = "Cambio posterior";
+  const read = board.load("one");
+  await Promise.all([first, second, third]);
+  assert.equal((await read)[0].text, "Casa");
+  assert.equal((await board.load("two"))[0].text, "Heladera");
+  assert.deepEqual(await board.load("unknown"), []);
+  delete global.indexedDB;
+});
