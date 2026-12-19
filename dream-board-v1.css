@@ -148,3 +148,84 @@
 #nuDreams .nu-dream-saved-view span { overflow-wrap: anywhere; font-size: 14px; font-weight: 600; }
 #nuDreams .nu-dream-saved-card > button:last-child { min-height: 38px; font-size: 13px; }
 .nu-dream-saved-full { display: block; max-width: 100%; width: auto; max-height: 64dvh; margin: 16px auto; border-radius: 12px; }
+
+/* The board puts the wallpaper preview first. */
+#app #nuDreams .nu-dream-studio {
+  overflow: hidden;
+  margin: 0 0 22px;
+  border: 1px solid #cdd9e4;
+  border-radius: 25px;
+  background: #f9f8f3;
+  color: #26394d;
+  box-shadow: 0 8px 24px #344c6520;
+}
+#app #nuDreams .nu-dream-studio-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(230px, 68vw, 360px);
+  padding: 12px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 88% 10%, #f4d6a9 0, transparent 46%),
+    linear-gradient(135deg, #d8e6f4, #aebfd5 65%, #e3d4bd);
+}
+#app #nuDreams .nu-dream-studio-preview {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 11px;
+  background: white;
+  box-shadow: 0 9px 25px #23384c55;
+}
+#app #nuDreams .nu-dream-studio-tile { position: absolute; overflow: hidden; }
+#app #nuDreams .nu-dream-studio-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#app #nuDreams .nu-dream-studio-example {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #ffffff55, transparent 65%), var(--sample);
+  color: #344a5d;
+}
+#app #nuDreams .nu-dream-studio-example svg { width: 38%; max-width: 37px; height: auto; opacity: .7; }
+#app #nuDreams .nu-dream-studio-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 9px;
+  border: 1px solid #ffffffb0;
+  border-radius: 999px;
+  background: #f9f8f0bf;
+  color: #344a5d;
+  font-size: 11px;
+  font-weight: 600;
+}
+#app #nuDreams .nu-dream-studio-copy { display: grid; gap: 8px; padding: 18px; }
+#app #nuDreams .nu-dream-studio-kicker { color: #536b80; font-size: 12px; font-weight: 600; }
+#app #nuDreams .nu-dream-studio-copy h2 { margin: 0; color: #26394d; font-size: 25px!important; line-height: 1.1; }
+#app #nuDreams .nu-dream-studio-copy p { margin: 0; color: #46596a; font-size: 14px; line-height: 1.4; }
+#app #nuDreams .nu-dream-studio .v15-dream-board-actions { margin-top: 4px; }
+#app #nuDreams .nu-dream-studio .v15-dream-board-actions button:first-child {
+  background: #253d55!important; color: #fff!important; border-color: #253d55!important;
+}
+#app #nuDreams .nu-dream-studio #nuDreamMessage:empty { display: none; }
+#app #nuDreams .nu-dream-saved[hidden] { display: none!important; }
+#app #nuDreams .v15-dream-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#app #nuDreams .v15-dream-grid>.v15-note { padding: 9px; gap: 7px; min-height: 0; }
+#app #nuDreams .v15-note>img { aspect-ratio: 1 / 1; border-radius: 12px; }
+#app #nuDreams .v15-note textarea { min-height: 48px; height: 58px; font-size: 14px!important; }
+#app #nuDreams .v15-newdream { min-height: 110px; }
+#app #nuDreams .v15-travel { margin: 22px 0 0; }
+.nu-dream-layout-label { margin: 12px 0 6px; font-size: 13px; font-weight: 600; }
+.nu-dream-layout-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.nu-dream-layout-options button {
+  display: grid; justify-items: center; gap: 6px; padding: 9px 4px!important;
+  border: 1px solid #c7d2da!important; border-radius: 14px!important;
+  background: #fffaf3!important; color: #25384b!important; font-size: 12px; cursor: pointer;
+}
+.nu-dream-layout-options button[aria-pressed="true"] { border: 2px solid #476a89!important; background: #e1eaf2!important; }
+.nu-dream-layout-mini { position: relative; display: block; width: 30px; height: 45px; background: #fff; border-radius: 3px; overflow: hidden; }
+.nu-dream-layout-mini i { position: absolute; background: #8ea8bd; }
+.nu-dream-layout-mini i:nth-child(even) { background: #b6c6d2; }
+.nu-dream-show-title { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 14px; }
+.nu-dream-wall-preview canvas { border-radius: 0; height: min(38dvh, 420px); }
+.nu-dream-wall-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }

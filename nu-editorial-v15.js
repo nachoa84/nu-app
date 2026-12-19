@@ -30,8 +30,10 @@ let dreamReady=false,dreamCanSave=false,dreamStorage="loading",dreamOwnerId=null
 let savedDreamWalls=[],wallReady=false,wallCanSave=false,wallBusy=false;
 function renderSavedDreamWalls(){
  const container=$("nuSavedDreamWalls");if(!container)return;
- if(!wallReady){container.textContent="Cargando fondos guardados…";return}
+ container.hidden=false;
+ if(!wallReady){container.hidden=true;return}
  if(!wallCanSave){container.textContent="El guardado local de fondos no está disponible en este dispositivo.";return}
+ if(!savedDreamWalls.length){container.hidden=true;return}
  window.NuDreamBoard.mountSaved(container,savedDreamWalls,deleteSavedDreamWall);
 }
 function loadSavedDreamWalls(generation){
@@ -402,11 +404,14 @@ function video(i){if(!actionOpen(day,i)){detail();return}guidedTask={day,index:i
 function dreams(){
  checkOwner();
  const root=$("nuDreams"),photos=data.dreams.filter(n=>n.photo).length;
- const tools='<section class="v15-dream-board-tools" data-dream-board-map><h3>Mi fondo de pantalla</h3><p>Juntá las fotos de tus sueños en un collage y guardalo como fondo.</p>'+
-  (dreamReady?'<div class="v15-dream-board-actions"><button type="button" data-v15="dreamphotos">'+icon("image")+' Agregar fotos</button><button type="button" data-v15="dreamwall" '+(photos?"":"disabled")+'>'+icon("layers")+' Crear fondo</button></div><small id="nuDreamStorage" class="v15-dream-board-storage" role="status">'+(dreamStorage==="device"?"Guardado en este dispositivo.":"No se pudo guardar en este dispositivo. El mapa sigue disponible durante esta sesión.")+'</small>':'<p role="status">Cargando tu mapa…</p>')+
-  '<p id="nuDreamMessage" role="status"></p></section>';
- root.innerHTML='<div class="v15-top"><h1>Mapa de sueños.</h1>'+(dreamReady?round("adddream","plus","Agregar sueño"):"")+'</div><button class="v15-travel" data-v15="travel"><span>Nu Skin</span>'+icon("spark")+'<h2>Viaje de Éxito.</h2>'+arrow()+'</button><h2 class="v15-heading">Mis sueños</h2>'+tools+'<section class="nu-dream-saved" id="nuSavedDreamWalls" aria-label="Mis fondos guardados"></section>'+
-  (dreamReady?'<div class="v15-dream-grid">'+data.dreams.map((n,i)=>'<article class="v15-note" style="--card:'+colors[i%6]+'">'+(n.photo?'<img src="'+esc(n.photo)+'" alt="Mi sueño">':"")+'<textarea data-v15-dream="'+i+'" aria-label="Mi sueño" placeholder="Mi sueño…">'+esc(n.text)+'</textarea><footer>'+round("photo:d"+i,"image",n.photo?"Cambiar imagen":"Agregar imagen",true)+round("deletedream:"+i,"trash","Eliminar sueño",true)+'</footer></article>').join("")+'<button class="v15-newdream" data-v15="adddream">'+icon("plus")+'Nuevo sueño</button></div>':"");
+ const tools='<section class="nu-dream-studio" data-dream-board-map><div class="nu-dream-studio-stage"><div class="nu-dream-studio-preview" id="nuDreamStudioPreview"></div><span class="nu-dream-studio-badge">Vista previa</span></div>'+
+  '<div class="nu-dream-studio-copy"><span class="nu-dream-studio-kicker">Tu fondo de pantalla</span><h2>Visualizá tus sueños.</h2><p>Elegí fotos y armá un mosaico para tu pantalla.</p>'+
+  (dreamReady?'<div class="v15-dream-board-actions"><button type="button" data-v15="'+(photos?"dreamwall":"dreamphotos")+'">'+icon(photos?"layers":"image")+(photos?' Diseñar fondo':' Agregar fotos')+'</button>'+(photos?'<button type="button" data-v15="dreamphotos">'+icon("plus")+' Agregar</button>':"")+'</div><small id="nuDreamStorage" class="v15-dream-board-storage" role="status">'+(dreamStorage==="device"?"Guardado en este dispositivo.":"El mapa está disponible durante esta sesión.")+'</small>':'<p role="status">Cargando tu mapa…</p>')+
+  '<p id="nuDreamMessage" role="status"></p></div></section>';
+ root.innerHTML='<div class="v15-top"><h1>Mapa de sueños.</h1>'+(dreamReady?round("adddream","plus","Agregar sueño"):"")+'</div>'+tools+'<section class="nu-dream-saved" id="nuSavedDreamWalls" aria-label="Mis fondos guardados"></section><h2 class="v15-heading">Mis sueños</h2>'+
+  (dreamReady?'<div class="v15-dream-grid">'+data.dreams.map((n,i)=>'<article class="v15-note" style="--card:'+colors[i%6]+'">'+(n.photo?'<img src="'+esc(n.photo)+'" alt="Mi sueño">':"")+'<textarea data-v15-dream="'+i+'" aria-label="Mi sueño" placeholder="Mi sueño…">'+esc(n.text)+'</textarea><footer>'+round("photo:d"+i,"image",n.photo?"Cambiar imagen":"Agregar imagen",true)+round("deletedream:"+i,"trash","Eliminar sueño",true)+'</footer></article>').join("")+'<button class="v15-newdream" data-v15="adddream">'+icon("plus")+'Nuevo sueño</button></div>':"")+
+  '<button class="v15-travel" data-v15="travel"><span>Nu Skin</span>'+icon("spark")+'<h2>Viaje de Éxito.</h2>'+arrow()+'</button>';
+ window.NuDreamBoard?.mountBoardPreview($("nuDreamStudioPreview"),data.dreams);
  renderSavedDreamWalls();
 }
 function travelMedia(){

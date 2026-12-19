@@ -127,19 +127,73 @@
     return cells;
   }
 
+  // Edge-to-edge layouts. Each row is [height, relative column widths].
+  function wallLayout(count, width, height, gap, style = "mosaic") {
+    if (!Number.isInteger(count) || count < 1 || width <= 0 || height <= 0) return [];
+    if (count === 1) return [{ x: 0, y: 0, w: width, h: height }];
+    if (style === "grid") return layout(count, width, height, gap);
+    const landscape = width > height;
+    const baseWidth = landscape ? height : width, baseHeight = landscape ? width : height;
+    const patterns = {
+      2: [[.57, [1]], [.43, [1]]],
+      3: [[.55, [.72, .28]], [.45, [1]]],
+      4: [[.52, [.72, .28]], [.48, [.58, .42]]],
+      5: [[.48, [.72, .28]], [.27, [.58, .42]], [.25, [1]]],
+      6: [[.48, [.72, .28]], [.26, [.58, .42]], [.26, [.72, .28]]],
+      7: [[.43, [.70, .30]], [.29, [.58, .42]], [.28, [1, 1, 1]]],
+      8: [[.43, [.70, .30]], [.29, [1, 1, 1]], [.28, [1, 1, 1]]]
+    };
+    let rows = patterns[count];
+    if (style === "feature") {
+      const rest = layout(count - 1, baseWidth, baseHeight * .45, 0);
+      const raw = [{ x: 0, y: 0, w: baseWidth, h: baseHeight * .55 },
+        ...rest.map(c => ({ ...c, y: c.y + baseHeight * .55 }))];
+      return insetCells(raw, baseWidth, baseHeight, gap, landscape);
+    }
+    if (!rows) {
+      const rowCount = Math.ceil(count / (count > 18 ? 4 : 3));
+      rows = Array.from({ length: rowCount }, (_, i) => [
+        1 / rowCount, Array(Math.floor(count / rowCount) + (i < count % rowCount ? 1 : 0)).fill(1)
+      ]);
+    }
+    const cells = [];
+    let y = 0;
+    for (const [fraction, weights] of rows) {
+      const h = fraction * baseHeight, total = weights.reduce((a, b) => a + b, 0);
+      let x = 0;
+      for (const weight of weights) {
+        const w = baseWidth * weight / total;
+        cells.push({ x, y, w, h }); x += w;
+      }
+      y += h;
+    }
+    return insetCells(cells, baseWidth, baseHeight, gap, landscape);
+  }
+  function insetCells(cells, width, height, gap, transpose) {
+    return cells.map(c => {
+      const left = c.x > .001 ? gap / 2 : 0, top = c.y > .001 ? gap / 2 : 0;
+      const right = c.x + c.w < width - .001 ? gap / 2 : 0;
+      const bottom = c.y + c.h < height - .001 ? gap / 2 : 0;
+      const cell = { x: c.x + left, y: c.y + top, w: Math.max(0, c.w - left - right), h: Math.max(0, c.h - top - bottom) };
+      return transpose ? { x: cell.y, y: cell.x, w: cell.h, h: cell.w } : cell;
+    });
+  }
+
   function drawTile(ctx, image, x, y, w, h, radius, fit) {
     ctx.save();
-    ctx.beginPath();
     const r = Math.min(radius, w / 2, h / 2);
-    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
-    else {
-      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    if (r > 0) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+      else {
+        ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+      }
+      ctx.clip();
     }
-    ctx.clip();
     if (fit === "contain") {
       ctx.fillStyle = "#87939e";
       ctx.fillRect(x, y, w, h);
@@ -160,32 +214,59 @@
     const w = portrait ? 1440 : 2560, h = portrait ? 2560 : 1440;
     canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext("2d");
-    const light = options.theme === "sand";
-    const gradient = ctx.createLinearGradient(0, 0, w, h);
-    gradient.addColorStop(0, light ? "#f4e8d6" : "#182d42");
-    gradient.addColorStop(1, light ? "#d4bca4" : "#35465b");
-    ctx.fillStyle = gradient; ctx.fillRect(0, 0, w, h);
-    const margin = Math.round(w * 0.035), gap = Math.round(w * 0.012);
-    // Leave space for the clock and icons on a phone's lock screen.
-    const top = portrait ? Math.round(h * 0.15) : Math.round(h * 0.045);
-    const bottom = Math.round(h * 0.045);
+    ctx.fillStyle = options.theme === "dark" ? "#243447" : "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    const gap = Math.round(Math.min(w, h) * 0.006);
     const title = String(options.title || "").trim();
-    const titleSpace = title ? Math.round(w * 0.095) : 0;
-    if (title) {
-      ctx.fillStyle = light ? "#49382e" : "#f8f4ed";
-      ctx.font = "600 " + Math.round(w * 0.047) + "px system-ui, sans-serif";
-      ctx.textBaseline = "middle";
-      ctx.fillText(title, margin, top + titleSpace / 2, w - margin * 2);
+    const cells = wallLayout(images.length, w, h, gap, options.layout);
+    cells.forEach((cell, i) => drawTile(ctx, images[i], cell.x, cell.y, cell.w, cell.h, 0, options.fit));
+    if (options.showTitle && title) {
+      const pad = Math.round(Math.min(w, h) * .035);
+      ctx.fillStyle = "#142336b8"; ctx.fillRect(0, h - pad * 3, w, pad * 3);
+      ctx.fillStyle = "#ffffff"; ctx.font = "600 " + Math.round(pad * 1.1) + "px system-ui, sans-serif";
+      ctx.textBaseline = "middle"; ctx.fillText(title, pad, h - pad * 1.5, w - pad * 2);
     }
-    const cells = layout(images.length, w - margin * 2, h - top - titleSpace - bottom, gap);
-    cells.forEach((cell, i) => drawTile(ctx, images[i], margin + cell.x,
-      top + titleSpace + cell.y, cell.w, cell.h, Math.round(w * 0.014), options.fit));
   }
 
   function downloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  const sampleGlyphs = [
+    '<path d="m3 14 8-3 5-8 2 1-2 8 5 2v2l-6-1-4 5-2-1 2-5-8 2z"/>',
+    '<path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M15 8c-5-3-8 3-3 4s3 7-3 4M12 5v14"/>',
+    '<path d="m4 15 2-6h12l2 6M3 15h18v4H3zM6 19v2m12-2v2M7 16h2m6 0h2"/>',
+    '<path d="m2 20 7-11 4 5 3-4 6 10z"/><circle cx="16" cy="6" r="2"/>',
+    '<path d="M12 21 4 13C-1 7 7 2 12 8c5-6 13-1 8 5z"/>'
+  ];
+  function mountBoardPreview(container, items) {
+    if (!container) return;
+    container.replaceChildren();
+    const photos = items.filter(item => item.photo), example = !photos.length;
+    const tiles = example ? sampleGlyphs : photos.map(item => item.photo);
+    const cells = wallLayout(tiles.length, 180, 320, 1.2, "mosaic");
+    cells.forEach((cell, i) => {
+      const tile = document.createElement("div");
+      tile.className = "nu-dream-studio-tile" + (example ? " nu-dream-studio-example" : "");
+      Object.assign(tile.style, {
+        left: cell.x / 180 * 100 + "%", top: cell.y / 320 * 100 + "%",
+        width: cell.w / 180 * 100 + "%", height: cell.h / 320 * 100 + "%"
+      });
+      if (example) {
+        tile.style.setProperty("--sample", ["#c1d6e4","#efd5aa","#d5c6dd","#b9d3c6","#d9bda9","#e5c8c4"][i]);
+        tile.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + sampleGlyphs[i] + '</svg>';
+      } else {
+        const image = document.createElement("img"); image.src = tiles[i]; image.alt = ""; tile.append(image);
+      }
+      container.append(tile);
+    });
+    container.setAttribute("aria-label", example ? "Ejemplo ilustrado de un mosaico" : "Vista previa de tus fotos");
+    container.setAttribute("role", "img");
+    const badge = container.parentElement?.querySelector(".nu-dream-studio-badge");
+    if (badge) badge.textContent = example ? "Ejemplo" : "Vista previa";
   }
 
   let galleryUrls = [];
@@ -247,13 +328,15 @@
     dialog.className = "nu-dream-wall";
     dialog.setAttribute("aria-labelledby", "nuDreamWallTitle");
     dialog.innerHTML = '<div class="nu-dream-wall-head"><div><small>Mapa de sueños</small><h2 id="nuDreamWallTitle">Mi fondo de pantalla</h2></div><button type="button" data-wall="close" aria-label="Cerrar">×</button></div>' +
-      '<p>Elegí tus imágenes y revisá cómo queda el collage.</p>' +
-      '<div class="nu-dream-wall-options"><label>Formato<select data-wall-input="orientation"><option value="portrait">Vertical · celular</option><option value="landscape">Horizontal · computadora</option></select></label>' +
-      '<label>Color de fondo<select data-wall-input="theme"><option value="night">Azul</option><option value="sand">Arena</option></select></label>' +
-      '<label>Encuadre<select data-wall-input="fit"><option value="fill">Rellenar</option><option value="contain">Imagen completa</option></select></label></div>' +
-      '<label class="nu-dream-wall-label">Título opcional<input data-wall-input="title" maxlength="60" value="Mis sueños"></label>' +
       '<div class="nu-dream-wall-preview"><canvas aria-label="Vista previa del fondo"></canvas></div>' +
+      '<div class="nu-dream-layout-label">Diseño</div><div class="nu-dream-layout-options" data-wall-layout-options></div>' +
+      '<div class="nu-dream-wall-options"><label>Formato<select data-wall-input="orientation"><option value="portrait">Vertical · celular</option><option value="landscape">Horizontal · computadora</option></select></label></div>' +
       '<details class="nu-dream-wall-list"><summary>Elegir y ordenar imágenes</summary><div data-wall-list></div></details>' +
+      '<details><summary>Ajustes del fondo</summary><div class="nu-dream-wall-options">' +
+      '<label>Color de separación<select data-wall-input="theme"><option value="white">Blanco</option><option value="dark">Oscuro</option></select></label>' +
+      '<label>Encuadre<select data-wall-input="fit"><option value="fill">Rellenar</option><option value="contain">Imagen completa</option></select></label></div>' +
+      '<label class="nu-dream-wall-label">Nombre del fondo<input data-wall-input="title" maxlength="60" value="Mis sueños"></label>' +
+      '<label class="nu-dream-show-title"><input type="checkbox" data-wall-input="showTitle"> Mostrar nombre sobre la imagen</label></details>' +
       '<div class="nu-dream-wall-actions"><button type="button" data-wall="save" disabled>Guardar en mi mapa</button><button type="button" data-wall="share" hidden>Compartir / guardar</button><button type="button" data-wall="download" disabled>Descargar imagen</button></div>' +
       '<p class="nu-dream-wall-status" role="status"></p><details><summary>Cómo ponerlo de fondo</summary><p>En iPhone, guardá la imagen desde Compartir y elegila en Ajustes → Fondo de pantalla. En Android, abrila en Fotos y elegí Establecer como fondo. En una computadora, abrí la imagen descargada y elegila como fondo del escritorio.</p></details>';
     document.body.append(dialog);
@@ -263,7 +346,7 @@
     const share = dialog.querySelector('[data-wall="share"]');
     const saveButton = dialog.querySelector('[data-wall="save"]');
     const entries = items.map((item, i) => ({ photo: item.photo, text: item.text, id: i, selected: true }));
-    const options = { orientation: "portrait", theme: "night", fit: "fill", title: "Mis sueños" };
+    const options = { orientation: "portrait", theme: "white", fit: "fill", title: "Mis sueños", showTitle: false, layout: "mosaic" };
     const cache = new Map();
     let generation = 0, blob = null, timer = null, closed = false;
     function imageFor(entry) {
@@ -276,6 +359,27 @@
       return cache.get(entry.id);
     }
     function filename() { return "mapa-de-suenos-" + (options.orientation === "portrait" ? "vertical" : "horizontal") + ".jpg"; }
+    function renderLayouts() {
+      const holder = dialog.querySelector("[data-wall-layout-options]");
+      for (const [style, label] of [["mosaic","Mosaico"],["grid","Cuadrícula"],["feature","Principal"]]) {
+        const button = document.createElement("button"); button.type = "button";
+        button.dataset.wallLayout = style; button.setAttribute("aria-pressed", String(style === options.layout));
+        const mini = document.createElement("span"); mini.className = "nu-dream-layout-mini"; mini.setAttribute("aria-hidden","true");
+        for (const cell of wallLayout(6, 60, 90, 1.4, style)) {
+          const tile = document.createElement("i");
+          Object.assign(tile.style, {left:cell.x/60*100+"%",top:cell.y/90*100+"%",width:cell.w/60*100+"%",height:cell.h/90*100+"%"});
+          mini.append(tile);
+        }
+        const text = document.createElement("span"); text.textContent = label;
+        button.append(mini, text);
+        button.addEventListener("click", () => {
+          options.layout = style;
+          holder.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.wallLayout === style)));
+          schedule();
+        });
+        holder.append(button);
+      }
+    }
     function renderList() {
       const list = dialog.querySelector("[data-wall-list]");
       list.replaceChildren();
@@ -333,12 +437,13 @@
     }
     dialog.addEventListener("input", e => {
       const key = e.target.dataset.wallInput;
-      if (key && Object.hasOwn(options, key)) { options[key] = e.target.value; schedule(); }
+      if (key && Object.hasOwn(options, key)) { options[key] = e.target.type === "checkbox" ? e.target.checked : e.target.value; schedule(); }
     });
     dialog.addEventListener("change", e => {
       const key = e.target.dataset.wallInput;
-      if (key && Object.hasOwn(options, key) && options[key] !== e.target.value) {
-        options[key] = e.target.value; schedule();
+      const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+      if (key && Object.hasOwn(options, key) && options[key] !== value) {
+        options[key] = value; schedule();
       }
     });
     dialog.addEventListener("click", async e => {
@@ -376,8 +481,8 @@
       closed = true; clearTimeout(timer); dialog.remove();
       document.querySelector('[data-v15="dreamwall"]')?.focus({ preventScroll: true });
     }, { once: true });
-    renderList(); dialog.showModal(); schedule();
+    renderLayouts(); renderList(); dialog.showModal(); schedule();
   }
 
-  return { load, save, loadWallpapers, saveWallpapers, readImage, layout, draw, open, mountSaved, clearGallery };
+  return { load, save, loadWallpapers, saveWallpapers, readImage, layout, wallLayout, draw, open, mountSaved, mountBoardPreview, clearGallery };
 });

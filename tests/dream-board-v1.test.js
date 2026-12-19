@@ -23,6 +23,28 @@ test("layout includes each image within the available area", () => {
   assert.deepEqual(board.layout(0, 100, 100, 5), []);
 });
 
+test("wallpaper layouts reach the edges and keep thin gaps", () => {
+  for (const [width, height] of [[1440, 2560], [2560, 1440], [180, 320]]) {
+    for (const style of ["mosaic", "grid", "feature"]) for (const count of [1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 24]) {
+      const cells = board.wallLayout(count, width, height, 1, style);
+      assert.equal(cells.length, count);
+      assert.ok(cells.some(c => c.x === 0));
+      assert.ok(cells.some(c => c.y === 0));
+      assert.ok(cells.some(c => Math.abs(c.x + c.w - width) < .001));
+      assert.ok(cells.some(c => Math.abs(c.y + c.h - height) < .001));
+      for (let i = 0; i < cells.length; i++) {
+        const a = cells[i];
+        assert.ok(a.w > 0 && a.h > 0 && a.x >= 0 && a.y >= 0);
+        assert.ok(a.x + a.w <= width + .001 && a.y + a.h <= height + .001);
+        for (const b of cells.slice(i + 1)) {
+          assert.ok(a.x + a.w <= b.x + .001 || b.x + b.w <= a.x + .001 ||
+            a.y + a.h <= b.y + .001 || b.y + b.h <= a.y + .001);
+        }
+      }
+    }
+  }
+});
+
 test("export draws every image at wallpaper dimensions", () => {
   const calls = [];
   const ctx = {
