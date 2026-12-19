@@ -298,43 +298,21 @@ function shareControls(id){
 function assistance(back="journey"){
  $("nuJourney").innerHTML=top("Consultas",back)+'<h1>Asesoramiento y ventas.</h1><p class="v15-assist-intro">Elegí una situación, adaptá el mensaje a la persona y compartilo. Usá información y precios vigentes del producto.</p>'+saleTexts.map(([title,msg],i)=>{const id="v15Sale"+i;return '<details class="v15-message-card" style="--msg-color:'+colors[i%6]+'"><summary>'+esc(title)+'<span>'+icon("arrow")+'</span></summary><textarea id="'+id+'" aria-label="'+esc(title)+'" rows="5" data-v15-field="sale'+i+'">'+esc(data.fields["sale"+i]??msg)+'</textarea>'+shareControls(id)+'</details>'}).join("")+'<h2 class="v15-heading">Profundizá.</h2>'+assistResources.map(([t,url])=>'<a class="v15-resource-link" href="'+url+'" target="_blank" rel="noopener noreferrer">'+esc(t)+arrow()+'</a>').join("");window.scrollTo?.({top:0,behavior:"auto"});
 }
-function sponsorDayLabel(value){
- const parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value||"");
- if(!parts)return "";
- const date=new Date(Number(parts[1]),Number(parts[2])-1,Number(parts[3]),12);
- return new Intl.DateTimeFormat("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(date).replace(",","");
-}
-const invitationDayLabel=value=>sponsorDayLabel(value)||"[día de invitaciones]";
-function presentationQuestion(value){
- const label=sponsorDayLabel(value);
- return label?"¿Podemos coordinar una posible presentación para el "+label+"?":"¿Qué día te queda bien para una posible presentación?";
-}
-function sponsorMessage(invitationDate,presentationDate){
- return "¡Hola! Ya tengo lista mi historia. ¿Me ayudás a preparar mis primeras invitaciones? Puedo invitar el "+invitationDayLabel(invitationDate)+". "+presentationQuestion(presentationDate);
-}
-function sponsorReady(message){return Boolean(message?.trim()&&!message.includes("[día de invitaciones]"))}
+const sponsorMessage="¡Hola! Ya tengo lista mi historia. ¿Me ayudás a preparar mis primeras invitaciones? Me gustaría coordinar con vos cuándo invitar y cuándo podríamos hacer las presentaciones. ¿Cuándo tenés un ratito para hablar?";
+function sponsorReady(message){return Boolean(message?.trim())}
 function sponsorEntry(){
  return '<article class="v15-sponsor-entry"><div><strong>Coordiná con tu patrocinadora</strong><small>Prepará tus invitaciones y presentaciones</small></div>'+round("sponsor","arrow","Abrir coordinación con tu patrocinadora",true)+'</article>';
 }
 function sponsor(){
  if(day!==1||!dayOpen(day)){detail();return}
- const id="v15SponsorMessage",inviteDate=data.fields.sponsorInviteDate||"",presentationDate=data.fields.sponsorDate||"";
- const message=data.fields.sponsorMessage??sponsorMessage(inviteDate,presentationDate);
+ const id="v15SponsorMessage",message=data.fields.sponsorMessage??sponsorMessage;
  const share=round("sharetext:"+id,"whatsapp","Compartir por WhatsApp",true);
- $("nuJourney").innerHTML=top("Coordinación","detail")+'<div class="v15-sponsor-intro"><h1>Coordiná con tu patrocinadora.</h1><p>Con tu historia lista, tu patrocinadora puede ayudarte a preparar las primeras invitaciones y presentar la oportunidad a tus contactos.</p><p>Acuerden qué días podés invitar y cuándo podrían hacer una presentación. Así sabés cuándo contar con su acompañamiento.</p></div><article class="v15-write v15-report-write v15-invite-sponsor"><h2>Prepará tu mensaje</h2><div class="v15-sponsor-dates"><label class="v15-sponsor-date">Día para invitar<input type="date" data-v15-field="sponsorInviteDate" value="'+esc(inviteDate)+'"></label><label class="v15-sponsor-date">Posible presentación <small>Opcional</small><input type="date" data-v15-field="sponsorDate" value="'+esc(presentationDate)+'"></label></div><textarea id="'+id+'" data-v15-field="sponsorMessage" data-invite-day="'+esc(invitationDayLabel(inviteDate))+'" data-presentation-question="'+esc(presentationQuestion(presentationDate))+'" aria-label="Mensaje a mi patrocinadora" rows="5">'+esc(message)+'</textarea><div class="v15-share-controls v15-sponsor-controls"><div class="v15-sponsor-control">'+(sponsorReady(message)?share:share.replace("<button ","<button disabled "))+'<span>WhatsApp</span></div><div class="v15-sponsor-control">'+round("copytext:"+id,"copy","Copiar mensaje",true)+'<span>Copiar</span></div><span class="v15-copy-status" role="status"></span></div></article>';
+ $("nuJourney").innerHTML=top("Coordinación","detail")+'<div class="v15-sponsor-intro"><h1>Coordiná con tu patrocinadora.</h1><p>Con tu historia lista, tu patrocinadora puede ayudarte a preparar las primeras invitaciones y presentar la oportunidad a tus contactos.</p><p>Escribile para coordinar cuándo invitar y cuándo podrían hacer una presentación.</p></div><article class="v15-write v15-report-write v15-invite-sponsor"><h2>Mensaje a mi patrocinadora</h2><textarea id="'+id+'" data-v15-field="sponsorMessage" aria-label="Mensaje a mi patrocinadora" rows="5">'+esc(message)+'</textarea><div class="v15-share-controls v15-sponsor-controls"><div class="v15-sponsor-control">'+(sponsorReady(message)?share:share.replace("<button ","<button disabled "))+'<span>WhatsApp</span></div><div class="v15-sponsor-control">'+round("copytext:"+id,"copy","Copiar mensaje",true)+'<span>Copiar</span></div><span class="v15-copy-status" role="status"></span></div></article>';
  window.scrollTo?.({top:0,behavior:"auto"});
 }
-function updateSponsorMessage(field){
- const message=$("v15SponsorMessage");if(!message)return;
- if(field==="sponsorInviteDate"||field==="sponsorDate"){
-  const invite=invitationDayLabel(data.fields.sponsorInviteDate),question=presentationQuestion(data.fields.sponsorDate);
-  if(field==="sponsorInviteDate")message.value=message.value.replace(message.dataset.inviteDay||"[día de invitaciones]",invite);
-  else message.value=message.value.replace(message.dataset.presentationQuestion||presentationQuestion(""),question);
-  message.dataset.inviteDay=invite;message.dataset.presentationQuestion=question;
-  data.fields.sponsorMessage=message.value;
- }
- const share=document.querySelector('[data-v15="sharetext:v15SponsorMessage"]');
- if(share)share.disabled=!sponsorReady(message.value);
+function updateSponsorMessage(){
+ const message=$("v15SponsorMessage"),share=document.querySelector('[data-v15="sharetext:v15SponsorMessage"]');
+ if(message&&share)share.disabled=!sponsorReady(message.value);
 }
 async function copyMessage(id,b){
  const t=$(id),status=b.closest?.(".v15-share-controls")?.querySelector(".v15-copy-status");if(!t)return;try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(t.value);if(status)status.textContent="Texto copiado."}catch{t.focus();t.select();if(status)status.textContent="Texto seleccionado. Usá Copiar en tu dispositivo."}
@@ -782,14 +760,7 @@ window.addEventListener("routine-profile-synced",()=>{home();profile();syncJourn
 window.addEventListener("online",()=>syncJourneyProgress());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncJourneyProgress()});
 document.addEventListener("input",e=>{
- const field=e.target?.dataset?.v15Field;
- if(field==="sponsorInviteDate"||field==="sponsorDate"||field==="sponsorMessage")updateSponsorMessage(field);
-});
-document.addEventListener("change",e=>{
- const field=e.target?.dataset?.v15Field;
- if(field==="sponsorInviteDate"||field==="sponsorDate"){
-  data.fields[field]=e.target.value;updateSponsorMessage(field);
- }
+ if(e.target?.dataset?.v15Field==="sponsorMessage")updateSponsorMessage();
 });
 home();journey();dreams();profile();syncJourneyProgress();
 })();
