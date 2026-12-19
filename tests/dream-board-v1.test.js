@@ -56,11 +56,11 @@ test("local writes are ordered, copied, and separated by account", async () => {
     transaction() {
       const tx = { objectStore: () => ({
         put(value, id) {
-          queueMicrotask(() => { records.set(id, structuredClone(value)); tx.oncomplete?.(); });
+          queueMicrotask(() => { records.set(JSON.stringify(id), structuredClone(value)); tx.oncomplete?.(); });
         },
         get(id) {
           const req = {};
-          queueMicrotask(() => { req.result = records.get(id); tx.oncomplete?.(); });
+          queueMicrotask(() => { req.result = records.get(JSON.stringify(id)); tx.oncomplete?.(); });
           return req;
         }
       }) };
@@ -77,11 +77,23 @@ test("local writes are ordered, copied, and separated by account", async () => {
   dreams[0].text = "Casa";
   const second = board.save("one", dreams);
   const third = board.save("two", [{ text: "Heladera", photo: "" }]);
+  const blob = new Blob(["collage"], { type: "image/jpeg" });
+  const walls = [{ id: "wall-1", title: "Mis sueños", orientation: "portrait", createdAt: "2026-12-18", blob }];
+  const wallWrite = board.saveWallpapers("one", walls);
+  walls[0].title = "Cambio posterior";
   dreams[0].text = "Cambio posterior";
   const read = board.load("one");
-  await Promise.all([first, second, third]);
+  const wallRead = board.loadWallpapers("one");
+  await Promise.all([first, second, third, wallWrite]);
   assert.equal((await read)[0].text, "Casa");
   assert.equal((await board.load("two"))[0].text, "Heladera");
   assert.deepEqual(await board.load("unknown"), []);
+  const saved = await wallRead;
+  assert.equal(saved[0].title, "Mis sueños");
+  assert.equal(await saved[0].blob.text(), "collage");
+  assert.deepEqual(await board.loadWallpapers("two"), []);
+  await board.saveWallpapers("one", []);
+  assert.deepEqual(await board.loadWallpapers("one"), []);
+  assert.equal((await board.load("one"))[0].text, "Casa");
   delete global.indexedDB;
 });

@@ -29,34 +29,46 @@
     return database;
   }
 
-  async function load(id) {
+  async function readRecord(key, queueKey) {
     // A user can switch accounts and return while a previous write is pending.
-    if (writes.has(id)) await writes.get(id).catch(() => {});
+    if (writes.has(queueKey)) await writes.get(queueKey).catch(() => {});
     const db = await openDatabase();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE, "readonly");
-      const request = tx.objectStore(STORE).get(id);
+      const request = tx.objectStore(STORE).get(key);
       tx.oncomplete = () => resolve(Array.isArray(request.result) ? request.result : []);
       tx.onerror = tx.onabort = () => reject(tx.error || new Error("Read failed"));
     });
   }
 
-  function save(id, dreams) {
-    // Snapshot before queuing so subsequent edits cannot change this write.
-    const snapshot = dreams.map(d => ({ text: String(d.text || ""), photo: String(d.photo || "") }));
-    const previous = writes.get(id) || Promise.resolve();
+  function writeRecord(key, queueKey, snapshot) {
+    const previous = writes.get(queueKey) || Promise.resolve();
     const next = previous.catch(() => {}).then(async () => {
       const db = await openDatabase();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE, "readwrite");
-        tx.objectStore(STORE).put(snapshot, id);
+        tx.objectStore(STORE).put(snapshot, key);
         tx.oncomplete = () => resolve(true);
         tx.onerror = tx.onabort = () => reject(tx.error || new Error("Write failed"));
       });
     });
-    writes.set(id, next);
-    next.finally(() => { if (writes.get(id) === next) writes.delete(id); }).catch(() => {});
+    writes.set(queueKey, next);
+    next.finally(() => { if (writes.get(queueKey) === next) writes.delete(queueKey); }).catch(() => {});
     return next;
+  }
+
+  function load(id) { return readRecord(id, "map:" + id); }
+  function save(id, dreams) {
+    // Snapshot before queuing so subsequent edits cannot change this write.
+    const snapshot = dreams.map(d => ({ text: String(d.text || ""), photo: String(d.photo || "") }));
+    return writeRecord(id, "map:" + id, snapshot);
+  }
+  function loadWallpapers(id) { return readRecord(["wallpapers", id], "walls:" + id); }
+  function saveWallpapers(id, wallpapers) {
+    const snapshot = wallpapers.map(w => ({
+      id: w.id, title: w.title, orientation: w.orientation, createdAt: w.createdAt, blob: w.blob
+    }));
+    return writeRecord(["wallpapers", id], "walls:" + id, snapshot);
   }
 
   function readImage(file) {
@@ -170,7 +182,62 @@
       top + titleSpace + cell.y, cell.w, cell.h, Math.round(w * 0.014), options.fit));
   }
 
-  function open(items) {
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  let galleryUrls = [];
+  function clearGallery() {
+    galleryUrls.forEach(url => URL.revokeObjectURL(url));
+    galleryUrls = [];
+  }
+  function openSaved(wall) {
+    if (document.getElementById("nuDreamSavedPreview")?.open) return;
+    const dialog = document.createElement("dialog");
+    dialog.id = "nuDreamSavedPreview"; dialog.className = "nu-dream-wall";
+    dialog.setAttribute("aria-label", "Ver fondo guardado");
+    const url = URL.createObjectURL(wall.blob);
+    const head = document.createElement("div"); head.className = "nu-dream-wall-head";
+    const title = document.createElement("h2"); title.textContent = wall.title || "Mi fondo";
+    const close = document.createElement("button"); close.type = "button"; close.textContent = "×";
+    close.setAttribute("aria-label", "Cerrar"); close.addEventListener("click", () => dialog.close());
+    head.append(title, close);
+    const preview = document.createElement("img"); preview.className = "nu-dream-saved-full";
+    preview.src = url; preview.alt = wall.title || "Fondo guardado";
+    const actions = document.createElement("div"); actions.className = "nu-dream-wall-actions";
+    const download = document.createElement("button"); download.type = "button"; download.textContent = "Descargar imagen";
+    download.addEventListener("click", () => downloadBlob(wall.blob, "mapa-de-suenos-" + (wall.orientation === "landscape" ? "horizontal" : "vertical") + ".jpg"));
+    actions.append(download); dialog.append(head, preview, actions); document.body.append(dialog);
+    dialog.addEventListener("close", () => { URL.revokeObjectURL(url); dialog.remove(); }, { once: true });
+    dialog.showModal();
+  }
+  function mountSaved(container, wallpapers, onDelete) {
+    if (!container) return;
+    clearGallery(); container.replaceChildren();
+    const heading = document.createElement("h3"); heading.textContent = "Mis fondos guardados";
+    container.append(heading);
+    if (!wallpapers.length) {
+      const empty = document.createElement("p"); empty.textContent = "Todavía no guardaste ningún fondo.";
+      container.append(empty); return;
+    }
+    const grid = document.createElement("div"); grid.className = "nu-dream-saved-grid";
+    wallpapers.forEach(wall => {
+      const card = document.createElement("article"); card.className = "nu-dream-saved-card";
+      const view = document.createElement("button"); view.type = "button"; view.className = "nu-dream-saved-view";
+      const image = document.createElement("img"), url = URL.createObjectURL(wall.blob);
+      galleryUrls.push(url); image.src = url; image.alt = "";
+      const label = document.createElement("span"); label.textContent = wall.title || "Mi fondo";
+      view.append(image, label); view.addEventListener("click", () => openSaved(wall));
+      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Eliminar";
+      remove.addEventListener("click", () => onDelete(wall.id));
+      card.append(view, remove); grid.append(card);
+    });
+    container.append(grid);
+  }
+
+  function open(items, { onSave = null } = {}) {
     if (!items.length) return;
     const old = document.getElementById("nuDreamWallpaper");
     if (old?.open) return;
@@ -187,13 +254,14 @@
       '<label class="nu-dream-wall-label">Título opcional<input data-wall-input="title" maxlength="60" value="Mis sueños"></label>' +
       '<div class="nu-dream-wall-preview"><canvas aria-label="Vista previa del fondo"></canvas></div>' +
       '<details class="nu-dream-wall-list"><summary>Elegir y ordenar imágenes</summary><div data-wall-list></div></details>' +
-      '<div class="nu-dream-wall-actions"><button type="button" data-wall="share" hidden>Compartir / guardar</button><button type="button" data-wall="download" disabled>Descargar imagen</button></div>' +
+      '<div class="nu-dream-wall-actions"><button type="button" data-wall="save" disabled>Guardar en mi mapa</button><button type="button" data-wall="share" hidden>Compartir / guardar</button><button type="button" data-wall="download" disabled>Descargar imagen</button></div>' +
       '<p class="nu-dream-wall-status" role="status"></p><details><summary>Cómo ponerlo de fondo</summary><p>En iPhone, guardá la imagen desde Compartir y elegila en Ajustes → Fondo de pantalla. En Android, abrila en Fotos y elegí Establecer como fondo. En una computadora, abrí la imagen descargada y elegila como fondo del escritorio.</p></details>';
     document.body.append(dialog);
     const canvas = dialog.querySelector("canvas");
     const status = dialog.querySelector('[role="status"]');
     const download = dialog.querySelector('[data-wall="download"]');
     const share = dialog.querySelector('[data-wall="share"]');
+    const saveButton = dialog.querySelector('[data-wall="save"]');
     const entries = items.map((item, i) => ({ photo: item.photo, text: item.text, id: i, selected: true }));
     const options = { orientation: "portrait", theme: "night", fit: "fill", title: "Mis sueños" };
     const cache = new Map();
@@ -249,7 +317,8 @@
         canvas.toBlob(result => {
           if (closed || token !== generation) return;
           if (!result) { status.textContent = "No se pudo generar la imagen."; return; }
-          blob = result; download.disabled = false; status.textContent = "Imagen lista para guardar.";
+          blob = result; download.disabled = false; saveButton.disabled = !onSave;
+          status.textContent = onSave ? "Imagen lista para guardar." : "Guardado en el mapa no disponible en este dispositivo.";
           const file = new File([blob], filename(), { type: "image/jpeg" });
           share.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
         }, "image/jpeg", 0.92);
@@ -259,7 +328,7 @@
     }
     function schedule() {
       const token = ++generation;
-      blob = null; download.disabled = true; share.hidden = true;
+      blob = null; download.disabled = true; saveButton.disabled = true; saveButton.textContent = "Guardar en mi mapa"; share.hidden = true;
       clearTimeout(timer); timer = setTimeout(() => render(token), 100);
     }
     dialog.addEventListener("input", e => {
@@ -280,10 +349,22 @@
       }
       const action = e.target.closest("[data-wall]")?.dataset.wall;
       if (action === "close") dialog.close();
+      if (action === "save" && blob && onSave && !saveButton.disabled) {
+        const currentBlob = blob, token = generation;
+        saveButton.disabled = true;
+        try {
+          await onSave({ blob: currentBlob, title: options.title.trim() || "Mi fondo", orientation: options.orientation });
+          if (!closed && token === generation) {
+            saveButton.textContent = "Guardado"; status.textContent = "Fondo guardado en Mis fondos guardados.";
+          }
+        } catch {
+          if (!closed && token === generation) {
+            saveButton.disabled = false; status.textContent = "No se pudo guardar en el mapa. Podés descargar la imagen.";
+          }
+        }
+      }
       if (action === "download" && blob) {
-        const url = URL.createObjectURL(blob), a = document.createElement("a");
-        a.href = url; a.download = filename(); document.body.append(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        downloadBlob(blob, filename());
         status.textContent = "Descarga iniciada.";
       }
       if (action === "share" && blob) {
@@ -298,5 +379,5 @@
     renderList(); dialog.showModal(); schedule();
   }
 
-  return { load, save, readImage, layout, draw, open };
+  return { load, save, loadWallpapers, saveWallpapers, readImage, layout, draw, open, mountSaved, clearGallery };
 });

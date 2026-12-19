@@ -33,7 +33,7 @@
   cursor: pointer;
 }
 #nuDreams .v15-dream-board-actions button[data-v15="dreamwall"],
-.nu-dream-wall-actions button[data-wall="download"] {
+.nu-dream-wall-actions button[data-wall="save"] {
   background: #253d55 !important;
   border-color: #253d55 !important;
   color: #fff !important;
@@ -125,3 +125,26 @@
 .nu-dream-wall-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .nu-dream-wall-status { color: #52616c; font-size: 13px; }
 .nu-dream-wall :focus-visible, #nuDreams .v15-dream-board-tools :focus-visible { outline: 3px solid #6488ab; outline-offset: 2px; }
+#nuDreams .nu-dream-saved {
+  margin: 0 0 22px;
+  padding: 18px;
+  border-radius: 24px;
+  background: #f8f6efdc;
+  color: #25384b;
+}
+#nuDreams .nu-dream-saved h3 { margin: 0 0 10px; font-size: 21px; font-weight: 600; }
+#nuDreams .nu-dream-saved p { margin: 0; font-size: 14px; }
+#nuDreams .nu-dream-saved-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#nuDreams .nu-dream-saved-card { min-width: 0; display: grid; gap: 6px; }
+#nuDreams .nu-dream-saved-card button {
+  border: 1px solid #bac8d2 !important;
+  border-radius: 14px !important;
+  background: #fffaf3 !important;
+  color: #25384b !important;
+  cursor: pointer;
+}
+#nuDreams .nu-dream-saved-view { display: grid; gap: 6px; padding: 8px !important; text-align: left; }
+#nuDreams .nu-dream-saved-view img { width: 100%; height: 145px; object-fit: contain; background: #e3e8eb; border-radius: 9px; }
+#nuDreams .nu-dream-saved-view span { overflow-wrap: anywhere; font-size: 14px; font-weight: 600; }
+#nuDreams .nu-dream-saved-card > button:last-child { min-height: 38px; font-size: 13px; }
+.nu-dream-saved-full { display: block; max-width: 100%; width: auto; max-height: 64dvh; margin: 16px auto; border-radius: 12px; }
