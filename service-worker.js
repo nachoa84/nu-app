@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v207-compact-slider";
+const CACHE="nuapp-v208-soft-glass";
 
 const CORE=[
   "./notification-visual-v1.js?v=5",
@@ -44,9 +44,9 @@ const CORE=[
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
   "./bot-content.js?v=europe-home-1",
   "./ui-core.js?v=editorial-native-v16",
-  "./nu-editorial-v15.css?v=31-compact-slider",
+  "./nu-editorial-v15.css?v=32-soft-glass",
   "./journey-slider-v1.js?v=1",
-  "./nu-editorial-v15.js?v=25-compact-slider",
+  "./nu-editorial-v15.js?v=26-soft-glass",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",

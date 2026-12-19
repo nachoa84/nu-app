@@ -8,6 +8,7 @@ const tiktokClassroom=skool; // Replace with the confirmed TikTok classroom link
 const travelVideoSource=""; // Official shared MP4 URL or local asset path, when supplied.
 const colors=["#f4d0c7","#dce9f4","#f7edbf","#dbe9df","#e6def5","#eedcc1"];
 const paths={slideLock:"M7 10V8a5 5 0 0 1 10 0v2M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3",slideUnlock:"M7 10V8a5 5 0 0 1 9.8-1.4M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3",slideChevron:"m9 6 6 6-6 6",lock:"M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3",check:"m5 12 4 4L19 6",lockOpen:"M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm3 0V7a4 4 0 0 1 7.5-2M12 14v3",arrow:"M5 12h14m-6-6 6 6-6 6",back:"m14 5-7 7 7 7",plus:"M12 5v14M5 12h14",play:"m9 5 11 7-11 7z",target:"M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-4a4 4 0 1 0 0-8 4 4 0 0 0 0 8",users:"M5 21v-2a7 7 0 0 1 14 0v2M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0",spark:"m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z",image:"M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5",trash:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",layers:"m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"};
+const journeyLockGlyph=()=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="v15-lock-shackle" d="M7 10V8a5 5 0 0 1 10 0v2"/><path d="M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3"/></svg>';
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[k]||paths.arrow)+'"/></svg>';
 const round=(a,k,label,light=false)=>'<button type="button" class="v15-round'+(light?' light':'')+'" data-v15="'+a+'" aria-label="'+label+'" title="'+label+'">'+icon(k)+'</button>';
 const arrow=()=>'<span class="v15-round light" aria-hidden="true">'+icon("arrow")+'</span>';
@@ -252,7 +253,7 @@ function tool(a){
  content+=messageExample(a);
  if(a==="sales")content+=assistEntry("sales");
  if(a==="routines")content+='<button class="v15-quick-entry" type="button" data-v15="practicecontent"><span>'+icon("layers")+'</span><div><strong>Abrir Contenido.</strong><small>Explorá tu rutina</small></div>'+arrow()+'</button>';
- if(valid)content+='<div class="v15-task-finish"><div class="v15-unlock-track" style="--slide-progress:0"><span class="v15-unlock-fill" aria-hidden="true"></span><span class="v15-unlock-arrows" aria-hidden="true">'+icon("slideChevron")+icon("slideChevron")+'</span><span class="v15-unlock-end" aria-hidden="true">'+icon("slideUnlock")+'</span><button class="v15-unlock-thumb" type="button" role="slider" data-journey-slide="'+guidedTask.index+'" aria-label="Deslizar para completar la tarea y continuar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span aria-hidden="true">'+icon("slideLock")+'</span></button></div><span class="v15-sr" role="status"></span></div>';
+ if(valid)content+='<div class="v15-task-finish"><div class="v15-unlock-track" style="--slide-progress:0"><span class="v15-unlock-fill" aria-hidden="true"></span><span class="v15-unlock-arrows" aria-hidden="true">'+icon("slideChevron")+icon("slideChevron")+'</span><span class="v15-unlock-end" aria-hidden="true">'+icon("slideUnlock")+'</span><button class="v15-unlock-thumb" type="button" role="slider" data-journey-slide="'+guidedTask.index+'" aria-label="Deslizar para completar la tarea y continuar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span aria-hidden="true">'+journeyLockGlyph()+'</span></button></div><span class="v15-sr" role="status"></span></div>';
  root.innerHTML=top(names[a]||"Mi negocio",back)+content;
  if(valid)setupJourneySliderV1(root,guidedTask.index,finishJourneyTask);
  if(a==="goal"){
@@ -267,7 +268,6 @@ function finishJourneyTask(i,button){
  button.setAttribute("aria-valuenow","100");button.disabled=true;
  const finish=button.closest(".v15-task-finish");
  const track=button.closest(".v15-unlock-track");if(track){track.classList.remove("is-dragging");track.classList.add("is-unlocked");track.style.setProperty("--slide-progress","1")}
- button.innerHTML='<span aria-hidden="true">'+icon("slideUnlock")+'</span>';
  const status=finish?.querySelector('[role="status"]');if(status)status.textContent="Tarea completada.";
  home();
  const advance=()=>{
