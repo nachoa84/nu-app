@@ -8,6 +8,22 @@
 
   const DB_NAME = "nu-app-dream-map-v1";
   const STORE = "maps";
+  const actionPaths = {
+    close:"M6 6l12 12M18 6 6 18", download:"M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4",
+    share:"M12 16V3m-5 5 5-5 5 5M5 12v9h14v-9", save:"m5 12 4 4L19 6",
+    delete:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"
+  };
+  function actionIcon(button, path, label) {
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", label);
+    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + actionPaths[path] + '"/></svg>';
+    return button;
+  }
+  function labelledAction(button, path, label) {
+    const wrapper = document.createElement("div"); wrapper.className = "nu-wall-labelled-action";
+    const text = document.createElement("span"); text.textContent = label;
+    wrapper.append(actionIcon(button, path, label), text); return wrapper;
+  }
   let database;
   const writes = new Map();
 
@@ -319,15 +335,15 @@
     const url = URL.createObjectURL(wall.blob);
     const head = document.createElement("div"); head.className = "nu-dream-wall-head";
     const title = document.createElement("h2"); title.textContent = wall.title || "Mi fondo";
-    const close = document.createElement("button"); close.type = "button"; close.textContent = "×";
-    close.setAttribute("aria-label", "Cerrar"); close.addEventListener("click", () => dialog.close());
+    const close = document.createElement("button"); close.type = "button"; actionIcon(close, "close", "Cerrar");
+    close.addEventListener("click", () => dialog.close());
     head.append(title, close);
     const preview = document.createElement("img"); preview.className = "nu-dream-saved-full";
     preview.src = url; preview.alt = wall.title || "Fondo guardado";
     const actions = document.createElement("div"); actions.className = "nu-dream-wall-actions";
-    const download = document.createElement("button"); download.type = "button"; download.textContent = "Descargar imagen";
+    const download = document.createElement("button"); download.type = "button";
     download.addEventListener("click", () => downloadBlob(wall.blob, "mapa-de-suenos-" + (wall.orientation === "landscape" ? "horizontal" : "vertical") + ".jpg"));
-    actions.append(download); dialog.append(head, preview, actions); document.body.append(dialog);
+    actions.append(labelledAction(download, "download", "Descargar imagen")); dialog.append(head, preview, actions); document.body.append(dialog);
     dialog.addEventListener("close", () => { URL.revokeObjectURL(url); dialog.remove(); }, { once: true });
     dialog.showModal();
   }
@@ -347,10 +363,10 @@
       const image = document.createElement("img"), url = URL.createObjectURL(wall.blob);
       galleryUrls.push(url); image.src = url; image.alt = "";
       const label = document.createElement("span"); label.textContent = wall.title || "Mi fondo";
-      view.append(image, label); view.addEventListener("click", () => openSaved(wall));
-      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Eliminar";
+      view.setAttribute("aria-label", "Ver " + label.textContent); view.append(image); view.addEventListener("click", () => openSaved(wall));
+      const remove = document.createElement("button"); remove.type = "button";
       remove.addEventListener("click", () => onDelete(wall.id));
-      card.append(view, remove); grid.append(card);
+      card.append(view, label, labelledAction(remove, "delete", "Eliminar")); grid.append(card);
     });
     container.append(grid);
   }
@@ -374,7 +390,7 @@
       '<label>Encuadre<select data-wall-input="fit"><option value="fill">Rellenar</option><option value="contain">Imagen completa</option></select></label></div>' +
       '<label class="nu-dream-wall-label">Nombre del fondo<input data-wall-input="title" maxlength="60" value="Mis sueños"></label>' +
       '<label class="nu-dream-show-title"><input type="checkbox" data-wall-input="showTitle"> Mostrar nombre sobre la imagen</label></details>' +
-      '<div class="nu-dream-wall-actions"><button type="button" data-wall="save" disabled>Guardar en mi mapa</button><button type="button" data-wall="share" hidden>Compartir / guardar</button><button type="button" data-wall="download" disabled>Descargar imagen</button></div>' +
+      '<div class="nu-dream-wall-actions"><div class="nu-wall-labelled-action"><button type="button" data-wall="save" disabled></button><span>Guardar en mi mapa</span></div><div class="nu-wall-labelled-action" hidden><button type="button" data-wall="share"></button><span>Compartir</span></div><div class="nu-wall-labelled-action"><button type="button" data-wall="download" disabled></button><span>Descargar imagen</span></div></div>' +
       '<p class="nu-dream-wall-status" role="status"></p><details><summary>Cómo ponerlo de fondo</summary><p>En iPhone, guardá la imagen desde Compartir y elegila en Ajustes → Fondo de pantalla. En Android, abrila en Fotos y elegí Establecer como fondo. En una computadora, abrí la imagen descargada y elegila como fondo del escritorio.</p></details>';
     document.body.append(dialog);
     const canvas = dialog.querySelector("canvas");
@@ -382,6 +398,10 @@
     const download = dialog.querySelector('[data-wall="download"]');
     const share = dialog.querySelector('[data-wall="share"]');
     const saveButton = dialog.querySelector('[data-wall="save"]');
+    actionIcon(saveButton, "save", "Guardar en mi mapa");
+    actionIcon(share, "share", "Compartir");
+    actionIcon(download, "download", "Descargar imagen");
+    actionIcon(dialog.querySelector('[data-wall="close"]'), "close", "Cerrar");
     const entries = items.map((item, i) => ({ photo: item.photo, text: item.text, id: i, selected: true }));
     const options = { orientation: "portrait", theme: "white", fit: "fill", title: "Mis sueños", showTitle: false, layout: "mosaic" };
     const cache = new Map();
@@ -407,14 +427,15 @@
           Object.assign(tile.style, {left:cell.x/60*100+"%",top:cell.y/90*100+"%",width:cell.w/60*100+"%",height:cell.h/90*100+"%"});
           mini.append(tile);
         }
+        button.setAttribute("aria-label", label); button.title = label;
         const text = document.createElement("span"); text.textContent = label;
-        button.append(mini, text);
+        button.append(mini);
         button.addEventListener("click", () => {
           options.layout = style;
           holder.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.wallLayout === style)));
           schedule();
         });
-        holder.append(button);
+        const option = document.createElement("div"); option.append(button, text); holder.append(option);
       }
     }
     function renderList() {
@@ -461,7 +482,7 @@
           blob = result; download.disabled = false; saveButton.disabled = !onSave;
           status.textContent = onSave ? "Imagen lista para guardar." : "Guardado en el mapa no disponible en este dispositivo.";
           const file = new File([blob], filename(), { type: "image/jpeg" });
-          share.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+          share.parentElement.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
         }, "image/jpeg", 0.92);
       } catch {
         if (!closed && token === generation) status.textContent = "No se pudo preparar una imagen. Revisá las fotos seleccionadas.";
@@ -469,7 +490,9 @@
     }
     function schedule() {
       const token = ++generation;
-      blob = null; download.disabled = true; saveButton.disabled = true; saveButton.textContent = "Guardar en mi mapa"; share.hidden = true;
+      blob = null; download.disabled = true; saveButton.disabled = true; share.parentElement.hidden = true;
+      actionIcon(saveButton, "save", "Guardar en mi mapa");
+      saveButton.nextElementSibling.textContent = "Guardar en mi mapa";
       clearTimeout(timer); timer = setTimeout(() => render(token), 100);
     }
     dialog.addEventListener("input", e => {
@@ -497,7 +520,7 @@
         try {
           await onSave({ blob: currentBlob, title: options.title.trim() || "Mi fondo", orientation: options.orientation });
           if (!closed && token === generation) {
-            saveButton.textContent = "Guardado"; status.textContent = "Fondo guardado en Mis fondos guardados.";
+            saveButton.nextElementSibling.textContent = "Guardado"; status.textContent = "Fondo guardado en Mis fondos guardados.";
           }
         } catch {
           if (!closed && token === generation) {

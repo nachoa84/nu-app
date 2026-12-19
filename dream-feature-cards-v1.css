@@ -1,0 +1,167 @@
+/* Two visual entrances to the trip and the personal board. */
+#app #nuDreams .nu-feature-heading {
+  align-items: center; margin: 0 0 18px !important;
+}
+#app #nuDreams .nu-feature-heading h1 { margin: 0 !important; }
+#app #nuDreams .nu-feature-cards {
+  display: grid; gap: 16px; margin: 0 0 24px;
+}
+#app #nuDreams .nu-feature-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: clamp(210px, 66vw, 330px); border-radius: 25px;
+  background: #35536b; box-shadow: 0 7px 20px #243d5526;
+}
+#app #nuDreams .nu-feature-trip-image,
+#app #nuDreams .nu-feature-mosaic {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+#app #nuDreams .nu-feature-trip-image {
+  display: block; object-fit: cover; object-position: 50% 38%;
+}
+#app #nuDreams .nu-feature-mosaic {
+  display: grid; grid-template-columns: 1.12fr .88fr;
+  grid-template-rows: 1fr 1fr; gap: 3px; background: #dce3e9;
+}
+#app #nuDreams .nu-feature-mosaic > :first-child { grid-row: span 2; }
+#app #nuDreams .nu-feature-mosaic img {
+  display: block; width: 100%; height: 100%; min-height: 0;
+  object-fit: cover; object-position: center;
+}
+#app #nuDreams .nu-feature-placeholder {
+  display: grid; place-items: center; color: #55738d;
+  background: linear-gradient(140deg,#dbe5f2,#c6d5e8);
+}
+#app #nuDreams .nu-feature-placeholder svg { width: 27px; height: 27px; }
+#app #nuDreams .nu-feature-card::after {
+  content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg,rgba(13,28,45,.82),rgba(13,28,45,.38) 28%,transparent 66%);
+}
+#app #nuDreams .nu-feature-copy {
+  position: absolute; z-index: 2; left: 20px; bottom: 21px;
+  right: 70px; color: #fff; pointer-events: none;
+}
+#app #nuDreams .nu-feature-copy span {
+  display: block; color: #fff; font-size: 12px; font-weight: 500;
+  text-shadow: 0 1px 4px #15293b; margin-bottom: 3px;
+}
+#app #nuDreams .nu-feature-copy h2 {
+  color: #fff !important; font-size: clamp(25px,7vw,36px) !important;
+  line-height: 1.08 !important; margin: 0 !important;
+  text-shadow: 0 1px 5px #132b43a0;
+}
+#app #nuDreams button.nu-feature-hit {
+  position: absolute !important; inset: 0 !important; z-index: 3;
+  display: block !important; width: 100% !important; height: 100% !important;
+  padding: 0 !important; margin: 0 !important; border: 0 !important;
+  border-radius: inherit !important; background: transparent !important;
+  box-shadow: none !important; cursor: pointer;
+}
+#app #nuDreams .nu-feature-arrow {
+  position: absolute; right: 16px; bottom: 18px;
+  display: grid; place-items: center; width: 46px; height: 46px;
+  border-radius: 50%; background: #f4b44e; color: #182e48;
+  box-shadow: 0 3px 10px #162c4740; transition: transform .18s ease;
+}
+#app #nuDreams .nu-feature-arrow svg { width: 22px; height: 22px; }
+#app #nuDreams .nu-feature-hit:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+#app #nuDreams .nu-feature-hit:active .nu-feature-arrow { transform: scale(.93); }
+#app #nuDreams .nu-dream-board-actions { align-items: center; }
+#app #nuDreams .nu-dream-board-actions > span,
+#app #nuDreams .nu-dream-template-bar > span { font-size: 14px; color: #344c62; }
+#app #nuDreams .nu-dream-board-actions button.v15-round,
+#app #nuDreams .nu-dream-template-bar button.v15-round,
+#app #nuDreams .nu-dream-chooser-head button.v15-round,
+#app #nuDreams .nu-trip-video-choice button.v15-round {
+  width: 44px !important; height: 44px !important; min-height: 44px !important;
+  padding: 0 !important; border-radius: 50% !important; flex: 0 0 44px;
+}
+#app #nuDreams .nu-dream-option { min-width: 0; text-align: center; }
+#app #nuDreams .nu-dream-option button { width: 100%; }
+#app #nuDreams .nu-dream-option strong { display: block; font-size: 12px; margin: 5px 0 2px; }
+#app #nuDreams .nu-dream-option small { font-size: 11px; color: #52616b; line-height: 1.3; }
+#app #nuDreams .nu-trip-media { overflow: visible; }
+#app #nuDreams .nu-trip-media .v15-travel-stage { aspect-ratio: 16 / 9; }
+#app #nuDreams .nu-trip-poster, #app #nuDreams .nu-trip-poster img,
+#app #nuDreams .nu-trip-embed {
+  display: block; width: 100%; height: 100%;
+}
+#app #nuDreams .nu-trip-poster img { object-fit: cover; object-position: center 42%; }
+#app #nuDreams .nu-trip-play {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  display: grid; place-items: center; width: 58px; height: 58px;
+  padding: 0 !important; border: 1px solid #ffffffcc !important;
+  border-radius: 50% !important; background: #142b44b3 !important; color: #fff !important;
+}
+#app #nuDreams .nu-trip-play svg { width: 25px; height: 25px; fill: currentColor; }
+#app #nuDreams .nu-trip-embed { border: 0; }
+#app #nuDreams .nu-trip-video-caption, #app #nuDreams .nu-trip-video-choice {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 2px;
+}
+#app #nuDreams .nu-trip-video-caption strong, #app #nuDreams .nu-trip-video-choice strong,
+#app #nuDreams .nu-trip-video-caption small, #app #nuDreams .nu-trip-video-choice small { display: block; }
+#app #nuDreams .nu-trip-video-caption small, #app #nuDreams .nu-trip-video-choice small {
+  color: #52616b; font-size: 12px; margin-top: 2px;
+}
+#app #nuDreams .nu-trip-video-caption a {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  color: #263c54; border: 1px solid #9dafbf; border-radius: 50%;
+}
+#app #nuDreams .nu-trip-video-caption a svg { width: 20px; height: 20px; }
+#app #nuDreams .nu-trip-video-choice { border-top: 1px solid #b8c7d3; }
+#app #nuDreams .v15-flight-photo {
+  background-image: linear-gradient(0deg,#173450b0,transparent 90%),url("./assets/dream-features/madrid.webp") !important;
+  background-position: center 42% !important; background-size: cover !important;
+}
+@media (min-width: 650px) {
+  #app #nuDreams .nu-feature-card { min-height: 310px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app #nuDreams .nu-feature-arrow { transition: none; }
+}
+#app #nuDreams .nu-flight-action {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 12px 0; padding: 8px 10px 8px 16px; border-radius: 26px;
+  background: #efad92; color: #392e2a;
+}
+#app #nuDreams .nu-flight-action button { width: 44px; height: 44px; }
+#app #nuDreams:has(> [data-dream-overview]) { max-width: 720px; margin-inline: auto; }
+/* Action names sit beside or below their icon buttons. */
+.nu-feature-labelled, .nu-wall-labelled-action, .nu-dream-editor-actions > div,
+.nu-dream-layout-options > div, .v15-point-presets > div {
+  display: grid; justify-items: center; align-content: start; gap: 5px;
+  text-align: center; font-size: 12px; line-height: 1.25;
+}
+.nu-dream-editor-actions > div[hidden], .nu-wall-labelled-action[hidden] { display: none !important; }
+.nu-dream-editor .nu-dream-editor-actions button,
+.nu-dream-wall .nu-dream-wall-actions button,
+.nu-dream-wall .nu-dream-wall-head button,
+#app #nuDreams .nu-feature-labelled button,
+#app #nuDreams .nu-ledger-icon,
+#nuDreams .nu-feature-labelled button,
+#nuDreams .nu-ledger-undo, #nuDreams .nu-ledger-reset,
+#v15PointsForm .v15-ledger-button, .v15-point-presets button,
+.nu-feature-labelled > a {
+  display: grid !important; place-items: center; width: 44px !important;
+  height: 44px !important; min-height: 44px !important; padding: 0 !important;
+  border: 1px solid #a9bac7 !important; border-radius: 50% !important;
+  background: #fffaf3 !important; color: #25384b !important; text-decoration: none;
+}
+.nu-dream-editor .nu-dream-editor-actions button svg,
+.nu-dream-wall button svg, #nuDreams .nu-feature-labelled svg,
+#nuDreams .nu-ledger-undo svg, #nuDreams .nu-ledger-reset svg,
+#v15PointsForm .v15-ledger-button svg, .v15-point-presets svg,
+.nu-feature-labelled > a svg { width: 21px; height: 21px; }
+.nu-dream-wall .nu-dream-wall-actions button[data-wall="save"],
+#v15PointsForm .v15-ledger-button {
+  background: #253d55 !important; border-color: #253d55 !important; color: #fff !important;
+}
+.nu-dream-wall .nu-dream-wall-actions, .nu-dream-editor .nu-dream-editor-actions {
+  align-items: start; gap: 14px;
+}
+.nu-dream-wall .nu-dream-wall-actions button:disabled { opacity: .5; }
+.nu-dream-layout-options > div > span { font-size: 12px; }
+.nu-dream-layout-options button { width: 100%; }
+#nuDreams .nu-dream-saved-card > .nu-wall-labelled-action { justify-self: start; }
+.nu-feature-labelled > span { font-size: 12px; }
+#v15PointsForm .nu-feature-labelled { justify-items: start; margin-top: 12px; }
+.v15-point-presets button[aria-pressed="true"] { background: #efad92 !important; }

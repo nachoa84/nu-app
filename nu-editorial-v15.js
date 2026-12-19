@@ -5,7 +5,13 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const skool="https://www.skool.com/nu-comunidad-5204";
 const tiktokClassroom=skool; // Replace with the confirmed TikTok classroom link when supplied.
-const travelVideoSource=""; // Official shared MP4 URL or local asset path, when supplied.
+const travelVideoSource=""; // Optional locally hosted video supplied by the team.
+const dreamFeatureAssets="./assets/dream-features/";
+const tripVideos={
+ madrid:{id:"6W0__X2f3Uw",title:"Madrid 2026",channel:"Nu Skin North America"},
+ spring:{id:"WXxDOVNx0qc",title:"Primavera 2027",channel:"Nu Skin North America"}
+};
+let dreamSection="overview",travelPlaying="",travelPreviewSelection="madrid";
 const colors=["#f4d0c7","#dce9f4","#f7edbf","#dbe9df","#e6def5","#eedcc1"];
 const paths={slideLock:"M7 10V8a5 5 0 0 1 10 0v2M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3",slideUnlock:"M7 10V8a5 5 0 0 1 9.8-1.4M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3",slideChevron:"m9 6 6 6-6 6",lock:"M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3",check:"m5 12 4 4L19 6",lockOpen:"M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm3 0V7a4 4 0 0 1 7.5-2M12 14v3",arrow:"M5 12h14m-6-6 6 6-6 6",back:"m14 5-7 7 7 7",plus:"M12 5v14M5 12h14",play:"m9 5 11 7-11 7z",target:"M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-4a4 4 0 1 0 0-8 4 4 0 0 0 0 8",users:"M5 21v-2a7 7 0 0 1 14 0v2M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0",spark:"m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z",image:"M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5",trash:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",layers:"m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"};
 const journeyLockGlyph=()=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="v15-lock-shackle" d="M7 10V8a5 5 0 0 1 10 0v2"/><path d="M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3"/></svg>';
@@ -84,7 +90,7 @@ async function deleteSavedDreamWall(id){
  }finally{if(generation===dreamGeneration)wallBusy=false}
 }
 function refreshDreamMap(){
- if($("nuDreams")?.querySelector("[data-dream-board-map]"))dreams();
+ if($("nuDreams")?.querySelector("[data-dream-board-map], [data-dream-overview]"))dreams();
 }
 function flushDreams(){
  if(dreamTimer){clearTimeout(dreamTimer);dreamTimer=null}
@@ -298,7 +304,7 @@ function invitationSponsor(){
 async function copyMessage(id,b){
  const t=$(id),status=b.closest?.(".v15-share-controls")?.querySelector(".v15-copy-status");if(!t)return;try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(t.value);if(status)status.textContent="Texto copiado."}catch{t.focus();t.select();if(status)status.textContent="Texto seleccionado. Usá Copiar en tu dispositivo."}
 }
-function checkOwner(){const k=account();if(owner!==k){flushDreams();const wall=$("nuDreamWallpaper");if(wall?.open)wall.close();const editor=$("nuDreamEditor");if(editor?.open)editor.close();const savedWall=$("nuDreamSavedPreview");if(savedWall?.open)savedWall.close();window.NuDreamBoard?.clearGallery();const dlg=$("v15PointsDialog");if(dlg?.open)dlg.close();if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl="";}data=fresh();owner=k;step=0;day=0;pendingContentDay=-1;guidedTask=null;completed=loadProgress();data.travel.points=loadTravelPoints();data.published=loadPublished();Object.assign(data.fields,loadGoals());loadDreams();refreshDreamMap();}}
+function checkOwner(){const k=account();if(owner!==k){flushDreams();const wall=$("nuDreamWallpaper");if(wall?.open)wall.close();const editor=$("nuDreamEditor");if(editor?.open)editor.close();const savedWall=$("nuDreamSavedPreview");if(savedWall?.open)savedWall.close();window.NuDreamBoard?.clearGallery();const dlg=$("v15PointsDialog");if(dlg?.open)dlg.close();if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl="";}data=fresh();dreamSection="overview";travelPlaying="";travelPreviewSelection="madrid";owner=k;step=0;day=0;pendingContentDay=-1;guidedTask=null;completed=loadProgress();data.travel.points=loadTravelPoints();data.published=loadPublished();Object.assign(data.fields,loadGoals());loadDreams();refreshDreamMap();}}
 const field=(key,placeholder)=>'<textarea data-v15-field="'+key+'" aria-label="'+esc(placeholder)+'" placeholder="'+esc(placeholder)+'">'+esc(data.fields[key])+'</textarea>';
 const go=v=>activateMainView(v);
 const tileArt={
@@ -427,7 +433,7 @@ function openDreamMenu(){
  dialog.id="nuDreamEditor";dialog.className="nu-dream-wall nu-dream-editor";
  dialog.setAttribute("aria-labelledby","nuDreamEditorTitle");
  dialog.innerHTML='<div class="nu-dream-wall-head"><h2 id="nuDreamEditorTitle">Agregar al mapa</h2><button type="button" data-close aria-label="Cerrar">×</button></div>'+
-  '<div class="nu-dream-editor-actions"><button type="button" data-photo>'+icon("image")+' Agregar fotos</button><button type="button" data-quote>'+icon("spark")+' Escribir una frase</button></div>';
+  '<div class="nu-dream-editor-actions"><div><button type="button" data-photo aria-label="Agregar fotos" title="Agregar fotos">'+icon("image")+'</button><span>Agregar fotos</span></div><div><button type="button" data-quote aria-label="Escribir una frase" title="Escribir una frase">'+icon("spark")+'</button><span>Escribir una frase</span></div></div>';
  document.body.append(dialog);
  dialog.querySelector("[data-close]").onclick=()=>dialog.close();
  dialog.querySelector("[data-photo]").onclick=()=>{dialog.close();chooseDreamPhotos()};
@@ -443,15 +449,15 @@ function openDreamEditor(index=null,slot=null){
  dialog.setAttribute("aria-labelledby","nuDreamEditorTitle");
  dialog.innerHTML='<div class="nu-dream-wall-head"><h2 id="nuDreamEditorTitle">'+(target?"Editar sueño":"Agregar frase")+'</h2><button type="button" data-close aria-label="Cerrar">×</button></div>'+
   '<form><div data-preview></div><label class="nu-dream-wall-label"><span data-label></span><textarea rows="4" placeholder="Escribí acá…"></textarea></label>'+
-  '<div class="nu-dream-editor-actions"><button type="submit">Guardar</button><button type="button" data-change> Cambiar foto</button>'+
-  '<button type="button" data-before>Antes</button><button type="button" data-after>Después</button><button type="button" data-delete>Eliminar</button></div></form>';
+  '<div class="nu-dream-editor-actions"><div><button type="submit" aria-label="Guardar" title="Guardar">'+icon("check")+'</button><span>Guardar</span></div><div><button type="button" data-change aria-label="Cambiar foto" title="Cambiar foto">'+icon("image")+'</button><span>Cambiar foto</span></div>'+
+  '<div><button type="button" data-before aria-label="Mover antes" title="Mover antes">'+icon("back")+'</button><span>Antes</span></div><div><button type="button" data-after aria-label="Mover después" title="Mover después">'+icon("arrow")+'</button><span>Después</span></div><div><button type="button" data-delete aria-label="Eliminar" title="Eliminar">'+icon("trash")+'</button><span>Eliminar</span></div></div></form>';
  const input=dialog.querySelector("textarea");
  input.value=target?.text||"";
  dialog.querySelector("[data-label]").textContent=target?.photo?"Nombre o intención (opcional)":"Tu frase";
  if(target?.photo){
   const image=document.createElement("img");image.src=target.photo;image.alt=target.text||"Foto del sueño";
   dialog.querySelector("[data-preview]").append(image);
- }else dialog.querySelector("[data-change]").hidden=true;
+ }else dialog.querySelector("[data-change]").parentElement.hidden=true;
  const valid=()=>current===data&&generation===dreamGeneration&&account()===owner&&(!target||data.dreams.includes(target));
  const before=dialog.querySelector("[data-before]"),after=dialog.querySelector("[data-after]"),remove=dialog.querySelector("[data-delete]");
  const sameType=target?data.dreams.filter(n=>Boolean(n.photo)===Boolean(target.photo)).sort((a,b)=>{
@@ -459,7 +465,7 @@ function openDreamEditor(index=null,slot=null){
   return rank(a)-rank(b);
  }):[];
  const position=sameType.indexOf(target);
- before.hidden=!target||position<=0;after.hidden=!target||position>=sameType.length-1;remove.hidden=!target;
+ before.parentElement.hidden=!target||position<=0;after.parentElement.hidden=!target||position>=sameType.length-1;remove.parentElement.hidden=!target;
  dialog.querySelector("[data-close]").onclick=()=>dialog.close();
  dialog.querySelector("form").onsubmit=e=>{
   e.preventDefault();if(!valid())return;
@@ -503,11 +509,11 @@ function templateThumbnail(id){
  }).join("")+'</span>';
 }
 function templateChooser(){
- if(!dreamChoosing)return '<div class="nu-dream-template-bar"><span>Diseño del mapa <strong>'+dreamTemplateNames[dreamTemplate]+'</strong></span><button type="button" data-v15="dreamtemplates">Cambiar diseño</button></div>';
+ if(!dreamChoosing)return '<div class="nu-dream-template-bar"><span>Diseño del mapa <strong>'+dreamTemplateNames[dreamTemplate]+'</strong></span>'+round("dreamtemplates","layers","Cambiar diseño",true)+'</div>';
  return '<section class="nu-dream-chooser" aria-label="Elegir plantilla"><div class="nu-dream-chooser-head"><div><h2>Elegí cómo ver tu mapa</h2><p>Tocá el ejemplo que más te guste y completalo con tus fotos y frases.</p></div>'+
-  '<button type="button" data-v15="dreamtemplatesclose">Cerrar</button>'+'</div>'+
+  round("dreamtemplatesclose","back","Cerrar diseños",true)+'</div>'+
   '<div class="nu-dream-template-options">'+Object.entries(dreamTemplateNames).map(([id,name])=>
-   '<button type="button" data-v15="dreamtemplate:'+id+'" aria-pressed="'+String(dreamTemplate===id)+'">'+templateThumbnail(id)+'<strong>'+name+'</strong><small>'+dreamTemplateDescriptions[id]+'</small></button>'
+   '<div class="nu-dream-option"><button type="button" data-v15="dreamtemplate:'+id+'" aria-label="'+name+'" title="'+name+'" aria-pressed="'+String(dreamTemplate===id)+'">'+templateThumbnail(id)+'</button><strong>'+name+'</strong><small>'+dreamTemplateDescriptions[id]+'</small></div>'
   ).join("")+'</div></section>';
 }
 function selectDreamTemplate(id){
@@ -529,12 +535,33 @@ function dreamTile(index,cell=null){
  const tone=Number(slot?.[1]||0)%3;
  if(!item){
   return '<button type="button" class="nu-dream-slot empty '+(photo?"photo":"quote")+' tone-'+tone+'" style="'+position+'" data-v15="dreamslot:'+slot+'" aria-label="Agregar '+(photo?"foto":"frase")+' '+(Number(slot[1])+1)+'">'+
-   icon(photo?"image":"spark")+'<span>+ '+(photo?"Foto":"Frase")+'</span></button>';
+   icon(photo?"image":"spark")+'</button>';
  }
  return '<button type="button" class="nu-dream-slot '+(photo?"photo":"quote")+' tone-'+tone+'" style="'+position+'" data-v15="dreamedit:'+index+'" aria-label="Editar '+esc(label)+'">'+
   (photo?'<img src="'+esc(item.photo)+'" alt="">':'<span>'+esc(label)+'</span>')+'</button>';
 }
+// The sample photos are presentation only. Personal photos remain in IndexedDB.
+function dreamOverview(){
+ const root=$("nuDreams");
+ const photos=data.dreams.filter(n=>n.photo).slice(0,3).map(n=>n.photo);
+ const examples=["plane","car","family"];
+ const tiles=Array.from({length:3},(_,i)=>{
+  const src=photos.length?(photos[i]||""):dreamFeatureAssets+examples[i]+".webp";
+  return src?'<img src="'+esc(src)+'" alt="" loading="eager">':'<span class="nu-feature-placeholder">'+icon("spark")+'</span>';
+ }).join("");
+ const action=(id,label)=>'<button type="button" class="nu-feature-hit" data-v15="'+id+'" aria-label="'+label+'" title="'+label+'"><span class="nu-feature-arrow" aria-hidden="true">'+icon("arrow")+'</span></button>';
+ root.innerHTML='<div class="v15-top nu-feature-heading" data-dream-overview><h1>Mapa de sueños</h1></div>'+
+  '<section class="nu-feature-cards" aria-label="Viaje y sueños">'+
+  '<article class="nu-feature-card nu-feature-trip"><img class="nu-feature-trip-image" src="'+esc(data.travel.photo||dreamFeatureAssets+"madrid.webp")+'" alt="">'+
+  '<div class="nu-feature-copy"><span>'+(data.travel.photo?"Mi imagen":"Madrid 2026 · referencia")+'</span><h2>Viaje de Éxito</h2></div>'+action("travel","Abrir Viaje de Éxito")+'</article>'+
+  '<article class="nu-feature-card nu-feature-dream"><div class="nu-feature-mosaic" aria-hidden="true">'+tiles+'</div>'+
+  '<div class="nu-feature-copy"><span>'+(photos.length?"Mi mapa personal":"Ejemplo de mapa")+'</span><h2>Mis sueños</h2></div>'+action("dreamboard","Abrir Mis sueños")+'</article></section>';
+}
 function dreams(){
+ checkOwner();
+ if(dreamSection==="board")dreamEditor();else dreamOverview();
+}
+function dreamEditor(){
  checkOwner();
  const root=$("nuDreams"),photos=data.dreams.filter(n=>n.photo).length;
  const layout=window.NuDreamBoard?.templateLayout(dreamTemplate);
@@ -547,11 +574,11 @@ function dreams(){
   board='<section class="nu-dream-map" data-dream-board-map><div class="nu-dream-map-intro"><h2>LA VIDA QUE QUIERO</h2><p>Tocá un espacio para agregar una foto o una frase.</p></div>'+
    '<div class="nu-dream-template-board" style="--cols:'+layout.columns+';--rows:'+layout.rows+'">'+layout.cells.map(cell=>dreamTile(indices.get(cell.id)??null,cell)).join("")+'</div>'+
    (extra.length?'<h3 class="nu-dream-extra-title">Más elementos</h3><div class="nu-dream-extra">'+extra.map(i=>dreamTile(i)).join("")+'</div>':"")+
-   '<div class="nu-dream-board-actions"><button type="button" data-v15="dreammenu">'+icon("plus")+' Agregar más</button>'+
-   (photos?'<button type="button" data-v15="dreamwall">'+icon("layers")+' Diseñar fondo</button>':"")+'</div></section>';
+   '<div class="nu-dream-board-actions"><span>Acciones del mapa</span>'+round("dreammenu","plus","Agregar más",true)+
+   (photos?round("dreamwall","layers","Diseñar fondo",true):"")+'</div></section>';
  }
- root.innerHTML='<button type="button" class="v15-travel nu-dream-travel-top" data-v15="travel"><span>Nu Skin</span>'+icon("spark")+'<h2>Viaje de Éxito.</h2>'+arrow()+'</button>'+
-  '<div class="v15-top" data-dream-board-map><h1>Mapa de sueños</h1></div>'
+ root.innerHTML=top("Mapa de sueños","dreams")+
+  '<div class="v15-top" data-dream-board-map><h1>Mis sueños</h1></div>'
   +board+(dreamReady?templateChooser():"")+
   '<small id="nuDreamStorage" class="v15-dream-board-storage" role="status">'+(dreamStorage==="device"?"Guardado en este dispositivo.":"El mapa está disponible durante esta sesión.")+'</small>'+
   '<p id="nuDreamMessage" role="status"></p><section class="nu-dream-saved" id="nuSavedDreamWalls" aria-label="Mis fondos guardados"></section>';
@@ -560,8 +587,20 @@ function dreams(){
 
 function travelMedia(){
  const source=travelPreviewUrl||travelVideoSource;
+ const video=tripVideos[travelPreviewSelection]||tripVideos.madrid;
+ const playing=travelPlaying===travelPreviewSelection;
  const preview=typeof location!=="undefined"&&(location.hostname.endsWith("replit.dev")||location.hostname==="localhost"||location.hostname==="127.0.0.1");
- return '<section class="v15-travel-media" aria-label="Video de Nu Skin"><div class="v15-travel-stage">'+(source?'<video class="v15-travel-video" controls playsinline preload="metadata" src="'+esc(source)+'" aria-label="Video de Nu Skin"></video>':'<div class="v15-travel-video-empty"><span class="v15-travel-brand">Nu Skin</span><span class="v15-travel-play" aria-hidden="true">'+icon("play")+'</span><span class="v15-travel-pending">Video pendiente</span></div>')+(source?'<span class="v15-travel-brand v15-travel-brand-overlay">Nu Skin</span>':'')+'</div>'+(preview?'<label class="v15-video-upload">'+icon("plus")+' '+(source?'Cambiar video de prueba':'Probar con un video')+'<input type="file" accept="video/mp4,video/webm,video/*" data-v15-travel-video aria-label="Seleccionar video de prueba"></label>':"")+'</section>';
+ let stage;
+ if(source)stage='<video class="v15-travel-video" controls playsinline preload="metadata" src="'+esc(source)+'" aria-label="Video de Nu Skin"></video>';
+ else if(playing)stage='<iframe class="nu-trip-embed" src="https://www.youtube-nocookie.com/embed/'+video.id+'?autoplay=1&amp;playsinline=1" title="'+esc(video.title+" · "+video.channel)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+ else stage='<div class="nu-trip-poster"><img src="'+dreamFeatureAssets+travelPreviewSelection+'.webp" alt=""><button type="button" class="nu-trip-play" data-v15="travelplay:'+travelPreviewSelection+'" aria-label="Reproducir '+esc(video.title)+'" title="Reproducir">'+icon("play")+'</button></div>';
+ // The second video is explicitly labelled as North American.
+ return '<section class="v15-travel-media nu-trip-media" aria-label="Video de Nu Skin"><div class="v15-travel-stage">'+stage+'</div>'+
+  '<div class="nu-trip-video-caption"><div><strong>'+esc(travelPreviewUrl?"Video de prueba":travelVideoSource?"Video local":video.title)+'</strong><small>'+esc(source?"Reproducción local":"Video oficial · "+video.channel)+'</small></div>'+
+  (source?round("travelclear","back","Volver al video oficial",true):'<a href="https://www.youtube.com/watch?v='+video.id+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir video en YouTube" title="Abrir video en YouTube">'+icon("arrow")+'</a>')+'</div>'+
+  '<div class="nu-trip-video-choice"><div><strong>'+(travelPreviewSelection==="madrid"?"Primavera 2027":"Madrid 2026")+'</strong><small>Otro video · Nu Skin North America</small></div>'+
+  round("tripvideo:"+(travelPreviewSelection==="madrid"?"spring":"madrid"),"play","Ver otro video",true)+'</div>'+
+  (preview?'<label class="v15-video-upload">'+icon("plus")+' Probar con un video<input type="file" accept="video/mp4,video/webm,video/*" data-v15-travel-video aria-label="Seleccionar video de prueba"></label>':"")+'</section>';
 }
 const routePoint=p=>{const t=Math.max(0,Math.min(1,p/100));return {x:15+290*t,y:32-13*Math.sin(2*Math.PI*t),angle:Math.atan2(-26*Math.PI*Math.cos(2*Math.PI*t),290)*180/Math.PI}};
 const routeTransform=p=>{const q=routePoint(p);return "translate("+q.x.toFixed(2)+"px,"+q.y.toFixed(2)+"px) rotate("+q.angle.toFixed(2)+"deg)"};
@@ -570,15 +609,15 @@ const planeIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function pointsCard(previous=null){
  const p=data.travel.points,s=pointStats(),pct=Math.round(s.pct),from=previous===null?s.pct:previous;
  const history=p.entries.slice().reverse().map(e=>'<div class="v15-ledger-row"><span class="v15-flight-history-icon">'+icon("check")+'</span><div><span>Puntos conseguidos</span>'+(e.date?'<small>'+esc(e.date)+'</small>':"")+'</div><strong>−'+pointsFormat(e.amount/100)+' PE</strong></div>').join("");
- return '<article class="v15-flight-card"><div class="v15-flight-photo"><span class="v15-flight-country">República Dominicana</span><h2>Punta Cana<span>2027</span></h2></div><div class="v15-flight-data"><div class="v15-flight-metrics"><div class="v15-flight-ring" role="progressbar" aria-label="Porcentaje del saldo inicial descontado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#d5e4e4" stroke-width="7"/><circle id="v15FlightRing" cx="50" cy="50" r="43" fill="none" stroke="#528a89" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100-from)+'" transform="rotate(-90 50 50)"/></svg><div><strong>'+ (s.ready?pct+"%":"—")+'</strong><small>de avance</small></div></div><div class="v15-flight-balance"><strong id="v15PointsMissing">'+(s.ready?pointsFormat(s.missing):"—")+'</strong><span>puntos para llegar.</span></div></div><svg class="v15-flight-route" viewBox="0 0 320 64" aria-hidden="true"><path d="'+routePath+'" fill="none" stroke="#b7c9c5" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 6"/><path id="v15FlightTrail" d="'+routePath+'" fill="none" stroke="#528a89" stroke-width="2.5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100-from)+'"/><circle cx="15" cy="32" r="5" fill="#528a89"/><circle cx="305" cy="32" r="7" fill="#ed9d7b"/><g id="v15FlightPlane" style="transform:'+routeTransform(from)+'"><path d="M-13-2 0-2 -5-12 -1-12 7-2 13-2Q18 0 13 2L7 2 -1 12 -5 12 0 2 -13 2 -16 6 -19 6 -17 0 -19-6 -16-6Z" fill="#355b61" stroke="#f7fcfc" stroke-width=".8"/></g></svg><button type="button" class="v15-flight-cta" data-v15="pointspanel">'+(s.ready?"Descontar puntos":"Definir mis puntos pendientes")+'<span>'+icon(s.ready?"check":"arrow")+'</span></button><p id="v15PointsMessage" role="status">'+(s.ready&&s.missing===0?"¡Llegaste a cero! Verificá los demás requisitos oficiales.":"")+'</p></div></article><p class="v15-flight-credit"><a href="https://commons.wikimedia.org/wiki/File:Playa_Bavaro.JPG" target="_blank" rel="noopener noreferrer">Foto: Andreas Volkmer · Playa Bávaro</a> · <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener noreferrer">CC BY 2.5</a></p>'+
- (s.ready?'<section class="v15-ledger-history"><div class="v15-ledger-heading"><h2>Mis avances.</h2>'+(p.entries.length?'<button type="button" class="v15-ledger-undo" data-v15="pointsundo">Deshacer último</button>':"")+'</div>'+(history||'<p class="v15-assist-intro">Tus descuentos aparecerán acá.</p>')+'<button type="button" class="v15-ledger-reset" data-v15="pointsreset">Reiniciar saldo</button></section>':"")+'<small id="v15PointsStorage" class="v15-flight-storage">Registro manual · Guardado en este dispositivo.</small>';
+ return '<article class="v15-flight-card"><div class="v15-flight-photo"><span class="v15-flight-country">Referencia visual · Madrid 2026</span><h2>Mi seguimiento</h2></div><div class="v15-flight-data"><div class="v15-flight-metrics"><div class="v15-flight-ring" role="progressbar" aria-label="Porcentaje del saldo inicial descontado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#d5e4e4" stroke-width="7"/><circle id="v15FlightRing" cx="50" cy="50" r="43" fill="none" stroke="#528a89" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100-from)+'" transform="rotate(-90 50 50)"/></svg><div><strong>'+ (s.ready?pct+"%":"—")+'</strong><small>de avance</small></div></div><div class="v15-flight-balance"><strong id="v15PointsMissing">'+(s.ready?pointsFormat(s.missing):"—")+'</strong><span>puntos para llegar.</span></div></div><svg class="v15-flight-route" viewBox="0 0 320 64" aria-hidden="true"><path d="'+routePath+'" fill="none" stroke="#b7c9c5" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 6"/><path id="v15FlightTrail" d="'+routePath+'" fill="none" stroke="#528a89" stroke-width="2.5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100-from)+'"/><circle cx="15" cy="32" r="5" fill="#528a89"/><circle cx="305" cy="32" r="7" fill="#ed9d7b"/><g id="v15FlightPlane" style="transform:'+routeTransform(from)+'"><path d="M-13-2 0-2 -5-12 -1-12 7-2 13-2Q18 0 13 2L7 2 -1 12 -5 12 0 2 -13 2 -16 6 -19 6 -17 0 -19-6 -16-6Z" fill="#355b61" stroke="#f7fcfc" stroke-width=".8"/></g></svg><div class="nu-flight-action"><span>'+(s.ready?"Descontar puntos":"Definir mis puntos pendientes")+'</span>'+round("pointspanel",s.ready?"check":"arrow",s.ready?"Descontar puntos":"Definir mis puntos pendientes",true)+'</div><p id="v15PointsMessage" role="status">'+(s.ready&&s.missing===0?"¡Llegaste a cero! Verificá los demás requisitos oficiales.":"")+'</p></div></article><p class="v15-flight-credit">Portada promocional de Nu Skin · <a href="https://nuskinsocial.smugmug.com/Social/LATAM/Eventos/Madrid-2026" target="_blank" rel="noopener noreferrer">Galería Madrid 2026</a></p>'+
+ (s.ready?'<section class="v15-ledger-history"><div class="v15-ledger-heading"><h2>Mis avances.</h2>'+(p.entries.length?'<span class="nu-feature-labelled"><button type="button" class="v15-ledger-undo" data-v15="pointsundo" aria-label="Deshacer último" title="Deshacer último">'+icon("back")+'</button><span>Deshacer</span></span>':"")+'</div>'+(history||'<p class="v15-assist-intro">Tus descuentos aparecerán acá.</p>')+'<div class="nu-feature-labelled"><button type="button" class="v15-ledger-reset" data-v15="pointsreset" aria-label="Reiniciar saldo" title="Reiniciar saldo">'+icon("trash")+'</button><span>Reiniciar saldo</span></div></section>':"")+'<small id="v15PointsStorage" class="v15-flight-storage">Registro manual · Guardado en este dispositivo.</small>';
 }
 function openPointsPanel(){
  const s=pointStats(),id=s.ready?"v15NewPoints":"v15InitialPoints";
  let dialog=$("v15PointsDialog");if(dialog?.open)return;
  if(dialog)dialog.remove();
  dialog=document.createElement("dialog");dialog.id="v15PointsDialog";dialog.className="v15-points-dialog";dialog.setAttribute("aria-labelledby","v15PointsDialogTitle");
- dialog.innerHTML='<div class="v15-sheet-grabber"></div><div class="v15-sheet-header"><h2 id="v15PointsDialogTitle">'+(s.ready?"Descontar puntos.":"Mi punto de partida.")+'</h2><button type="button" class="v15-round light" data-v15="pointsclose" aria-label="Cerrar">'+icon("back")+'</button></div><p>'+(s.ready?"Registrá únicamente los nuevos PE de tu oficina virtual.":"Ingresá cuántos PE te faltan hoy según tu oficina virtual.")+'</p>'+(s.ready?'<div class="v15-point-presets">'+[5,10,20].map(n=>'<button type="button" data-v15="pointspreset:'+n+'" aria-pressed="false">+'+n+' PE</button>').join("")+'</div>':"")+'<form id="v15PointsForm"><label class="v15-ledger-label" for="'+id+'">'+(s.ready?"Nuevos puntos conseguidos":"Puntos pendientes")+'</label><input id="'+id+'" type="number" inputmode="decimal" min="'+(s.ready?".01":"0")+'" max="1000000" step=".01" required placeholder="0" aria-describedby="v15PointsPanelError"><p id="v15PointsPanelError" role="status"></p><button type="submit" class="v15-ledger-button">'+(s.ready?"Actualizar":"Guardar")+' '+icon("arrow")+'</button></form>';
+ dialog.innerHTML='<div class="v15-sheet-grabber"></div><div class="v15-sheet-header"><h2 id="v15PointsDialogTitle">'+(s.ready?"Descontar puntos.":"Mi punto de partida.")+'</h2><button type="button" class="v15-round light" data-v15="pointsclose" aria-label="Cerrar">'+icon("back")+'</button></div><p>'+(s.ready?"Registrá únicamente los nuevos PE de tu oficina virtual.":"Ingresá cuántos PE te faltan hoy según tu oficina virtual.")+'</p>'+(s.ready?'<div class="v15-point-presets">'+[5,10,20].map(n=>'<div><button type="button" data-v15="pointspreset:'+n+'" aria-label="Sumar '+n+' puntos" title="Sumar '+n+' puntos" aria-pressed="false">'+icon("plus")+'</button><span>+'+n+' PE</span></div>').join("")+'</div>':"")+'<form id="v15PointsForm"><label class="v15-ledger-label" for="'+id+'">'+(s.ready?"Nuevos puntos conseguidos":"Puntos pendientes")+'</label><input id="'+id+'" type="number" inputmode="decimal" min="'+(s.ready?".01":"0")+'" max="1000000" step=".01" required placeholder="0" aria-describedby="v15PointsPanelError"><p id="v15PointsPanelError" role="status"></p><div class="nu-feature-labelled"><button type="submit" class="v15-ledger-button" aria-label="'+(s.ready?"Actualizar":"Guardar")+'" title="'+(s.ready?"Actualizar":"Guardar")+'">'+icon("check")+'</button><span>'+(s.ready?"Actualizar":"Guardar")+'</span></div></form>';
  document.body.append(dialog);
  dialog.addEventListener("close",()=>{dialog.remove();document.querySelector('[data-v15="pointspanel"]')?.focus({preventScroll:true})},{once:true});
  dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
@@ -589,6 +628,7 @@ function pointsError(msg,id){
  const el=$("v15PointsPanelError"),input=$(id);if(el)el.textContent=msg;if(input){input.setAttribute?.("aria-invalid","true");input.focus?.()}
 }
 function renderFlight(previous=null,message="",saved=true,scrollTop=0){
+ dreamSection="travel";
  const root=$("nuDreams");
  root.innerHTML=top("Nu Skin","travel")+'<h1>Cada vez más cerca.</h1>'+pointsCard(previous)+travelQualification();
  window.scrollTo?.({top:scrollTop,behavior:"auto"});
@@ -621,7 +661,7 @@ function pointsAction(action){
 }
 function qualificationEntry(){
  const s=pointStats();
- return '<button type="button" class="v15-qual-entry" data-v15="qualification"><span class="v15-qual-entry-copy"><strong>Cómo calificar.</strong><small>'+(s.ready?pointsFormat(s.missing)+' PE por alcanzar':"Requisitos y mis puntos")+'</small></span>'+arrow()+'</button>';
+ return '<div class="v15-qual-entry"><span class="v15-qual-entry-copy"><strong>Cómo calificar.</strong><small>'+(s.ready?pointsFormat(s.missing)+' PE por alcanzar':"Requisitos y mis puntos")+'</small></span>'+round("qualification","arrow","Abrir requisitos",true)+'</div>';
 }
 function qualification(){
  checkOwner();
@@ -630,15 +670,15 @@ function qualification(){
 function travelQualification(){
  const rows=(items)=>items.map(([label,value])=>'<div class="v15-qual-row"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>').join("");
  const part=(title,items,color)=>'<details class="v15-qual-part" style="--qual-color:'+color+'"><summary><span>'+title+'</span><span class="v15-qual-chevron" aria-hidden="true">'+icon("arrow")+'</span></summary><div class="v15-qual-rows">'+rows(items)+'</div></details>';
- return '<section class="v15-qualification" aria-label="Requisitos de calificación"><h2>Requisitos.</h2><article class="v15-qual-intro"><span class="v15-qual-eyebrow">Punta Cana · 2027</span><h3>Puntos de Éxito.</h3><p>Según el material interno, la calificación cierra el 31 de diciembre de 2026.</p><p class="v15-qual-note">Resumen orientativo de los materiales del equipo. Reglas, objetivos personales, elegibilidad y fechas pendientes de confirmación con los términos oficiales de Nu Skin vigentes para tu mercado.</p></article>'+
+ return '<section class="v15-qualification" aria-label="Requisitos de calificación"><h2>Requisitos.</h2><article class="v15-qual-intro"><span class="v15-qual-eyebrow">Guía orientativa</span><h3>Puntos de Éxito.</h3><p>Según el material interno, la calificación cierra el 31 de diciembre de 2026.</p><p class="v15-qual-note">Resumen orientativo de los materiales del equipo. Reglas, objetivos personales, elegibilidad y fechas pendientes de confirmación con los términos oficiales de Nu Skin vigentes para tu mercado.</p></article>'+
  part("Puntos por volumen y liderazgo", [["Volumen: desde Representante de Marca","500 pts = 1 PE"],["Representante de Marca","4 PE"],["Oro","8 PE"],["Lapis","12 PE"],["Rubí","20 PE"],["Esmeralda","28 PE"],["Diamante","36 PE"],["Diamante Azul","52 PE"]],"#e3e9df")+
  part("Bono por creador",[["Afiliado Estrella nuevo (primeros 6 meses)","500 SV = 1 PE"],["Creador LOI: nuevo LOI de primera vez, con 1.000 en L1 según los apuntes","2 PE"]],"#f0e1ce")+
  part("Puntos por crecimiento",[["Nuevo RM en G1, primera vez, al mantener 2.000","6 PE"],["Nuevo Rubí directo por primera vez, con volumen indicado de 10.000","10 PE"]],"#e9dcd7")+
  part("Líneas de poder",[["5.000 de volumen","1 PE"],["10.000 de volumen","2 PE"],["20.000 de volumen","4 PE"],["30.000 de volumen","6 PE"],["40.000 de volumen","8 PE"]],"#dce6e8")+
- '<div class="v15-qual-official"><p>La meta de puntos, los requisitos de título y las condiciones para asistir deben consultarse en el programa oficial de cada cuenta. Calificar no está garantizado.</p><a href="https://www.nuskin.com/es_AR/office/Office-Library/business_materials.html" target="_blank" rel="noopener noreferrer">Consultar Nu Skin '+icon("arrow")+'</a><small>Oficina virtual → Recursos → Programas → Viajes de Éxito. Resumen revisado el 18/12/2026; no sustituye el reglamento.</small></div></section>';
+ '<div class="v15-qual-official"><p>La meta de puntos, los requisitos de título y las condiciones para asistir deben consultarse en el programa oficial de cada cuenta. Calificar no está garantizado.</p><div class="nu-feature-labelled"><a href="https://www.nuskin.com/es_AR/office/Office-Library/business_materials.html" target="_blank" rel="noopener noreferrer" aria-label="Consultar Nu Skin" title="Consultar Nu Skin">'+icon("arrow")+'</a><span>Consultar Nu Skin</span></div><small>Oficina virtual → Recursos → Programas → Viajes de Éxito. Resumen revisado el 18/12/2026; no sustituye el reglamento.</small></div></section>';
 }
 
-function travel(){ $("nuDreams").innerHTML=top("Nu Skin","dreams")+'<h1>Mi Viaje de Éxito.</h1>'+travelMedia()+'<article class="v15-write" style="--card:'+colors[2]+'">'+(data.travel.photo?'<img class="v15-travel-photo" src="'+esc(data.travel.photo)+'" alt="Mi imagen del viaje">':"")+'<div class="v15-top"><h2>Visualizalo.</h2>'+round("photo:travel","image","Agregar foto",true)+'</div>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article><article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>'+qualificationEntry()}
+function travel(){ dreamSection="travel";$("nuDreams").innerHTML=top("Mapa de sueños","dreams")+'<h1>Mi Viaje de Éxito.</h1>'+travelMedia()+'<article class="v15-write" style="--card:'+colors[2]+'">'+(data.travel.photo?'<img class="v15-travel-photo" src="'+esc(data.travel.photo)+'" alt="Mi imagen del viaje">':"")+'<div class="v15-top"><h2>Visualizalo.</h2>'+round("photo:travel","image","Agregar foto",true)+'</div>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article><article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>'+qualificationEntry()}
 function profile(){checkOwner();$("nuProfile").innerHTML='<div class="v15-profile-head"><button class="v15-avatar" data-v15="editprofile" aria-label="Editar perfil">'+avatar()+'</button>'+round("editprofile","image","Editar perfil",true)+'<span class="v15-profile-name">'+esc(profileName())+'</span></div><h1>Mi perfil.</h1><p class="v15-profile-country">'+esc(getRoutineProfile()?.country||"")+'</p><button type="button" class="v15-edit-profile" data-v15="editprofile">Editar perfil '+icon("arrow")+'</button><div class="v15-actions">'+button("goal","Metas",0,"target")+button("dreams","Mapa de sueños",2,"spark")+button("iris","Iris",3)+button("favorites","Favoritos",4)+button("legacy","Guía anterior",5)+'</div><p class="v15-status">El avance se sincroniza con tu cuenta. Las metas y la foto de perfil se guardan en este dispositivo. El mapa de sueños se guarda en este dispositivo cuando el almacenamiento está disponible.</p>'+sk()}
 function photo(target){if(target?.startsWith("d")){chooseDreamPhotos(Number(target.slice(1)));return}const input=document.createElement("input");input.type="file";input.accept="image/*";input.onchange=()=>{const f=input.files[0];if(!f)return;const reader=new FileReader();const currentOwner=owner;reader.onload=()=>{if(currentOwner!==account())return;const im=new Image();im.onload=()=>{if(currentOwner!==account())return;const scale=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);const v=c.toDataURL("image/jpeg",.8);if(target==="avatar"){data.avatar=v;profile();home()}else if(target==="travel"){data.travel.photo=v;travel()}else{const n=data.dreams[Number(target.slice(1))];if(n)n.photo=v;dreams()}};im.src=reader.result};reader.readAsDataURL(f)};input.click()}
 document.addEventListener("change",e=>{
@@ -652,7 +692,7 @@ document.addEventListener("change",e=>{
  travel();
 });
 document.addEventListener("input",e=>{checkOwner();const t=e.target;if(t.id==="v15InitialPoints"||t.id==="v15NewPoints"){t.removeAttribute?.("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+t.value)));return}if(t.dataset.v15Field){data.fields[t.dataset.v15Field]=t.value;if(goalKeys.includes(t.dataset.v15Field)){fitGoalNote(t);updateGoalStatus(saveGoals())}}if(t.dataset.v15Dream!==undefined&&data.dreams[Number(t.dataset.v15Dream)]){data.dreams[Number(t.dataset.v15Dream)].text=t.value;queueDreamSave()}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){syncJourneyProgress(true);guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;syncJourneyProgress(true);day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"})}else if(a==="dreams"){go("suenos")}else if(a==="travel"){travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="dreamtemplates"){dreamChoosing=true;dreams();$("nuDreams")?.querySelector?.(".nu-dream-chooser")?.scrollIntoView?.({block:"nearest",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"})}else if(a==="dreamtemplatesclose"){dreamChoosing=false;dreams()}else if(a==="dreamtemplate"){selectDreamTemplate(v)}else if(a==="dreamslot"){
+document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){syncJourneyProgress(true);guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;syncJourneyProgress(true);day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"}) }else if(a==="dreams"){dreamSection="overview";travelPlaying="";go("suenos");dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamboard"){dreamSection="board";dreamChoosing=false;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travel"){travelPlaying="";travelPreviewSelection="madrid";travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travelplay"){if(tripVideos[v]){travelPreviewSelection=v;travelPlaying=v;travel();$("nuDreams")?.querySelector(".nu-trip-media")?.scrollIntoView?.({block:"nearest"})}}else if(a==="tripvideo"||a==="travelclear"){if(a==="travelclear"||tripVideos[v]){if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl=""}if(a==="tripvideo")travelPreviewSelection=v;travelPlaying="";travel();$("nuDreams")?.querySelector(".nu-trip-media")?.scrollIntoView?.({block:"start"})}}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="dreamtemplates"){dreamChoosing=true;dreams();$("nuDreams")?.querySelector?.(".nu-dream-chooser")?.scrollIntoView?.({block:"nearest",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"})}else if(a==="dreamtemplatesclose"){dreamChoosing=false;dreams()}else if(a==="dreamtemplate"){selectDreamTemplate(v)}else if(a==="dreamslot"){
  if(!dreamReady)return;
  if(v?.startsWith("p"))chooseDreamPhotos(null,v);else if(v?.startsWith("q"))openDreamEditor(null,v);
 }else if(a==="dreammenu"){openDreamMenu()}else if(a==="dreamedit"){openDreamEditor(Number(v))}else if(a==="dreamphotos"){chooseDreamPhotos()}else if(a==="dreamwall"){
@@ -682,7 +722,7 @@ document.addEventListener("click",e=>{
    el.animate([{opacity:0,transform:"translate3d("+ (backwards?-16:20)+"px,8px,0)"},{opacity:1,transform:"translate3d(0,0,0)"}],{duration:330,delay:Math.min(i*35,105),easing:"cubic-bezier(.16,1,.3,1)",fill:"backwards"});
  });
 });
-window.addEventListener("nu-main-view-change",e=>{checkOwner();const v=e.detail.view;if(v==="hoy"){if(!document.body?.classList.contains("nu-routines-tab"))guidedTask=null;home();if(!document.body?.classList.contains("nu-routines-tab"))pendingContentDay=-1}if(v==="recorrido"){if(pendingContentDay>=0&&dayOpen(pendingContentDay)){day=pendingContentDay;pendingContentDay=-1;returnTo="day";guidedTask=null;detail()}else journey()}if(v==="suenos"){pendingContentDay=-1;dreams()}if(v==="perfil"){pendingContentDay=-1;profile()}});
+window.addEventListener("nu-main-view-change",e=>{checkOwner();const v=e.detail.view;if(v==="hoy"){if(!document.body?.classList.contains("nu-routines-tab"))guidedTask=null;home();if(!document.body?.classList.contains("nu-routines-tab"))pendingContentDay=-1}if(v==="recorrido"){if(pendingContentDay>=0&&dayOpen(pendingContentDay)){day=pendingContentDay;pendingContentDay=-1;returnTo="day";guidedTask=null;detail()}else journey()}if(v==="suenos"){pendingContentDay=-1;dreamSection="overview";travelPlaying="";dreams()}if(v==="perfil"){pendingContentDay=-1;profile()}});
 window.addEventListener("resize",fitGoalNotes);
 if(document.fonts?.ready)document.fonts.ready.then(fitGoalNotes).catch(()=>{});
 window.addEventListener("routine-profile-updated",()=>{home();profile();syncJourneyProgress()});
