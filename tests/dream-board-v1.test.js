@@ -119,3 +119,16 @@ test("local writes are ordered, copied, and separated by account", async () => {
   assert.equal((await board.load("one"))[0].text, "Casa");
   delete global.indexedDB;
 });
+
+test("personal board keeps every photo and phrase in three balanced columns", () => {
+  assert.deepEqual(board.mosaicColumns([]), []);
+  const items = Array.from({ length: 30 }, (_, i) => i % 3
+    ? { photo: "data:image/jpeg;base64," + i }
+    : { text: "Voy paso a paso " + i, photo: "" });
+  const columns = board.mosaicColumns(items);
+  assert.equal(columns.length, 3);
+  assert.deepEqual(columns.flat().map(t => t.index).sort((a,b) => a-b), items.map((_,i) => i));
+  for (const tile of columns.flat()) assert.ok(tile.ratio >= 1 && tile.ratio <= 1.85);
+  const heights = columns.map(c => c.reduce((sum,t) => sum + t.ratio + .035, 0));
+  assert.ok(Math.max(...heights) - Math.min(...heights) <= 1.9);
+});

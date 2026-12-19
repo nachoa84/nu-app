@@ -234,39 +234,21 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
-  const sampleGlyphs = [
-    '<path d="m3 14 8-3 5-8 2 1-2 8 5 2v2l-6-1-4 5-2-1 2-5-8 2z"/>',
-    '<path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7"/>',
-    '<circle cx="12" cy="12" r="9"/><path d="M15 8c-5-3-8 3-3 4s3 7-3 4M12 5v14"/>',
-    '<path d="m4 15 2-6h12l2 6M3 15h18v4H3zM6 19v2m12-2v2M7 16h2m6 0h2"/>',
-    '<path d="m2 20 7-11 4 5 3-4 6 10z"/><circle cx="16" cy="6" r="2"/>',
-    '<path d="M12 21 4 13C-1 7 7 2 12 8c5-6 13-1 8 5z"/>'
-  ];
-  function mountBoardPreview(container, items) {
-    if (!container) return;
-    container.replaceChildren();
-    const photos = items.filter(item => item.photo), example = !photos.length;
-    const tiles = example ? sampleGlyphs : photos.map(item => item.photo);
-    const cells = wallLayout(tiles.length, 180, 320, 1.2, "mosaic");
-    cells.forEach((cell, i) => {
-      const tile = document.createElement("div");
-      tile.className = "nu-dream-studio-tile" + (example ? " nu-dream-studio-example" : "");
-      Object.assign(tile.style, {
-        left: cell.x / 180 * 100 + "%", top: cell.y / 320 * 100 + "%",
-        width: cell.w / 180 * 100 + "%", height: cell.h / 320 * 100 + "%"
-      });
-      if (example) {
-        tile.style.setProperty("--sample", ["#c1d6e4","#efd5aa","#d5c6dd","#b9d3c6","#d9bda9","#e5c8c4"][i]);
-        tile.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + sampleGlyphs[i] + '</svg>';
-      } else {
-        const image = document.createElement("img"); image.src = tiles[i]; image.alt = ""; tile.append(image);
-      }
-      container.append(tile);
+  // Distribute the board into three narrow columns without stretching photos.
+  function mosaicColumns(items) {
+    if (!Array.isArray(items) || !items.length) return [];
+    const count = Math.min(3, items.length);
+    const columns = Array.from({ length: count }, () => []);
+    const heights = Array(count).fill(0);
+    const photoRatios = [1.12, 1.65, 1.08, 1.4, 1.82, 1.15, 1.35];
+    items.forEach((item, index) => {
+      const ratio = item.photo ? photoRatios[index % photoRatios.length]
+        : Math.min(1.85, Math.max(1.12, 0.95 + String(item.text || "").length / 65));
+      const column = heights.indexOf(Math.min(...heights));
+      columns[column].push({ index, ratio });
+      heights[column] += ratio + 0.035;
     });
-    container.setAttribute("aria-label", example ? "Ejemplo ilustrado de un mosaico" : "Vista previa de tus fotos");
-    container.setAttribute("role", "img");
-    const badge = container.parentElement?.querySelector(".nu-dream-studio-badge");
-    if (badge) badge.textContent = example ? "Ejemplo" : "Vista previa";
+    return columns;
   }
 
   let galleryUrls = [];
@@ -484,5 +466,5 @@
     renderLayouts(); renderList(); dialog.showModal(); schedule();
   }
 
-  return { load, save, loadWallpapers, saveWallpapers, readImage, layout, wallLayout, draw, open, mountSaved, mountBoardPreview, clearGallery };
+  return { load, save, loadWallpapers, saveWallpapers, readImage, layout, wallLayout, draw, open, mountSaved, clearGallery, mosaicColumns };
 });
