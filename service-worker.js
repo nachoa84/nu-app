@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v221-recorrido-unico";
+const CACHE="nuapp-v222-mensaje-invitar";
 
 const CORE=[
   "./notification-visual-v1.js?v=5",
@@ -44,7 +44,7 @@ const CORE=[
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
   "./bot-content.js?v=europe-home-1",
   "./ui-core.js?v=editorial-native-v16",
-  "./nu-editorial-v15.css?v=33-recorrido-unico",
+  "./nu-editorial-v15.css?v=34-mensaje-invitar",
   "./journey-slider-v1.js?v=1",
   "./dream-board-v1.js?v=6-dream-icons",
   "./dream-board-v1.css?v=6",
@@ -55,7 +55,7 @@ const CORE=[
   "./assets/dream-features/family.webp",
   "./assets/dream-features/spring.webp",
   "./nu-trip-player-v1.js?v=1",
-  "./nu-editorial-v15.js?v=39-recorrido-unico",
+  "./nu-editorial-v15.js?v=40-mensaje-invitar",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",

@@ -29,13 +29,15 @@ function harness(initial, stage, task) {
     },
     names: {}, data: { fields: {} }, invitationReport: "Mensaje",
     go: () => {}, shortLesson: () => "", training: () => "", shareControls: id => id,
-    journeyLockGlyph: () => "", setupJourneySliderV1: () => {}
+    journeyLockGlyph: () => "", setupJourneySliderV1: () => {},
+    round: (action, icon, label) => '<button data-v15="' + action + '" aria-label="' + label + '">' + icon + '</button>'
   };
   vm.runInNewContext(
     section("const days=[", "const names=") +
     section("const total=", "const progressKey=") +
     "let completed=initial,day=stage,guidedTask={day:stage,index:task},returnTo='day';" +
     section("function detail(){", "// Practical learning cards") +
+    section("function invitationSponsor(){", "async function copyMessage(") +
     section("function messageExample(", "function finishJourneyTask(") +
     section("function finishJourneyTask(", "function video(") +
     "globalThis.api={detail,tool,finishJourneyTask,state:()=>({completed,day,guidedTask}),advance:()=>timers.shift()()};",
@@ -73,7 +75,12 @@ test("dos tareas habilitan la siguiente sin una acción adicional", () => {
 test("el mensaje a la patrocinadora queda en Invitar", () => {
   const h = harness(4, 2, 0);
   h.tool("invite");
-  assert.match(h.root.innerHTML, /Mensaje a mi patrocinadora/);
+  assert.match(h.root.innerHTML, /<h2>Mensaje a mi patrocinadora<\/h2>/);
+  assert.match(h.root.innerHTML, /id="v15SponsorMessage"/);
+  assert.match(h.root.innerHTML, /data-v15="sharetext:v15SponsorMessage"/);
+  assert.match(h.root.innerHTML, /data-v15="copytext:v15SponsorMessage"/);
+  assert.ok(h.root.innerHTML.indexOf("v15-invite-sponsor") < h.root.innerHTML.indexOf("v15-practice-task"));
+  assert.doesNotMatch(h.root.innerHTML, /<details[^>]*>[^]*?Mensaje a mi patrocinadora/);
   h.tool("presentation");
   assert.doesNotMatch(h.root.innerHTML, /Mensaje a mi patrocinadora|v15SponsorMessage/);
   assert.match(h.root.innerHTML, /Mensaje a mi invitado/);

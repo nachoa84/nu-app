@@ -1273,3 +1273,41 @@ html body[data-active-view="recorrido"] #app main > #view-recorrido.nu-editorial
   #app #nuJourney .v15-unlock-arrows, #app #nuJourney .v15-unlock-end,
   #app #nuJourney .v15-lock-shackle { transition:none!important; }
 }
+
+/* El mensaje está visible al abrir la actividad Invitar. */
+#app #nuJourney .v15-invite-sponsor {
+  min-height:0; margin:12px 0 20px; padding:20px;
+  border:1px solid #aac9b8; border-radius:24px; background:#e1eee5;
+}
+#app #nuJourney .v15-invite-sponsor h2 {
+  margin:0 0 5px!important; font-size:22px!important; line-height:1.2;
+}
+#app #nuJourney .v15-invite-sponsor p {
+  margin:0 0 12px; color:#365343!important; font-size:14px; line-height:1.4;
+}
+#app #nuJourney .v15-invite-sponsor textarea {
+  display:block; box-sizing:border-box; width:100%; height:120px; min-height:100px;
+  padding:12px!important; border:1px solid #b3cbb9!important; border-radius:14px!important;
+  background:#ffffffc9!important; color:#263e32!important; font-size:16px!important;
+  line-height:1.4; resize:vertical;
+}
+#app #nuJourney .v15-invite-sponsor textarea:focus-visible {
+  outline:2px solid #457459!important; outline-offset:2px;
+}
+#app #nuJourney .v15-sponsor-controls {
+  display:flex; flex-wrap:wrap; align-items:flex-start; gap:14px; margin-top:12px;
+}
+#app #nuJourney .v15-sponsor-control {
+  display:grid; justify-items:center; gap:3px; color:#365343; font-size:12px;
+}
+#app #nuJourney .v15-sponsor-controls .v15-round {
+  width:44px; height:44px; min-width:44px; padding:0!important;
+  border:1px solid #a3c4ad; background:#fff!important; color:#31543b;
+}
+#app #nuJourney .v15-sponsor-control:first-child .v15-round {
+  background:#356747!important; color:#fff;
+}
+#app #nuJourney .v15-sponsor-controls .v15-copy-status {
+  flex-basis:100%; color:#365343; font-size:13px;
+}
+#app #nuJourney .v15-sponsor-controls .v15-copy-status:empty { display:none; }
