@@ -29,7 +29,12 @@ let data=fresh(),owner=null,day=0,step=0,returnTo="home",tip=0,completed=0,trave
 let dreamReady=false,dreamCanSave=false,dreamStorage="loading",dreamOwnerId=null,dreamGeneration=0,dreamTimer=null,dreamDirty=false,dreamRevision=0,dreamImporting=false;
 let savedDreamWalls=[],wallReady=false,wallCanSave=false,wallBusy=false;
 let dreamTemplate="mosaic",dreamChoosing=true,dreamTemplateChosen=false;
-const dreamTemplateNames={mosaic:"Mosaico",focus:"Foto principal",pairs:"En pares"};
+const dreamTemplateNames={mosaic:"Distintos tamaños",focus:"Una foto grande",pairs:"Dos columnas"};
+const dreamTemplateDescriptions={
+ mosaic:"Fotos y frases de varios tamaños.",
+ focus:"Una foto arriba y el resto debajo.",
+ pairs:"Fotos y frases una al lado de otra."
+};
 function assignDreamSlots(){
  const slots=window.NuDreamBoard.assignSlots(data.dreams);
  data.dreams.forEach((item,i)=>{item.slot=slots[i]});
@@ -498,11 +503,11 @@ function templateThumbnail(id){
  }).join("")+'</span>';
 }
 function templateChooser(){
- if(!dreamChoosing)return '<div class="nu-dream-template-bar"><span>Plantilla <strong>'+dreamTemplateNames[dreamTemplate]+'</strong></span><button type="button" data-v15="dreamtemplates">Cambiar</button></div>';
- return '<section class="nu-dream-chooser" aria-label="Elegir plantilla"><div class="nu-dream-chooser-head"><div><h2>Elegí tu plantilla</h2><p>Elegí una distribución y completala con tus fotos y frases.</p></div>'+
+ if(!dreamChoosing)return '<div class="nu-dream-template-bar"><span>Diseño del mapa <strong>'+dreamTemplateNames[dreamTemplate]+'</strong></span><button type="button" data-v15="dreamtemplates">Cambiar diseño</button></div>';
+ return '<section class="nu-dream-chooser" aria-label="Elegir plantilla"><div class="nu-dream-chooser-head"><div><h2>Elegí cómo ver tu mapa</h2><p>Tocá el ejemplo que más te guste y completalo con tus fotos y frases.</p></div>'+
   (data.dreams.length||dreamTemplateChosen?'<button type="button" data-v15="dreamtemplatesclose">Cerrar</button>':"")+'</div>'+
   '<div class="nu-dream-template-options">'+Object.entries(dreamTemplateNames).map(([id,name])=>
-   '<button type="button" data-v15="dreamtemplate:'+id+'" aria-pressed="'+String(dreamTemplateChosen&&dreamTemplate===id)+'">'+templateThumbnail(id)+'<strong>'+name+'</strong></button>'
+   '<button type="button" data-v15="dreamtemplate:'+id+'" aria-pressed="'+String(dreamTemplateChosen&&dreamTemplate===id)+'">'+templateThumbnail(id)+'<strong>'+name+'</strong><small>'+dreamTemplateDescriptions[id]+'</small></button>'
   ).join("")+'</div></section>';
 }
 function selectDreamTemplate(id){
@@ -544,11 +549,11 @@ function dreams(){
    '<div class="nu-dream-board-actions"><button type="button" data-v15="dreammenu">'+icon("plus")+' Agregar más</button>'+
    (photos?'<button type="button" data-v15="dreamwall">'+icon("layers")+' Diseñar fondo</button>':"")+'</div></section>';
  }
- root.innerHTML='<div class="v15-top" data-dream-board-map><h1>Mapa de sueños</h1></div>'+
-  (dreamReady?templateChooser():"")+board+
+ root.innerHTML='<button type="button" class="v15-travel nu-dream-travel-top" data-v15="travel"><span>Nu Skin</span>'+icon("spark")+'<h2>Viaje de Éxito.</h2>'+arrow()+'</button>'+
+  '<div class="v15-top" data-dream-board-map><h1>Mapa de sueños</h1></div>'
+  +(dreamReady?templateChooser():"")+board+
   '<small id="nuDreamStorage" class="v15-dream-board-storage" role="status">'+(dreamStorage==="device"?"Guardado en este dispositivo.":"El mapa está disponible durante esta sesión.")+'</small>'+
-  '<p id="nuDreamMessage" role="status"></p><section class="nu-dream-saved" id="nuSavedDreamWalls" aria-label="Mis fondos guardados"></section>'+
-  '<button type="button" class="nu-dream-travel-link" data-v15="travel"><span>'+icon("spark")+'<span><small>Nu Skin</small><strong>Viaje de Éxito</strong></span></span>'+icon("arrow")+'</button>';
+  '<p id="nuDreamMessage" role="status"></p><section class="nu-dream-saved" id="nuSavedDreamWalls" aria-label="Mis fondos guardados"></section>';
  renderSavedDreamWalls();
 }
 
