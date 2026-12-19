@@ -165,3 +165,73 @@
 .nu-feature-labelled > span { font-size: 12px; }
 #v15PointsForm .nu-feature-labelled { justify-items: start; margin-top: 12px; }
 .v15-point-presets button[aria-pressed="true"] { background: #efad92 !important; }
+/* A single set of map actions, with the design selector above the board. */
+#app #nuDreams .nu-dream-board-actions { gap: 16px; align-items: start; }
+#app #nuDreams .nu-dream-board-actions .v15-round {
+  width: 44px !important; height: 44px !important; min-height: 44px !important;
+  padding: 0 !important; border-radius: 50% !important;
+}
+#app #nuDreams .nu-feature-quote {
+  display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden;
+  padding: 14px; background: #f1d4ae; color: #26394d; font-weight: 600;
+  font-size: clamp(13px, 4vw, 22px); line-height: 1.2; overflow-wrap: anywhere;
+}
+#app #nuDreams .nu-dream-template-board { overflow: hidden; border-radius: 14px; }
+#app #nuDreams .nu-dream-map-intro { margin: 8px 0 12px; }
+#app #nuDreams .nu-dream-chooser { margin-bottom: 14px; }
+#app #nuDreams .nu-trip-media { border-radius: 22px; }
+#app #nuDreams .nu-trip-poster { position: relative; }
+#app #nuDreams .nu-trip-poster::after {
+  content: ""; position: absolute; inset: 45% 0 0; pointer-events: none;
+  background: linear-gradient(transparent, #14283d80);
+}
+#app #nuDreams .nu-trip-poster-tag {
+  position: absolute; z-index: 1; bottom: 13px; left: 15px; padding: 5px 10px;
+  color: white; background: #182e48a6; border: 1px solid #ffffff55;
+  border-radius: 20px; font-size: 11px; backdrop-filter: blur(8px);
+}
+#app #nuDreams .nu-trip-play {
+  z-index: 2; width: 64px; height: 64px; border: 1px solid #ffffffaa !important;
+  background: #18324b95 !important; backdrop-filter: blur(10px);
+  box-shadow: 0 5px 22px #0d203c55;
+}
+#app #nuDreams .nu-trip-play:focus-visible,
+#app #nuDreams .nu-trip-controls button:focus-visible { outline: 3px solid #e6a94b; outline-offset: 3px; }
+#app #nuDreams .nu-trip-player {
+  overflow: hidden; border-radius: 22px; background: #172a40; color: white;
+  box-shadow: 0 8px 24px #182d4533;
+}
+#app #nuDreams .nu-trip-screen {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; background: #172a40 var(--trip-poster) center / cover no-repeat;
+}
+#app #nuDreams .nu-trip-screen > *, #app #nuDreams .nu-trip-screen iframe {
+  position: absolute; inset: 0; width: 100% !important; height: 100% !important; border: 0;
+}
+#app #nuDreams .nu-trip-controls {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  background: linear-gradient(110deg,#203a53,#172a40); color: #fff;
+}
+#app #nuDreams .nu-trip-controls[hidden], #app #nuDreams .nu-trip-controls button[hidden] { display: none !important; }
+#app #nuDreams .nu-trip-controls button {
+  display: grid !important; place-items: center; flex: 0 0 38px; width: 38px; height: 38px;
+  padding: 0 !important; border: 1px solid #ffffff40 !important; border-radius: 50% !important;
+  background: #ffffff16 !important; color: white !important; box-shadow: none !important;
+}
+#app #nuDreams .nu-trip-controls button svg { width: 19px; height: 19px; }
+#app #nuDreams .nu-trip-controls span { font-size: 11px; font-variant-numeric: tabular-nums; }
+#app #nuDreams .nu-trip-controls input[type="range"] {
+  flex: 1 1 40px; min-width: 24px; width: auto; padding: 0 !important; margin: 0;
+  accent-color: #f4b44e; cursor: pointer;
+}
+#app #nuDreams .nu-trip-status { color: #fff; font-size: 13px; margin: 0; padding: 8px 14px; }
+#app #nuDreams .nu-trip-status:empty { display: none; }
+#app #nuDreams .nu-trip-player:fullscreen,
+#app #nuDreams .nu-trip-player:-webkit-full-screen {
+  display: flex; flex-direction: column; justify-content: center; background: #101b2a; border-radius: 0;
+}
+#app #nuDreams .nu-trip-player:fullscreen .nu-trip-screen { max-height: 88vh; }
+@media (max-width: 340px) {
+  #app #nuDreams .nu-trip-controls { gap: 4px; padding: 6px; }
+  #app #nuDreams .nu-trip-controls button { flex-basis: 32px; width: 32px; height: 32px; }
+}
+#app #nuDreams .nu-trip-screen { min-height: 200px; }

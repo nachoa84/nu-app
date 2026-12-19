@@ -34,7 +34,7 @@ const fresh=()=>({fields:{},contacts:[],dreams:[],published:{},travel:{points:{i
 let data=fresh(),owner=null,day=0,step=0,returnTo="home",tip=0,completed=0,travelPreviewUrl="",pendingContentDay=-1, guidedTask=null;
 let dreamReady=false,dreamCanSave=false,dreamStorage="loading",dreamOwnerId=null,dreamGeneration=0,dreamTimer=null,dreamDirty=false,dreamRevision=0,dreamImporting=false;
 let savedDreamWalls=[],wallReady=false,wallCanSave=false,wallBusy=false;
-let dreamTemplate="mosaic",dreamChoosing=false;
+let dreamTemplate="mosaic",dreamChoosing=false,dreamTemplateConfirmed=false;
 const dreamTemplateNames={mosaic:"Distintos tamaños",focus:"Una foto grande",pairs:"Dos columnas"};
 const dreamTemplateDescriptions={
  mosaic:"Fotos y frases de varios tamaños.",
@@ -118,7 +118,7 @@ function updateDreamStorage(){
 }
 function loadDreams(){
  dreamReady=false;dreamCanSave=false;dreamStorage="loading";dreamDirty=false;dreamImporting=false;
- dreamTemplate="mosaic";dreamChoosing=false;
+ dreamTemplate="mosaic";dreamChoosing=false;dreamTemplateConfirmed=false;
  const generation=++dreamGeneration;
  try{dreamOwnerId=getRoutineProfile()?.userId?String(getRoutineProfile().userId):null}catch{dreamOwnerId=null}
  loadSavedDreamWalls(generation);
@@ -130,7 +130,7 @@ function loadDreams(){
   data.dreams=items.filter(n=>n&&typeof n==="object").map(n=>({text:typeof n.text==="string"?n.text:"",photo:typeof n.photo==="string"&&n.photo.startsWith("data:image/")?n.photo:"",slot:n.slot}));
   assignDreamSlots();
   if(window.NuDreamBoard.isTemplate(settings[0]?.template)){
-   dreamTemplate=settings[0].template;dreamChoosing=false;
+   dreamTemplate=settings[0].template;dreamChoosing=false;dreamTemplateConfirmed=true;
   }
   dreamReady=true;dreamCanSave=true;dreamStorage="device";refreshDreamMap();
  }).catch(()=>{
@@ -304,7 +304,7 @@ function invitationSponsor(){
 async function copyMessage(id,b){
  const t=$(id),status=b.closest?.(".v15-share-controls")?.querySelector(".v15-copy-status");if(!t)return;try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(t.value);if(status)status.textContent="Texto copiado."}catch{t.focus();t.select();if(status)status.textContent="Texto seleccionado. Usá Copiar en tu dispositivo."}
 }
-function checkOwner(){const k=account();if(owner!==k){flushDreams();const wall=$("nuDreamWallpaper");if(wall?.open)wall.close();const editor=$("nuDreamEditor");if(editor?.open)editor.close();const savedWall=$("nuDreamSavedPreview");if(savedWall?.open)savedWall.close();window.NuDreamBoard?.clearGallery();const dlg=$("v15PointsDialog");if(dlg?.open)dlg.close();if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl="";}data=fresh();dreamSection="overview";travelPlaying="";travelPreviewSelection="madrid";owner=k;step=0;day=0;pendingContentDay=-1;guidedTask=null;completed=loadProgress();data.travel.points=loadTravelPoints();data.published=loadPublished();Object.assign(data.fields,loadGoals());loadDreams();refreshDreamMap();}}
+function checkOwner(){const k=account();if(owner!==k){window.NuTripPlayer?.destroy();flushDreams();const wall=$("nuDreamWallpaper");if(wall?.open)wall.close();const editor=$("nuDreamEditor");if(editor?.open)editor.close();const savedWall=$("nuDreamSavedPreview");if(savedWall?.open)savedWall.close();window.NuDreamBoard?.clearGallery();const dlg=$("v15PointsDialog");if(dlg?.open)dlg.close();if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl="";}data=fresh();dreamSection="overview";travelPlaying="";travelPreviewSelection="madrid";owner=k;step=0;day=0;pendingContentDay=-1;guidedTask=null;completed=loadProgress();data.travel.points=loadTravelPoints();data.published=loadPublished();Object.assign(data.fields,loadGoals());loadDreams();refreshDreamMap();}}
 const field=(key,placeholder)=>'<textarea data-v15-field="'+key+'" aria-label="'+esc(placeholder)+'" placeholder="'+esc(placeholder)+'">'+esc(data.fields[key])+'</textarea>';
 const go=v=>activateMainView(v);
 const tileArt={
@@ -427,19 +427,6 @@ function finishJourneyTask(i,button){
  window.setTimeout(advance,reduced?0:400);
 }
 function video(i){if(!actionOpen(day,i)){detail();return}guidedTask={day,index:i};returnTo="day";openLesson(days[day][1][i][1])}
-function openDreamMenu(){
- if(!dreamReady||document.getElementById("nuDreamEditor"))return;
- const dialog=document.createElement("dialog");
- dialog.id="nuDreamEditor";dialog.className="nu-dream-wall nu-dream-editor";
- dialog.setAttribute("aria-labelledby","nuDreamEditorTitle");
- dialog.innerHTML='<div class="nu-dream-wall-head"><h2 id="nuDreamEditorTitle">Agregar al mapa</h2><button type="button" data-close aria-label="Cerrar">×</button></div>'+
-  '<div class="nu-dream-editor-actions"><div><button type="button" data-photo aria-label="Agregar fotos" title="Agregar fotos">'+icon("image")+'</button><span>Agregar fotos</span></div><div><button type="button" data-quote aria-label="Escribir una frase" title="Escribir una frase">'+icon("spark")+'</button><span>Escribir una frase</span></div></div>';
- document.body.append(dialog);
- dialog.querySelector("[data-close]").onclick=()=>dialog.close();
- dialog.querySelector("[data-photo]").onclick=()=>{dialog.close();chooseDreamPhotos()};
- dialog.querySelector("[data-quote]").onclick=()=>{dialog.close();dialog.remove();openDreamEditor()};
- dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal();
-}
 function openDreamEditor(index=null,slot=null){
  if(!dreamReady||document.getElementById("nuDreamEditor"))return;
  const target=index===null?null:data.dreams[index],current=data,generation=dreamGeneration;
@@ -509,16 +496,17 @@ function templateThumbnail(id){
  }).join("")+'</span>';
 }
 function templateChooser(){
- if(!dreamChoosing)return '<div class="nu-dream-template-bar"><span>Diseño del mapa <strong>'+dreamTemplateNames[dreamTemplate]+'</strong></span>'+round("dreamtemplates","layers","Cambiar diseño",true)+'</div>';
+ const firstChoice=!dreamTemplateConfirmed&&!data.dreams.length;
+ if(!dreamChoosing&&!firstChoice)return '<div class="nu-dream-template-bar"><span>Diseño del mapa <strong>'+dreamTemplateNames[dreamTemplate]+'</strong></span>'+round("dreamtemplates","layers","Cambiar diseño",true)+'</div>';
  return '<section class="nu-dream-chooser" aria-label="Elegir plantilla"><div class="nu-dream-chooser-head"><div><h2>Elegí cómo ver tu mapa</h2><p>Tocá el ejemplo que más te guste y completalo con tus fotos y frases.</p></div>'+
-  round("dreamtemplatesclose","back","Cerrar diseños",true)+'</div>'+
+  (firstChoice?"":round("dreamtemplatesclose","back","Cerrar diseños",true))+'</div>'+
   '<div class="nu-dream-template-options">'+Object.entries(dreamTemplateNames).map(([id,name])=>
    '<div class="nu-dream-option"><button type="button" data-v15="dreamtemplate:'+id+'" aria-label="'+name+'" title="'+name+'" aria-pressed="'+String(dreamTemplate===id)+'">'+templateThumbnail(id)+'</button><strong>'+name+'</strong><small>'+dreamTemplateDescriptions[id]+'</small></div>'
   ).join("")+'</div></section>';
 }
 function selectDreamTemplate(id){
  if(!dreamReady||!window.NuDreamBoard.isTemplate(id))return;
- dreamTemplate=id;dreamChoosing=false;dreams();
+ dreamTemplate=id;dreamChoosing=false;dreamTemplateConfirmed=true;dreams();
  $("nuDreams")?.querySelector?.(".nu-dream-map")?.scrollIntoView?.({block:"start",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"});
  if(dreamCanSave&&dreamOwnerId){
   const generation=dreamGeneration;
@@ -543,10 +531,11 @@ function dreamTile(index,cell=null){
 // The sample photos are presentation only. Personal photos remain in IndexedDB.
 function dreamOverview(){
  const root=$("nuDreams");
- const photos=data.dreams.filter(n=>n.photo).slice(0,3).map(n=>n.photo);
+ const personal=data.dreams.filter(n=>n.photo||n.text?.trim()).slice(0,3);
  const examples=["plane","car","family"];
  const tiles=Array.from({length:3},(_,i)=>{
-  const src=photos.length?(photos[i]||""):dreamFeatureAssets+examples[i]+".webp";
+  if(personal[i]&&!personal[i].photo)return '<span class="nu-feature-quote">'+esc(personal[i].text)+'</span>';
+  const src=personal.length?(personal[i]?.photo||""):dreamFeatureAssets+examples[i]+".webp";
   return src?'<img src="'+esc(src)+'" alt="" loading="eager">':'<span class="nu-feature-placeholder">'+icon("spark")+'</span>';
  }).join("");
  const action=(id,label)=>'<button type="button" class="nu-feature-hit" data-v15="'+id+'" aria-label="'+label+'" title="'+label+'"><span class="nu-feature-arrow" aria-hidden="true">'+icon("arrow")+'</span></button>';
@@ -555,9 +544,10 @@ function dreamOverview(){
   '<article class="nu-feature-card nu-feature-trip"><img class="nu-feature-trip-image" src="'+esc(data.travel.photo||dreamFeatureAssets+"madrid.webp")+'" alt="">'+
   '<div class="nu-feature-copy"><span>'+(data.travel.photo?"Mi imagen":"Madrid 2026 · referencia")+'</span><h2>Viaje de Éxito</h2></div>'+action("travel","Abrir Viaje de Éxito")+'</article>'+
   '<article class="nu-feature-card nu-feature-dream"><div class="nu-feature-mosaic" aria-hidden="true">'+tiles+'</div>'+
-  '<div class="nu-feature-copy"><span>'+(photos.length?"Mi mapa personal":"Ejemplo de mapa")+'</span><h2>Mis sueños</h2></div>'+action("dreamboard","Abrir Mis sueños")+'</article></section>';
+  '<div class="nu-feature-copy"><span>'+(personal.length?"Mi mapa personal":"Ejemplo de mapa")+'</span><h2>Mis sueños</h2></div>'+action("dreamboard","Abrir Mis sueños")+'</article></section>';
 }
 function dreams(){
+ window.NuTripPlayer?.destroy();
  checkOwner();
  if(dreamSection==="board")dreamEditor();else dreamOverview();
 }
@@ -567,19 +557,21 @@ function dreamEditor(){
  const layout=window.NuDreamBoard?.templateLayout(dreamTemplate);
  let board="";
  if(!dreamReady)board='<p role="status">Cargando tu mapa…</p>';
- else if(layout){
+ else if(layout&&(dreamTemplateConfirmed||data.dreams.length)){
   const slots=window.NuDreamBoard.assignSlots(data.dreams);
   const indices=new Map(slots.map((slot,i)=>[slot,i]).filter(([slot])=>slot!=="extra"));
   const extra=slots.map((slot,i)=>slot==="extra"?i:-1).filter(i=>i>=0);
-  board='<section class="nu-dream-map" data-dream-board-map><div class="nu-dream-map-intro"><h2>LA VIDA QUE QUIERO</h2><p>Tocá un espacio para agregar una foto o una frase.</p></div>'+
+  board='<section class="nu-dream-map" data-dream-board-map><div class="nu-dream-map-intro"><p>Tocá un espacio para agregar o editar una foto o una frase.</p></div>'+
    '<div class="nu-dream-template-board" style="--cols:'+layout.columns+';--rows:'+layout.rows+'">'+layout.cells.map(cell=>dreamTile(indices.get(cell.id)??null,cell)).join("")+'</div>'+
    (extra.length?'<h3 class="nu-dream-extra-title">Más elementos</h3><div class="nu-dream-extra">'+extra.map(i=>dreamTile(i)).join("")+'</div>':"")+
-   '<div class="nu-dream-board-actions"><span>Acciones del mapa</span>'+round("dreammenu","plus","Agregar más",true)+
-   (photos?round("dreamwall","layers","Diseñar fondo",true):"")+'</div></section>';
+   '<div class="nu-dream-board-actions">'+
+   '<div class="nu-feature-labelled">'+round("dreamphotos","image","Agregar fotos",true)+'<span>Agregar fotos</span></div>'+
+   '<div class="nu-feature-labelled">'+round("dreamaddquote","spark","Agregar frase",true)+'<span>Agregar frase</span></div>'+
+   (photos?'<div class="nu-feature-labelled">'+round("dreamwall","layers","Diseñar fondo",true)+'<span>Crear fondo</span></div>':"")+'</div></section>';
  }
  root.innerHTML=top("Mapa de sueños","dreams")+
   '<div class="v15-top" data-dream-board-map><h1>Mis sueños</h1></div>'
-  +board+(dreamReady?templateChooser():"")+
+  +(dreamReady?templateChooser():"")+board+
   '<small id="nuDreamStorage" class="v15-dream-board-storage" role="status">'+(dreamStorage==="device"?"Guardado en este dispositivo.":"El mapa está disponible durante esta sesión.")+'</small>'+
   '<p id="nuDreamMessage" role="status"></p><section class="nu-dream-saved" id="nuSavedDreamWalls" aria-label="Mis fondos guardados"></section>';
  renderSavedDreamWalls();
@@ -592,10 +584,11 @@ function travelMedia(){
  const preview=typeof location!=="undefined"&&(location.hostname.endsWith("replit.dev")||location.hostname==="localhost"||location.hostname==="127.0.0.1");
  let stage;
  if(source)stage='<video class="v15-travel-video" controls playsinline preload="metadata" src="'+esc(source)+'" aria-label="Video de Nu Skin"></video>';
+ else if(playing&&window.NuTripPlayer)stage='<div class="nu-trip-player" data-trip-player style="--trip-poster:url('+dreamFeatureAssets+travelPreviewSelection+'.webp)"></div>';
  else if(playing)stage='<iframe class="nu-trip-embed" src="https://www.youtube-nocookie.com/embed/'+video.id+'?autoplay=1&amp;playsinline=1" title="'+esc(video.title+" · "+video.channel)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
- else stage='<div class="nu-trip-poster"><img src="'+dreamFeatureAssets+travelPreviewSelection+'.webp" alt=""><button type="button" class="nu-trip-play" data-v15="travelplay:'+travelPreviewSelection+'" aria-label="Reproducir '+esc(video.title)+'" title="Reproducir">'+icon("play")+'</button></div>';
+ else stage='<div class="nu-trip-poster"><img src="'+dreamFeatureAssets+travelPreviewSelection+'.webp" alt=""><span class="nu-trip-poster-tag">Nu Skin · Video oficial</span><button type="button" class="nu-trip-play" data-v15="travelplay:'+travelPreviewSelection+'" aria-label="Reproducir '+esc(video.title)+'" title="Reproducir">'+icon("play")+'</button></div>';
  // The second video is explicitly labelled as North American.
- return '<section class="v15-travel-media nu-trip-media" aria-label="Video de Nu Skin"><div class="v15-travel-stage">'+stage+'</div>'+
+ return '<section class="v15-travel-media nu-trip-media" aria-label="Video de Nu Skin">'+(playing&&!source&&window.NuTripPlayer?stage:'<div class="v15-travel-stage">'+stage+'</div>')+
   '<div class="nu-trip-video-caption"><div><strong>'+esc(travelPreviewUrl?"Video de prueba":travelVideoSource?"Video local":video.title)+'</strong><small>'+esc(source?"Reproducción local":"Video oficial · "+video.channel)+'</small></div>'+
   (source?round("travelclear","back","Volver al video oficial",true):'<a href="https://www.youtube.com/watch?v='+video.id+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir video en YouTube" title="Abrir video en YouTube">'+icon("arrow")+'</a>')+'</div>'+
   '<div class="nu-trip-video-choice"><div><strong>'+(travelPreviewSelection==="madrid"?"Primavera 2027":"Madrid 2026")+'</strong><small>Otro video · Nu Skin North America</small></div>'+
@@ -628,6 +621,7 @@ function pointsError(msg,id){
  const el=$("v15PointsPanelError"),input=$(id);if(el)el.textContent=msg;if(input){input.setAttribute?.("aria-invalid","true");input.focus?.()}
 }
 function renderFlight(previous=null,message="",saved=true,scrollTop=0){
+ window.NuTripPlayer?.destroy();
  dreamSection="travel";
  const root=$("nuDreams");
  root.innerHTML=top("Nu Skin","travel")+'<h1>Cada vez más cerca.</h1>'+pointsCard(previous)+travelQualification();
@@ -678,7 +672,13 @@ function travelQualification(){
  '<div class="v15-qual-official"><p>La meta de puntos, los requisitos de título y las condiciones para asistir deben consultarse en el programa oficial de cada cuenta. Calificar no está garantizado.</p><div class="nu-feature-labelled"><a href="https://www.nuskin.com/es_AR/office/Office-Library/business_materials.html" target="_blank" rel="noopener noreferrer" aria-label="Consultar Nu Skin" title="Consultar Nu Skin">'+icon("arrow")+'</a><span>Consultar Nu Skin</span></div><small>Oficina virtual → Recursos → Programas → Viajes de Éxito. Resumen revisado el 18/12/2026; no sustituye el reglamento.</small></div></section>';
 }
 
-function travel(){ dreamSection="travel";$("nuDreams").innerHTML=top("Mapa de sueños","dreams")+'<h1>Mi Viaje de Éxito.</h1>'+travelMedia()+'<article class="v15-write" style="--card:'+colors[2]+'">'+(data.travel.photo?'<img class="v15-travel-photo" src="'+esc(data.travel.photo)+'" alt="Mi imagen del viaje">':"")+'<div class="v15-top"><h2>Visualizalo.</h2>'+round("photo:travel","image","Agregar foto",true)+'</div>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article><article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>'+qualificationEntry()}
+function travel(){ window.NuTripPlayer?.destroy();dreamSection="travel";$("nuDreams").innerHTML=top("Mapa de sueños","dreams")+'<h1>Mi Viaje de Éxito.</h1>'+travelMedia()+'<article class="v15-write" style="--card:'+colors[2]+'">'+(data.travel.photo?'<img class="v15-travel-photo" src="'+esc(data.travel.photo)+'" alt="Mi imagen del viaje">':"")+'<div class="v15-top"><h2>Visualizalo.</h2>'+round("photo:travel","image","Agregar foto",true)+'</div>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article><article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>'+qualificationEntry();
+ const host=$("nuDreams")?.querySelector?.("[data-trip-player]");
+ if(host&&window.NuTripPlayer){
+  const video=tripVideos[travelPreviewSelection]||tripVideos.madrid;
+  window.NuTripPlayer.mount(host,{id:video.id,title:video.title+" · "+video.channel});
+ }
+}
 function profile(){checkOwner();$("nuProfile").innerHTML='<div class="v15-profile-head"><button class="v15-avatar" data-v15="editprofile" aria-label="Editar perfil">'+avatar()+'</button>'+round("editprofile","image","Editar perfil",true)+'<span class="v15-profile-name">'+esc(profileName())+'</span></div><h1>Mi perfil.</h1><p class="v15-profile-country">'+esc(getRoutineProfile()?.country||"")+'</p><button type="button" class="v15-edit-profile" data-v15="editprofile">Editar perfil '+icon("arrow")+'</button><div class="v15-actions">'+button("goal","Metas",0,"target")+button("dreams","Mapa de sueños",2,"spark")+button("iris","Iris",3)+button("favorites","Favoritos",4)+button("legacy","Guía anterior",5)+'</div><p class="v15-status">El avance se sincroniza con tu cuenta. Las metas y la foto de perfil se guardan en este dispositivo. El mapa de sueños se guarda en este dispositivo cuando el almacenamiento está disponible.</p>'+sk()}
 function photo(target){if(target?.startsWith("d")){chooseDreamPhotos(Number(target.slice(1)));return}const input=document.createElement("input");input.type="file";input.accept="image/*";input.onchange=()=>{const f=input.files[0];if(!f)return;const reader=new FileReader();const currentOwner=owner;reader.onload=()=>{if(currentOwner!==account())return;const im=new Image();im.onload=()=>{if(currentOwner!==account())return;const scale=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);const v=c.toDataURL("image/jpeg",.8);if(target==="avatar"){data.avatar=v;profile();home()}else if(target==="travel"){data.travel.photo=v;travel()}else{const n=data.dreams[Number(target.slice(1))];if(n)n.photo=v;dreams()}};im.src=reader.result};reader.readAsDataURL(f)};input.click()}
 document.addEventListener("change",e=>{
@@ -695,7 +695,7 @@ document.addEventListener("input",e=>{checkOwner();const t=e.target;if(t.id==="v
 document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){syncJourneyProgress(true);guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;syncJourneyProgress(true);day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"}) }else if(a==="dreams"){dreamSection="overview";travelPlaying="";go("suenos");dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamboard"){dreamSection="board";dreamChoosing=false;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travel"){travelPlaying="";travelPreviewSelection="madrid";travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travelplay"){if(tripVideos[v]){travelPreviewSelection=v;travelPlaying=v;travel();$("nuDreams")?.querySelector(".nu-trip-media")?.scrollIntoView?.({block:"nearest"})}}else if(a==="tripvideo"||a==="travelclear"){if(a==="travelclear"||tripVideos[v]){if(travelPreviewUrl){URL.revokeObjectURL(travelPreviewUrl);travelPreviewUrl=""}if(a==="tripvideo")travelPreviewSelection=v;travelPlaying="";travel();$("nuDreams")?.querySelector(".nu-trip-media")?.scrollIntoView?.({block:"start"})}}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="dreamtemplates"){dreamChoosing=true;dreams();$("nuDreams")?.querySelector?.(".nu-dream-chooser")?.scrollIntoView?.({block:"nearest",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"})}else if(a==="dreamtemplatesclose"){dreamChoosing=false;dreams()}else if(a==="dreamtemplate"){selectDreamTemplate(v)}else if(a==="dreamslot"){
  if(!dreamReady)return;
  if(v?.startsWith("p"))chooseDreamPhotos(null,v);else if(v?.startsWith("q"))openDreamEditor(null,v);
-}else if(a==="dreammenu"){openDreamMenu()}else if(a==="dreamedit"){openDreamEditor(Number(v))}else if(a==="dreamphotos"){chooseDreamPhotos()}else if(a==="dreamwall"){
+}else if(a==="dreamedit"){openDreamEditor(Number(v))}else if(a==="dreamphotos"){chooseDreamPhotos()}else if(a==="dreamaddquote"){openDreamEditor()}else if(a==="dreamwall"){
  const generation=dreamGeneration;
  if(dreamReady)window.NuDreamBoard?.open(data.dreams.filter(n=>n.photo),{onSave:wallCanSave?wall=>saveDreamWall(wall,generation):null})
 }else if(a==="adddream"){if(!dreamReady)return;data.dreams.push({text:"",photo:""});queueDreamSave(true);dreams()}else if(a==="deletedream"){if(confirm("¿Eliminar este sueño?")){data.dreams.splice(Number(v),1);queueDreamSave(true);dreams()}}else if(a==="addcontact"){const n=$("v15Name")?.value.trim();if(n){data.contacts.push(n);tool("contacts")}}else if(a==="remove"){data.contacts.splice(Number(v),1);tool("contacts")}else if(a==="tip"){tip++;tool("contacts")}else if(a==="next"||a==="prev"){step=Math.max(0,Math.min(2,step+(a==="next"?1:-1)));tool("goal")}else if(a==="wa"){const text=data.fields[v]||"";if(text.trim())window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener,noreferrer")}else if(names[a]){if(b.closest("#nuEditorialHome")){guidedTask=null;returnTo="home";openLesson(a)}else if(b.closest("#nuProfile")){guidedTask=null;returnTo="profile";openLesson(a)}else tool(a)}});
@@ -722,7 +722,7 @@ document.addEventListener("click",e=>{
    el.animate([{opacity:0,transform:"translate3d("+ (backwards?-16:20)+"px,8px,0)"},{opacity:1,transform:"translate3d(0,0,0)"}],{duration:330,delay:Math.min(i*35,105),easing:"cubic-bezier(.16,1,.3,1)",fill:"backwards"});
  });
 });
-window.addEventListener("nu-main-view-change",e=>{checkOwner();const v=e.detail.view;if(v==="hoy"){if(!document.body?.classList.contains("nu-routines-tab"))guidedTask=null;home();if(!document.body?.classList.contains("nu-routines-tab"))pendingContentDay=-1}if(v==="recorrido"){if(pendingContentDay>=0&&dayOpen(pendingContentDay)){day=pendingContentDay;pendingContentDay=-1;returnTo="day";guidedTask=null;detail()}else journey()}if(v==="suenos"){pendingContentDay=-1;dreamSection="overview";travelPlaying="";dreams()}if(v==="perfil"){pendingContentDay=-1;profile()}});
+window.addEventListener("nu-main-view-change",e=>{checkOwner();const v=e.detail.view;if(v!=="suenos")window.NuTripPlayer?.destroy();if(v==="hoy"){if(!document.body?.classList.contains("nu-routines-tab"))guidedTask=null;home();if(!document.body?.classList.contains("nu-routines-tab"))pendingContentDay=-1}if(v==="recorrido"){if(pendingContentDay>=0&&dayOpen(pendingContentDay)){day=pendingContentDay;pendingContentDay=-1;returnTo="day";guidedTask=null;detail()}else journey()}if(v==="suenos"){pendingContentDay=-1;dreamSection="overview";travelPlaying="";dreams()}if(v==="perfil"){pendingContentDay=-1;profile()}});
 window.addEventListener("resize",fitGoalNotes);
 if(document.fonts?.ready)document.fonts.ready.then(fitGoalNotes).catch(()=>{});
 window.addEventListener("routine-profile-updated",()=>{home();profile();syncJourneyProgress()});

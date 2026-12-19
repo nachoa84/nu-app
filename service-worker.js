@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v217-dream-icons";
+const CACHE="nuapp-v218-dream-player";
 
 const CORE=[
   "./notification-visual-v1.js?v=5",
@@ -48,13 +48,14 @@ const CORE=[
   "./journey-slider-v1.js?v=1",
   "./dream-board-v1.js?v=6-dream-icons",
   "./dream-board-v1.css?v=6",
-  "./dream-feature-cards-v1.css?v=2",
+  "./dream-feature-cards-v1.css?v=3",
   "./assets/dream-features/madrid.webp",
   "./assets/dream-features/plane.webp",
   "./assets/dream-features/car.webp",
   "./assets/dream-features/family.webp",
   "./assets/dream-features/spring.webp",
-  "./nu-editorial-v15.js?v=35-dream-icons",
+  "./nu-trip-player-v1.js?v=1",
+  "./nu-editorial-v15.js?v=36-dream-player",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
