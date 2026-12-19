@@ -260,30 +260,19 @@ html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines .h
 #nuProfile .v15-instagram:disabled {cursor:default}
 #nuProfile .v15-instagram small {font-size:12px;line-height:1.3}
 
-/* Transparent product artwork, using the existing hero images. */
-#app #nuProductContent .npc-hero > img {
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  padding:0!important;
+/* Blend the white studio background only in the two product detail covers.
+   The original card artwork remains unchanged. */
+#app #nuProductContent .npc-hero-art {
+  display:block;flex:none;overflow:hidden;
   width:clamp(88px,28vw,155px);
-  height:clamp(92px,27vw,130px);
-  object-fit:contain;
-  object-position:center;
+  aspect-ratio:1;
+  mix-blend-mode:multiply;
 }
-html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routine-card .home-routine-cover,
-#app #view-suplementos.active .home-routine-card .home-routine-cover {
-  background:transparent!important;
-}
-html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routine-card .home-routine-cover img,
-#app #view-suplementos.active .home-routine-card .home-routine-cover img {
-  background:transparent!important;
-  object-fit:contain!important;
-  object-position:center!important;
-  transform:none!important;
-  mix-blend-mode:normal!important;
-  padding:6px!important;
+#app #nuProductContent .npc-hero-art img {
+  display:block;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  border:0;border-radius:0;background:transparent;
+  transform:scale(1.5);
 }
 /* The same accessible circular arrow on every content entry. */
 html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routine-card .home-routine-continue,

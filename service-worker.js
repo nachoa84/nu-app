@@ -1,11 +1,11 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v234-covers-back";
+const CACHE="nuapp-v235-original-artwork";
 
 const CORE=[
   "./mindset-daily-v1.js?v=2",
   "./mindset-daily-v1.css?v=2",
-  "./product-content-v1.js?v=7-transparent-covers",
-  "./product-content-v1.css?v=5-transparent-covers",
+  "./product-content-v1.js?v=8-original-artwork",
+  "./product-content-v1.css?v=6-original-artwork",
   "./notification-visual-v1.js?v=5",
   "./notification-entry-v1.js?v=3",
   "./notification-entry-v1.css?v=1",

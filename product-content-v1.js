@@ -170,13 +170,7 @@
   const drafts = new Map();
   const rootEl = () => document.getElementById("nuProductContent");
   const docUrl = file => "/assets/iris/fichas-tecnicas/es-ar/" + file;
-  const artworkOverrides = {
-    "galvanicspa-10": "assets/custom/routine-galvanicspa-hero-v4.png"
-  };
-  const productArtwork = id => typeof ROUTINE_CATALOG !== "undefined"
-    ? artworkOverrides[id] || ROUTINE_CATALOG[id]?.hero || ROUTINE_CATALOG[id]?.cover || ""
-    : "";
-  const cover = () => productArtwork(productId);
+  const cover = () => typeof ROUTINE_CATALOG !== "undefined" ? ROUTINE_CATALOG[productId]?.cover || "" : "";
   const days = () => typeof getRoutineDays === "function" ? getRoutineDays(productId) || {} : {};
   const countDays = () => Object.keys(days()).length;
   const media = n => publicationMedia(productId, n, days()[n]?.blocks);
@@ -227,8 +221,11 @@
     const el = rootEl(), p = products[productId];
     if (!el || !p) return;
     if (!section) {
+      const blendArtwork = productId === "wellspa-10" || productId === "galvanicspa-10";
+      const image = '<img src="' + esc(cover()) + '" alt="">';
+      const artwork = blendArtwork ? '<span class="npc-hero-art">' + image + '</span>' : image;
       el.innerHTML = '<div class="npc-top">' + backButton() + '<div><span>Contenido</span><h1>' + esc(p.name) + '</h1></div></div>' +
-        '<div class="npc-hero"><img src="' + esc(cover()) + '" alt=""><div><small>Biblioteca de producto</small><strong>' +
+        '<div class="npc-hero">' + artwork + '<div><small>Biblioteca de producto</small><strong>' +
         esc(p.name) + '</strong><span>' + esc(p.subtitle) + '</span></div></div>' +
         '<h2 class="npc-heading">Explorá el producto</h2><div class="npc-sections">' +
         sections.map(([id, label, sub, glyph], i) => '<button type="button" class="npc-tile npc-tone-' + (i % 4) +
@@ -317,9 +314,6 @@
     document.querySelectorAll(".home-routine-card[data-routine-id]").forEach(card => {
       const id = card.dataset.routineId;
       if (!products[id]) return;
-      const image = card.querySelector(".home-routine-cover img");
-      const artwork = productArtwork(id);
-      if (image && artwork && image.getAttribute("src") !== artwork) image.src = artwork;
       const label = card.querySelector(".home-routine-day");
       const button = card.querySelector("button");
       if (label && label.textContent !== (id === "collagen-30" ? "30" : "10") + " días de contenido")
