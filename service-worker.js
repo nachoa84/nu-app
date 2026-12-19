@@ -1,7 +1,9 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v230-product-ui-fixes";
+const CACHE="nuapp-v231-mindset-daily";
 
 const CORE=[
+  "./mindset-daily-v1.js?v=1",
+  "./mindset-daily-v1.css?v=1",
   "./product-content-v1.js?v=5",
   "./product-content-v1.css?v=4",
   "./notification-visual-v1.js?v=5",
@@ -57,7 +59,7 @@ const CORE=[
   "./assets/dream-features/family.webp",
   "./assets/dream-features/spring.webp",
   "./nu-trip-player-v1.js?v=1",
-  "./nu-editorial-v15.js?v=44-profile-instagram",
+  "./nu-editorial-v15.js?v=45-mindset-home",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",

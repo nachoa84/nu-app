@@ -1,0 +1,70 @@
+/* Daily reflection in the existing home layout. */
+#nuMindsetHome {
+  margin: 12px 0 24px;
+  padding: 17px 18px;
+  border: 1px solid #ffffffa8;
+  border-radius: 24px;
+  background: linear-gradient(115deg, #f4eee5 0%, #f1e5d4 72%, #e6d4b9 100%);
+  color: #252e3c;
+  box-shadow: 0 4px 14px #3345630d;
+  overflow: hidden;
+}
+#nuMindsetHome .nmd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+#nuMindsetHome .nmd-copy {display:grid;gap:4px;min-width:0}
+#nuMindsetHome .nmd-kicker {font-size:13px;font-weight:600;color:#455b75}
+#nuMindsetHome .nmd-copy strong {font-size:21px;font-weight:600;line-height:1.18}
+#nuMindsetHome .nmd-copy small {font-size:12px;color:#526071}
+#nuMindsetHome button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+#nuMindsetHome .nmd-play {
+  display:grid;
+  place-items:center;
+  flex:0 0 46px;
+  width:46px;
+  height:46px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:#263b59;
+  color:#fff;
+}
+#nuMindsetHome .nmd-play svg {width:21px;height:21px}
+#nuMindsetHome .nmd-expand {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin-top:12px;
+  padding:4px 0;
+  background:none;
+  border:0;
+  font-size:13px;
+  color:#354e6d;
+}
+#nuMindsetHome .nmd-expand svg {width:15px;height:15px}
+#nuMindsetHome .nmd-expand[aria-expanded="true"] svg {transform:rotate(90deg)}
+#nuMindsetHome .nmd-detail {border-top:1px solid #b8a78e65;margin-top:12px;padding-top:14px}
+#nuMindsetHome .nmd-detail p {font-size:15px;line-height:1.55;margin:7px 0}
+#nuMindsetHome .nmd-question {background:#ffffff8c;border-radius:16px;padding:12px;margin:12px 0}
+#nuMindsetHome .nmd-question b {font-size:13px}
+#nuMindsetHome .nmd-list-title {display:flex;align-items:center;gap:10px;margin:12px 0;font-size:14px}
+#nuMindsetHome .nmd-library summary {cursor:pointer;font-size:15px;padding:8px 0}
+#nuMindsetHome .nmd-library > div {display:grid;gap:5px;max-height:260px;overflow:auto}
+#nuMindsetHome .nmd-library button {
+  text-align:left;
+  padding:10px;
+  border:1px solid #cbd3dc;
+  border-radius:12px;
+  background:#f8f7f4;
+  font-size:14px;
+}
+#nuMindsetHome .nmd-library button[aria-pressed="true"] {background:#dce6f2;border-color:#768ba4}
+#nuMindsetHome .nmd-error {font-size:13px;line-height:1.4}
+#nuMindsetHome button:focus-visible, #nuMindsetHome summary:focus-visible {outline:2px solid #365b89;outline-offset:3px}
