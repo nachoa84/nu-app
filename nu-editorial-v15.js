@@ -338,7 +338,12 @@ function journey(justCompleted=-1){
 }
 function detail(){
  if(!dayOpen(day)){journey();return}
- const d=days[day];$("nuJourney").innerHTML=top("Etapa "+(day+1))+'<h1>'+esc(d[0])+'.</h1><div class="v15-step-list">'+d[1].map((x,i)=>{const open=actionOpen(day,i),done=completed>offset(day)+i;return '<article class="v15-step'+(!open?' v15-locked':'')+'" style="--card:'+colors[i%6]+'"><button type="button" class="v15-action" data-v15="step:'+i+'" '+(!open?'disabled':'')+'>'+icon("play")+'<strong>'+esc(x[0])+'</strong>'+statusIcon(done?"check":open?"arrow":"lock")+'</button></article>'}).join("")+'</div>'+(dayDone(day)?'<div class="v15-day-next"><span>'+icon("check")+' Etapa completa</span>'+(day<6?round("day:"+(day+1),"arrow","Siguiente etapa"):"")+'</div>':"");
+ const d=days[day];$("nuJourney").innerHTML=top("Etapa "+(day+1))+'<h1>'+esc(d[0])+'.</h1><div class="v15-step-list">'+d[1].map((x,i)=>{
+  const open=actionOpen(day,i),done=completed>offset(day)+i;
+  const state=done?"done":open?"current":"locked";
+  const label=x[0]+(done?", tarea completada. Revisar":open?", tarea actual":", tarea bloqueada");
+  return '<article class="v15-step v15-step-'+state+(!open?' v15-locked':'')+'" style="--card:'+colors[i%6]+'"><button type="button" class="v15-action" data-v15="step:'+i+'" aria-label="'+esc(label)+'" '+(!open?'disabled':!done?'aria-current="step"':'')+'>'+icon("play")+'<strong>'+esc(x[0])+'</strong>'+statusIcon(done?"check":open?"arrow":"lock")+'</button></article>';
+ }).join("")+'</div>';
 }
 // Practical learning cards: existing milestone order and completion offsets remain intact.
 const practice={
@@ -381,7 +386,11 @@ function training(a){
  const g=practice[a];return '<a class="v15-training-link v15-training-compact" href="'+esc(g.link||skool+"/classroom")+'" target="_blank" rel="noopener noreferrer"><span class="v15-skool-mini">'+skoolWordmark()+'</span><div><strong>Profundizá en Skool</strong><span>'+esc(g.lesson)+(g.link?"":" · Biblioteca")+'</span></div>'+arrow()+'</a>';
 }
 function messageExample(a){
- const g=practice[a];if(!g.draft)return "";const draftKey=a==="presentation"?"presentationSponsor":a;
+ const g=practice[a];if(!g.draft)return "";
+ if(a==="presentation"){
+  return '<details class="v15-practice-fold"><summary><span>'+esc(g.secondTitle)+'</span>'+icon("arrow")+'</summary><div class="v15-practice-fold-body"><textarea id="v15PracticeSecond" data-v15-field="presentationSecond" aria-label="Mensaje a mi invitado" rows="4">'+esc(data.fields.presentationSecond??g.second)+'</textarea>'+shareControls("v15PracticeSecond")+'</div></details>';
+ }
+ const draftKey=a;
  return '<details class="v15-practice-fold"><summary><span>'+(g.exampleTitle|| (g.share?"Mensaje de ejemplo":"Ver ejemplo"))+'</span>'+icon("arrow")+'</summary><div class="v15-practice-fold-body"><textarea id="v15PracticeDraft" data-v15-field="'+draftKey+'" aria-label="Adaptá el ejemplo a tu situación" rows="5">'+esc(data.fields[draftKey]??g.example)+'</textarea>'+(g.share?shareControls("v15PracticeDraft"):"")+(g.second?'<details class="v15-practice-second"><summary>'+esc(g.secondTitle)+' '+icon("arrow")+'</summary><textarea id="v15PracticeSecond" rows="4" data-v15-field="'+a+'Second" aria-label="Segundo mensaje de ejemplo">'+esc(data.fields[a+"Second"]??g.second)+'</textarea>'+shareControls("v15PracticeSecond")+'</details>':"")+'</div></details>';
 }
 function tool(a){
@@ -397,7 +406,7 @@ function tool(a){
  content+=messageExample(a);
  if(a==="sales")content+=assistEntry("sales");
  if(a==="routines")content+='<button class="v15-quick-entry" type="button" data-v15="practicecontent"><span>'+icon("layers")+'</span><div><strong>Abrir Contenido.</strong><small>Explorá tu rutina</small></div>'+arrow()+'</button>';
- if(valid)content+='<div class="v15-task-finish"><div class="v15-unlock-track" style="--slide-progress:0"><span class="v15-unlock-fill" aria-hidden="true"></span><span class="v15-unlock-arrows" aria-hidden="true">'+icon("slideChevron")+icon("slideChevron")+'</span><span class="v15-unlock-end" aria-hidden="true">'+icon("slideUnlock")+'</span><button class="v15-unlock-thumb" type="button" role="slider" data-journey-slide="'+guidedTask.index+'" aria-label="Deslizar para completar la tarea y continuar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span aria-hidden="true">'+journeyLockGlyph()+'</span></button></div><span class="v15-sr" role="status"></span></div>';
+ if(valid)content+='<div class="v15-task-finish"><div class="v15-unlock-track" style="--slide-progress:0"><span class="v15-unlock-fill" aria-hidden="true"></span><span class="v15-unlock-arrows" aria-hidden="true">'+icon("slideChevron")+icon("slideChevron")+'</span><span class="v15-unlock-end" aria-hidden="true">'+icon("slideUnlock")+'</span><button class="v15-unlock-thumb" type="button" role="slider" data-journey-slide="'+guidedTask.index+'" aria-label="Deslizar para completar la tarea y continuar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span aria-hidden="true">'+journeyLockGlyph()+'</span></button></div><span class="v15-task-feedback" role="status" aria-live="polite">Deslizá para completar</span></div>';
  root.innerHTML=top(names[a]||"Mi negocio",back)+content;
  if(valid)setupJourneySliderV1(root,guidedTask.index,finishJourneyTask);
  if(a==="goal"){
@@ -412,17 +421,22 @@ function finishJourneyTask(i,button){
  button.setAttribute("aria-valuenow","100");button.disabled=true;
  const finish=button.closest(".v15-task-finish");
  const track=button.closest(".v15-unlock-track");if(track){track.classList.remove("is-dragging");track.classList.add("is-unlocked");track.style.setProperty("--slide-progress","1")}
- const status=finish?.querySelector('[role="status"]');if(status)status.textContent="Tarea completada.";
+ const stageFinished=dayDone(finishedDay);
+ const status=finish?.querySelector('[role="status"]');
+ if(status)status.textContent=completed>=total?"Recorrido completado":stageFinished?"Etapa completada":"Tarea completada";
+ finish?.classList.add("is-complete");
  home();
  const advance=()=>{
-  if(!button.isConnected||completed!==offset(finishedDay)+i+1)return;
+  if(!button.isConnected||!$("view-recorrido")?.classList.contains("active")||completed!==offset(finishedDay)+i+1)return;
   if(completed>=total){journey(finishedDay);return}
   day=dayDone(finishedDay)?finishedDay+1:finishedDay;
   const next=completed-offset(day);returnTo="day";guidedTask={day,index:next};
   openLesson(days[day][1][next][1]);window.scrollTo?.({top:0,behavior:"auto"});
+  const heading=$("nuJourney")?.querySelector("h1");
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
  };
  const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
- window.setTimeout(advance,reduced?0:400);
+ window.setTimeout(advance,stageFinished?1000:reduced?350:500);
 }
 function video(i){if(!actionOpen(day,i)){detail();return}guidedTask={day,index:i};returnTo="day";openLesson(days[day][1][i][1])}
 function openDreamEditor(index=null,slot=null){
