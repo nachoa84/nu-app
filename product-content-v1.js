@@ -123,6 +123,11 @@
     ["faq", "Uso y preguntas frecuentes", "Indicaciones y dudas del producto", "help"],
     ["docs", "Documentos", "Fichas técnicas en PDF", "file"],
   ];
+  function dayWindow(current, total, size = 5) {
+    const length = Math.min(Math.max(0, total), size);
+    const start = Math.max(1, Math.min(current - Math.floor(length / 2), total - length + 1));
+    return Array.from({length}, (_, i) => start + i);
+  }
   // Preserve original ordering. The legacy collections mix training media and
   // publications. Exclude explicitly named tutorials and media before the
   // publishing invitation when the source contains one.
@@ -137,7 +142,7 @@
       !/tutorial|capacitaci[oó]n|educativo/i.test(b.label || ""));
   }
   if (typeof module === "object" && module.exports) {
-    module.exports = { products, sections, publicationMedia };
+    module.exports = { products, sections, publicationMedia, dayWindow };
     return;
   }
   const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g,
@@ -155,7 +160,7 @@
     copy: "M8 8h12v13H8z M16 8V3H3v13h5"
   };
   const icon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[key] + '"/></svg>';
-  let productId = "", section = "", day = 1;
+  let productId = "", section = "", day = 1, allDays = false;
   const drafts = new Map();
   const rootEl = () => document.getElementById("nuProductContent");
   const docUrl = file => "/assets/iris/fichas-tecnicas/es-ar/" + file;
@@ -170,11 +175,34 @@
   }
   function documentLinks() {
     const p = products[productId];
+    const docAction = (file, label, glyph, download) => '<a class="npc-round-action" href="' + docUrl(file) +
+      (download ? '" download' : '" target="_blank" rel="noopener"') + ' aria-label="' + esc(label) +
+      '"><span class="npc-round-icon">' + icon(glyph) + '</span><span>' + esc(label) + '</span></a>';
     return [p.doc, p.extraDoc].filter(Boolean).map((f, i) =>
       '<div class="npc-doc"><span class="npc-symbol">' + icon("file") + '</span><div><strong>' +
       esc(i ? "Geles faciales · ficha técnica" : p.name + " · ficha técnica") +
-      '</strong><small>PDF · Argentina</small></div><a href="' + docUrl(f) + '" target="_blank" rel="noopener">Abrir</a>' +
-      '<a href="' + docUrl(f) + '" download aria-label="Descargar PDF">↓</a></div>').join("");
+      '</strong><small>PDF · Argentina</small></div><div class="npc-doc-actions">' +
+      docAction(f, "Abrir", "external", false) + docAction(f, "Descargar", "download", true) + '</div></div>').join("");
+  }
+  function dayPicker(total) {
+    const dayButton = n => '<button type="button" class="npc-day" data-npc="day:' + n +
+      '" aria-label="Día ' + n + '" aria-pressed="' + (day === n) + '">' + n + '</button>';
+    const stepButton = (n, label, glyph, disabled) =>
+      '<button type="button" class="npc-day-step" data-npc="step:' + n + '" aria-label="' + label +
+      '" title="' + label + '"' + (disabled ? " disabled" : "") + '>' + icon(glyph) + '</button>';
+    return '<section class="npc-day-picker" aria-label="Elegir día">' +
+      '<div class="npc-day-head"><div><small>Contenido por día</small><strong>Día ' + day + ' de ' + total + '</strong></div>' +
+      '<div class="npc-day-tools">' + stepButton(-1, "Día anterior", "previous", day <= 1) +
+      stepButton(1, "Día siguiente", "next", day >= total) +
+      '<button type="button" class="npc-calendar" data-npc="all-days" aria-label="Todos los días" title="Todos los días" aria-expanded="' +
+      allDays + '">' + icon("calendar") + '</button></div></div>' +
+      (allDays ? '<div class="npc-all-days">' + Array.from({length:total}, (_, i) => dayButton(i + 1)).join("") + '</div>' :
+        '<div class="npc-days">' + dayWindow(day, total).map(dayButton).join("") + '</div>') + '</section>';
+  }
+  function roundAction(action, glyph, label) {
+    return '<button type="button" class="npc-round-action" data-npc="' + action +
+      '" aria-label="' + esc(label) + '"><span class="npc-round-icon">' + icon(glyph) +
+      '</span><span>' + esc(label) + '</span></button>';
   }
   function render() {
     const el = rootEl(), p = products[productId];
@@ -187,15 +215,14 @@
         sections.map(([id, label, sub, glyph], i) => '<button type="button" class="npc-tile npc-tone-' + (i % 4) +
           '" data-npc="section:' + id + '"><span class="npc-symbol">' + icon(glyph) + '</span><span class="npc-tile-copy"><strong>' +
           label + '</strong><small>' + sub + '</small></span><span class="npc-arrow">' + icon("arrow") + '</span></button>').join("") + '</div>';
-      el.insertAdjacentHTML("beforeend", '<button class="npc-legacy" type="button" data-npc="progress">Ver progreso anterior ' + icon("arrow") + '</button>');
+      el.insertAdjacentHTML("beforeend", '<button class="npc-legacy" type="button" data-npc="progress">Ver progreso anterior ' + '<span class="npc-round-icon">' + icon("arrow") + '</span></button>');
       return;
     }
     const current = sections.find(s => s[0] === section);
     let body = "";
     if (section === "publish") {
       const total = countDays();
-      body = '<div class="npc-days" aria-label="Elegir día">' + Array.from({length:total}, (_, i) =>
-        '<button type="button" data-npc="day:' + (i + 1) + '" aria-pressed="' + (day === i + 1) + '">Día ' + (i + 1) + '</button>').join("") + '</div>';
+      body = dayPicker(total);
       const items = media(day);
       body += '<h2 class="npc-heading">Día ' + day + ' <small>· ' + items.length + ' materiales</small></h2>';
       body += items.length ? '<div class="npc-media-grid">' + items.map((m, i) => {
@@ -214,8 +241,8 @@
               const key = productId + ":" + group + ":" + i;
               return '<article class="npc-message"><h3>' + esc(label) + '</h3><textarea rows="5" data-npc-draft="' + key +
                 '" aria-label="' + esc(label) + '">' + esc(drafts.get(key) ?? messages[i]) + '</textarea><div class="npc-actions">' +
-                '<button type="button" data-npc="copy:' + group + ':' + i + '">' + icon("copy") + ' Copiar</button>' +
-                '<button type="button" data-npc="share:' + group + ':' + i + '">WhatsApp</button></div><small role="status" class="npc-status"></small></article>';
+                roundAction("copy:" + group + ":" + i, "copy", "Copiar") +
+                roundAction("share:" + group + ":" + i, "whatsapp", "WhatsApp") + '</div><small role="status" class="npc-status"></small></article>';
             }).join("") + '</section>').join("");
     } else if (section === "faq") {
       const ref = reference[productId];
@@ -232,7 +259,7 @@
   function scrollTop() { window.scrollTo({top:0, behavior:"auto"}); }
   function openProduct(id) {
     if (!products[id]) return;
-    productId = id; section = ""; day = 1;
+    productId = id; section = ""; day = 1; allDays = false;
     activateMainView("product-content");
     render(); scrollTop();
   }
@@ -280,12 +307,17 @@
     } else if (action === "progress") {
       setActiveRoutineV92(productId); activateMainView("rutina");
     } else if (action === "section") {
-      section = value; day = 1; render(); scrollTop();
-    } else if (action === "day") {
-      day = Number(value); render();
-      rootEl().querySelector('[data-npc="day:' + day + '"]')?.scrollIntoView({block:"nearest", inline:"center"});
+      section = value; day = 1; allDays = false; render(); scrollTop();
+    } else if (action === "all-days") {
+      allDays = !allDays; render();
+      rootEl().querySelector('[data-npc="all-days"]')?.focus({preventScroll:true});
+    } else if (action === "day" || action === "step") {
+      const total = countDays();
+      const next = action === "day" ? Number(value) : day + Number(value);
+      day = Math.max(1, Math.min(total, next)); allDays = false; render();
+      rootEl().querySelector('[data-npc="day:' + day + '"]')?.focus({preventScroll:true});
     } else if (action === "media") {
-      if (typeof openMediaPreview === "function") openMediaPreview(media(day), Number(value), day);
+      if (typeof openMediaPreview === "function") openMediaPreview(media(day), Number(value), day, {productStyle:true});
     } else if (action === "copy" || action === "share") {
       const key = productId + ":" + value + ":" + item;
       const message = drafts.get(key) ?? products[productId][value === "advice" ? "messages" : "closeMessages"][Number(item)];

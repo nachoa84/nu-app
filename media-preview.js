@@ -127,7 +127,7 @@ function closeMediaPreview(direction = "right") {
   setTimeout(() => {
     modal.hidden = true;
     modal.setAttribute("aria-hidden", "true");
-    modal.classList.remove("is-closing", "is-international");
+    modal.classList.remove("is-closing", "is-international", "is-product-content");
     document.body.classList.remove("preview-open");
     document.getElementById("previewStage").innerHTML = "";
     if (shell) {
@@ -577,7 +577,7 @@ function navigateMediaPreview(
   }
 }
 
-function openMediaPreview(items, index = 0, day = selectedDay) {
+function openMediaPreview(items, index = 0, day = selectedDay, options = {}) {
   const modal = document.getElementById("mediaPreview");
   const wasAlreadyOpen = Boolean(modal && !modal.hidden);
   const normalized = items
@@ -591,6 +591,7 @@ function openMediaPreview(items, index = 0, day = selectedDay) {
   previewNeighborCache.clear();
 
   modal?.classList.toggle("is-international", normalized[0]?.international === true);
+  modal?.classList.toggle("is-product-content", options.productStyle === true);
   previewState = {
     items: normalized,
     index: Math.min(Math.max(index, 0), normalized.length - 1),

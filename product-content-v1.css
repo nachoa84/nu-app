@@ -70,26 +70,45 @@
   display:flex;align-items:center;gap:6px;margin:17px 0 0;padding:8px 0;
   border:0;background:transparent;color:var(--npc-muted);font-size:14px;
 }
-#nuProductContent .npc-days {
-  display:flex;gap:8px;overflow:auto;padding:4px 2px 10px;scrollbar-width:thin;
-  overscroll-behavior-x:contain;
+#nuProductContent .npc-day-picker {
+  border:1px solid var(--npc-line);border-radius:22px;padding:14px;
+  background:linear-gradient(125deg,#f9fbff,#e1ebf7);box-shadow:0 5px 16px #364e7310;
 }
-#nuProductContent .npc-days button, #nuProductContent .npc-actions button {
-  border:1px solid var(--npc-line);background:#fff;border-radius:24px;
-  padding:9px 15px;white-space:nowrap;min-height:42px;
+#nuProductContent .npc-day-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#nuProductContent .npc-day-head > div:first-child {display:grid;gap:2px}
+#nuProductContent .npc-day-head strong {font-size:20px;font-weight:600;line-height:1.15}
+#nuProductContent .npc-day-head small {font-size:12px}
+#nuProductContent .npc-day-tools {display:flex;align-items:center;gap:5px}
+#nuProductContent :is(.npc-day-step,.npc-calendar) {
+  display:grid;place-items:center;width:40px;height:40px;padding:0;flex:none;
+  border:1px solid var(--npc-line);border-radius:50%;background:#fff;color:var(--npc-ink);
 }
-#nuProductContent .npc-days button[aria-pressed="true"] {background:#364e73;color:white;border-color:#364e73}
+#nuProductContent .npc-calendar[aria-expanded="true"] {background:#364e73;color:white}
+#nuProductContent .npc-day-step:disabled {opacity:.35;cursor:default}
+#nuProductContent .npc-days, #nuProductContent .npc-all-days {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;gap:5px;
+  margin-top:14px;
+}
+#nuProductContent .npc-all-days {grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 3px}
+#nuProductContent .npc-day {
+  display:grid;place-items:center;width:min(44px,100%);aspect-ratio:1;padding:0;
+  border:1px solid var(--npc-line);border-radius:50%;background:#fff;
+  color:var(--npc-ink);font-size:16px;font-weight:500;line-height:1;
+}
+#nuProductContent .npc-day[aria-pressed="true"] {
+  background:#364e73;border-color:#364e73;color:#fff;box-shadow:0 3px 9px #364e7333;
+}
 #nuProductContent .npc-media-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #nuProductContent .npc-media {
   display:block;position:relative;overflow:hidden;min-width:0;padding:0;text-align:left;
   border:1px solid var(--npc-line);border-radius:17px;background:#f9fbfe;
 }
 #nuProductContent .npc-media img, #nuProductContent .npc-media video {
-  display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#dce5ef;
+  display:block;width:100%;aspect-ratio:4/5;object-fit:contain;background:#dce5ef;
 }
 #nuProductContent .npc-media small {display:block;padding:8px 10px;font-size:13px}
 #nuProductContent .npc-play {
-  position:absolute;top:9px;right:9px;display:grid;place-items:center;
+  position:absolute;top:calc((100% - 30px) / 2);left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;
   width:34px;height:34px;border-radius:50%;background:#263b59c9;color:#fff;
 }
 #nuProductContent .npc-play svg {width:17px;height:17px}
@@ -104,9 +123,21 @@
   border:1px solid var(--npc-line);border-radius:14px;background:#fff;color:var(--npc-ink);
   font-size:16px;line-height:1.4;
 }
-#nuProductContent .npc-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#nuProductContent .npc-actions button {display:flex;align-items:center;gap:6px}
-#nuProductContent .npc-actions svg {width:17px;height:17px}
+#nuProductContent .npc-actions, #nuProductContent .npc-doc-actions {
+  display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:12px;
+}
+#nuProductContent .npc-round-action {
+  display:grid;justify-items:center;align-content:start;gap:5px;
+  border:0;background:transparent;padding:0;min-width:54px;color:var(--npc-ink);
+  font-size:12px;text-decoration:none;line-height:1.2;
+}
+#nuProductContent .npc-round-icon {
+  display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  background:#fff;border:1px solid var(--npc-line);color:var(--npc-ink);
+  box-shadow:0 3px 9px #364e7317;
+}
+#nuProductContent .npc-round-action:active .npc-round-icon {transform:scale(.94)}
+#nuProductContent .npc-round-action svg {width:21px;height:21px}
 #nuProductContent .npc-status {display:block;margin-top:4px}
 #nuProductContent .npc-status:empty {display:none}
 #nuProductContent .npc-note, #nuProductContent .npc-empty {
@@ -116,8 +147,8 @@
 #nuProductContent .npc-faq summary {cursor:pointer;font-size:18px;font-weight:500}
 #nuProductContent a {color:#315a8c;text-decoration:underline}
 #nuProductContent .npc-doc {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-#nuProductContent .npc-doc div {display:grid;gap:3px;flex:1;min-width:110px}
-#nuProductContent .npc-doc a {padding:8px;min-height:40px}
+#nuProductContent .npc-doc > div:not(.npc-doc-actions) {display:grid;gap:3px;flex:1;min-width:110px}
+#nuProductContent .npc-doc .npc-round-action {padding:0}
 @media(min-width:600px) {
   #nuProductContent .npc-sections {grid-template-columns:repeat(2,minmax(0,1fr))}
   #nuProductContent .npc-media-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -132,3 +163,83 @@ body.nu-routines-tab #app .home-routines .home-routine-card:is([data-routine-id=
 
 
 #nuProductContent .npc-message-group + .npc-message-group {margin-top:22px}
+
+/* Product viewer controls. Other libraries retain their existing viewer. */
+#mediaPreview.is-product-content {
+  background:#e5edf7;
+}
+#mediaPreview.is-product-content .media-preview-shell,
+#mediaPreview.is-product-content .media-preview-stage {
+  background:#e5edf7;
+}
+#mediaPreview.is-product-content .media-preview-header {
+  background:linear-gradient(to bottom,#e5edf7db,transparent);
+  padding:calc(10px + env(safe-area-inset-top,0px)) 14px 22px;
+}
+#mediaPreview.is-product-content .media-preview-header strong {
+  justify-self:center;background:#edf3fbed;color:#263b59;text-shadow:none;
+  border-radius:20px;padding:6px 12px;font-size:14px;
+}
+#mediaPreview.is-product-content .preview-icon-btn,
+#mediaPreview.is-product-content .preview-nav::before {
+  background:#edf3fbe8;color:#263b59;border:1px solid #c5d2e2;
+  box-shadow:0 3px 12px #263b5926;
+}
+#mediaPreview.is-product-content .preview-icon-btn {width:44px;height:44px}
+#mediaPreview.is-product-content .preview-nav {color:#263b59}
+#mediaPreview.is-product-content .media-preview-actions {
+  left:50%;right:auto;transform:translateX(-50%);
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  display:flex;justify-content:center;align-items:flex-start;gap:16px;
+  width:max-content;max-width:calc(100% - 24px);
+  padding:10px 18px;border:1px solid #c5d2e2;border-radius:24px;
+  background:#edf3fbed;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 5px 20px #263b5926;
+}
+#mediaPreview.is-product-content .media-preview-actions button {
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;
+  min-height:0;width:58px;padding:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  color:#263b59;font:500 12px/1.2 Outfit,system-ui,sans-serif;
+}
+#mediaPreview.is-product-content .media-preview-actions button[hidden] {display:none}
+#mediaPreview.is-product-content .media-preview-actions svg {
+  width:44px;height:44px;padding:11px;border-radius:50%;
+  background:#fff;border:1px solid #c5d2e2;box-shadow:0 3px 9px #364e7317;
+}
+#mediaPreview.is-product-content .media-preview-actions .is-saved svg {
+  background:#364e73;color:#fff;border-color:#364e73;
+}
+#mediaPreview.is-product-content .media-preview-actions button:active svg {transform:scale(.94)}
+#mediaPreview.is-product-content .preview-video-play {
+  background:#edf3fbe8;color:#263b59;border-color:#c5d2e2;
+}
+#mediaPreview.is-product-content button:focus-visible {
+  outline:3px solid #5478a6;outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce) {
+  #nuProductContent .npc-round-icon, #mediaPreview.is-product-content .media-preview-actions svg {transition:none}
+}
+
+#nuProductContent .npc-symbol {border-radius:50%}
+#nuProductContent .npc-day-step, #nuProductContent .npc-calendar {width:44px;height:44px}
+@media (max-width:340px) {
+  #nuProductContent .npc-day-step, #nuProductContent .npc-calendar {width:38px;height:38px}
+  #nuProductContent .npc-day-picker {padding:11px}
+}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines .home-routine-card:is(
+  [data-routine-id="collagen-30"],[data-routine-id="lumispa-10"],
+  [data-routine-id="galvanicspa-10"],[data-routine-id="wellspa-10"]
+) .home-routine-continue {
+  width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;
+  padding:0!important;margin-left:auto!important;display:grid!important;place-items:center!important;
+  border-radius:50%!important;background:#364e73!important;color:#fff!important;
+}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines .home-routine-card:is(
+  [data-routine-id="collagen-30"],[data-routine-id="lumispa-10"],
+  [data-routine-id="galvanicspa-10"],[data-routine-id="wellspa-10"]
+) .home-routine-continue > span:first-child {display:none!important}
+html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routines .home-routine-card:is(
+  [data-routine-id="collagen-30"],[data-routine-id="lumispa-10"],
+  [data-routine-id="galvanicspa-10"],[data-routine-id="wellspa-10"]
+) .home-routine-continue > span:last-child {font-size:25px;line-height:1}

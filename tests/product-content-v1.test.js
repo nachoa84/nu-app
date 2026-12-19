@@ -1,10 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { products, sections, publicationMedia } = require("../product-content-v1.js");
+const { products, sections, publicationMedia, dayWindow } = require("../product-content-v1.js");
 
 test("each product has all four sections and an Argentine document", () => {
-  assert.equal(sections.length, 4);
-  assert.equal(new Set(sections.map(s => s[0])).size, 4);
+  assert.deepEqual(sections.map(s => s[0]), ["publish", "advice", "faq", "docs"]);
   assert.equal(Object.keys(products).length, 4);
   for (const product of Object.values(products)) {
     assert.ok(product.doc.endsWith(".pdf"));
@@ -26,8 +25,10 @@ test("does not infer day-one publications without a publishing boundary", () => 
   assert.deepEqual(publicationMedia("wellspa-10", 1, [{type:"media", src:"unknown.mp4"}]), []);
   assert.deepEqual(publicationMedia("wellspa-10", 1, null), []);
 });
-
-
-test("groups advice and closing, and usage and FAQs", () => {
-  assert.deepEqual(sections.map(s => s[0]), ["publish", "advice", "faq", "docs"]);
+test("day selector stays within the collection and includes the selected day", () => {
+  assert.deepEqual(dayWindow(1, 30), [1,2,3,4,5]);
+  assert.deepEqual(dayWindow(15, 30), [13,14,15,16,17]);
+  assert.deepEqual(dayWindow(30, 30), [26,27,28,29,30]);
+  assert.deepEqual(dayWindow(2, 3), [1,2,3]);
+  assert.deepEqual(dayWindow(1, 0), []);
 });

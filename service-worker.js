@@ -1,9 +1,9 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v228-product-content-groups";
+const CACHE="nuapp-v229-product-controls";
 
 const CORE=[
-  "./product-content-v1.js?v=3",
-  "./product-content-v1.css?v=2",
+  "./product-content-v1.js?v=4",
+  "./product-content-v1.css?v=3",
   "./notification-visual-v1.js?v=5",
   "./notification-entry-v1.js?v=3",
   "./notification-entry-v1.css?v=1",
@@ -83,7 +83,7 @@ const CORE=[
   "./routine-content-quality-v2.js?v=supplements-polish-1",
   "./routine-ui-polish-v1.js?v=supplements-polish-1",
   "./progress-view.js?v=routine-replay-1",
-  "./media-preview.js?v=international-pt-ui-1",
+  "./media-preview.js?v=product-controls-1",
   "./app.js?v=supplements-release-review-1",
   "./routine-progress-sync-v1.js?v=1-durable-progress-sync",
   "./backend-client.js?v=profile-local-photo-v1",
