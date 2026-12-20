@@ -411,7 +411,7 @@ function messageExample(a){
 }
 function goalNoteMarkup(p,i){
  const hint=i===0?'<p class="v15-goal-period">Tu meta para los próximos 30 días</p>':'';
- const guidance=i===0?'<div class="v15-goal-share-hint" id="v15GoalShareHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg><p>Sacá una captura y envíasela a tu patrocinador para que te guíe en el plan de negocio.</p></div>':'';
+ const guidance=i===0?'<div class="v15-goal-share-hint" id="v15GoalShareHint"><div><p>Compartí tu meta con tu patrocinador para que te guíe en el plan de negocio.</p></div><button type="button" class="v15-goal-image-btn" data-goal-image aria-label="Crear imagen de mi meta" title="Crear imagen de mi meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg></button><span class="v15-goal-image-status" role="status"></span></div>':'';
  const placeholder=["Escribí cuánto dinero querés generar y en cuántos días. Por ejemplo, $500.000 en 20 días.","Esto es importante para mí porque…","Me comprometo a…"][i];
  return '<article class="v15-note v15-goal-note v15-goal-note-'+i+'" style="--card:'+colors[[0,1,2][i]]+'"><h2><label for="v15GoalNote'+i+'">'+esc(p)+'</label></h2>'+hint+
    '<textarea id="v15GoalNote'+i+'" data-v15-field="goal'+i+'" rows="3" '+(i===0?'aria-describedby="v15GoalShareHint" ':'')+'placeholder="'+esc(placeholder)+'">'+esc(data.fields["goal"+i])+'</textarea>'+guidance+'</article>';
@@ -774,5 +774,77 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 document.addEventListener("input",e=>{
  if(e.target?.dataset?.v15Field==="sponsorMessage")updateSponsorMessage();
 });
+
+/* Create a shareable image of the goal only, on the device. */
+function goalImageLines(ctx, value, width){
+ const lines=[];
+ for(const paragraph of value.replace(/\r\n?/g,"\n").split("\n")){
+  if(!paragraph){lines.push("");continue}
+  let line="";
+  for(const word of paragraph.split(/\s+/)){
+   const candidate=line?line+" "+word:word;
+   if(ctx.measureText(candidate).width<=width){line=candidate;continue}
+   if(line){lines.push(line);line=""}
+   for(const ch of Array.from(word)){
+    if(line && ctx.measureText(line+ch).width>width){lines.push(line);line=""}
+    line+=ch;
+   }
+  }
+  if(line)lines.push(line);
+ }
+ return lines;
+}
+function makeGoalImage(value){
+ const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
+ if(!ctx)throw Error("No se pudo crear la imagen.");
+ ctx.font="36px Arial, sans-serif";
+ const lines=goalImageLines(ctx,value,760);
+ if(lines.length>150)throw Error("La meta es demasiado extensa para una sola imagen. Podés compartir el texto desde tu teléfono.");
+ const height=Math.max(650,300+lines.length*52+85);
+ canvas.width=1000;canvas.height=height;
+ const round=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()};
+ const bg=ctx.createLinearGradient(0,0,1000,height);bg.addColorStop(0,"#dce6f4");bg.addColorStop(1,"#f5dfc5");ctx.fillStyle=bg;ctx.fillRect(0,0,1000,height);
+ round(38,38,924,height-76,54);ctx.fillStyle="#f3cec6";ctx.fill();
+ ctx.fillStyle="#344f73";ctx.font="bold 25px Arial, sans-serif";ctx.fillText("NU APP  ·  MIS METAS",90,108);
+ ctx.fillStyle="#24354a";ctx.font="48px Arial, sans-serif";ctx.fillText("¿Qué querés lograr?",90,184);
+ ctx.font="26px Arial, sans-serif";ctx.fillStyle="#515968";ctx.fillText("Mi meta para los próximos 30 días",90,231);
+ round(90,260,820,height-350,24);ctx.fillStyle="#fffaf7";ctx.fill();
+ ctx.font="36px Arial, sans-serif";ctx.fillStyle="#24354a";
+ lines.forEach((line,i)=>ctx.fillText(line,120,310+i*52));
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("No se pudo crear la imagen.")),"image/png"));
+}
+async function previewGoalImage(button){
+ const card=button.closest(".v15-goal-note"), field=card?.querySelector("textarea"), status=card?.querySelector(".v15-goal-image-status");
+ const value=field?.value.trim();
+ if(!value){if(status)status.textContent="Escribí tu meta antes de crear la imagen.";field?.focus();return}
+ if(button.disabled)return;
+ button.disabled=true;if(status)status.textContent="Preparando imagen…";
+ let url;
+ try{
+  const blob=await makeGoalImage(value);
+  if(!button.isConnected)return;
+  url=URL.createObjectURL(blob);
+  const dialog=document.createElement("dialog");
+  dialog.className="v15-goal-image-dialog";
+  dialog.setAttribute("aria-label","Vista previa de tu meta");
+  dialog.innerHTML='<div class="v15-goal-image-head"><strong>Tu meta para compartir</strong><button type="button" data-close aria-label="Cerrar">×</button></div><img alt="Imagen de tu meta"><div class="v15-goal-image-actions"><button type="button" data-share>Compartir</button><a data-save download="mi-meta-nu-app.png">Guardar imagen</a></div><p role="status"></p>';
+  dialog.querySelector("img").src=url;dialog.querySelector("[data-save]").href=url;
+  const message=dialog.querySelector("[role=status]"), share=dialog.querySelector("[data-share]");
+  const file=new File([blob],"mi-meta-nu-app.png",{type:"image/png"});
+  const supported=!!navigator.share && !!navigator.canShare && navigator.canShare({files:[file]});
+  if(!supported){share.hidden=true;message.textContent="Guardá la imagen para enviarla desde WhatsApp."}
+  share.addEventListener("click",async()=>{
+   try{await navigator.share({files:[file],title:"Mi meta"});}
+   catch(error){if(error.name!=="AbortError")message.textContent="No se pudo compartir. Podés guardar la imagen."}
+  });
+  dialog.querySelector("[data-close]").addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("close",()=>{URL.revokeObjectURL(url);dialog.remove();button.focus({preventScroll:true})},{once:true});
+  document.body.append(dialog);dialog.showModal();
+  if(status)status.textContent="";
+ }catch(error){if(url)URL.revokeObjectURL(url);if(status)status.textContent=error.message||"No se pudo crear la imagen."}
+ finally{button.disabled=false}
+}
+document.addEventListener("click",e=>{const button=e.target.closest("[data-goal-image]");if(button)previewGoalImage(button)});
+
 home();journey();dreams();profile();syncJourneyProgress();
 })();
