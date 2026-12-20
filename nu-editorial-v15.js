@@ -409,6 +409,13 @@ function messageExample(a){
  const draftKey=a;
  return '<details class="v15-practice-fold"><summary><span>'+(g.exampleTitle|| (g.share?"Mensaje de ejemplo":"Ver ejemplo"))+'</span>'+icon("arrow")+'</summary><div class="v15-practice-fold-body"><textarea id="v15PracticeDraft" data-v15-field="'+draftKey+'" aria-label="Adaptá el ejemplo a tu situación" rows="5">'+esc(data.fields[draftKey]??g.example)+'</textarea>'+(g.share?shareControls("v15PracticeDraft"):"")+(g.second?'<details class="v15-practice-second"><summary>'+esc(g.secondTitle)+' '+icon("arrow")+'</summary><textarea id="v15PracticeSecond" rows="4" data-v15-field="'+a+'Second" aria-label="Segundo mensaje de ejemplo">'+esc(data.fields[a+"Second"]??g.second)+'</textarea>'+shareControls("v15PracticeSecond")+'</details>':"")+'</div></details>';
 }
+function goalNoteMarkup(p,i){
+ const hint=i===0?'<p class="v15-goal-period">Tu meta para los próximos 30 días</p>':'';
+ const guidance=i===0?'<div class="v15-goal-share-hint" id="v15GoalShareHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg><p>Sacá una captura y envíasela a tu patrocinador para que te guíe en el plan de negocio.</p></div>':'';
+ const placeholder=["Escribí cuánto dinero querés generar y en cuántos días. Por ejemplo, $500.000 en 20 días.","Esto es importante para mí porque…","Me comprometo a…"][i];
+ return '<article class="v15-note v15-goal-note v15-goal-note-'+i+'" style="--card:'+colors[[0,1,2][i]]+'"><h2><label for="v15GoalNote'+i+'">'+esc(p)+'</label></h2>'+hint+
+   '<textarea id="v15GoalNote'+i+'" data-v15-field="goal'+i+'" rows="3" '+(i===0?'aria-describedby="v15GoalShareHint" ':'')+'placeholder="'+esc(placeholder)+'">'+esc(data.fields["goal"+i])+'</textarea>'+guidance+'</article>';
+}
 function tool(a){
  if(!practice[a])return;
  go("recorrido");
@@ -416,7 +423,7 @@ function tool(a){
  const valid=guidedTask&&guidedTask.day===day&&days[day]?.[1]?.[guidedTask.index]?.[1]===a&&completed===offset(day)+guidedTask.index;
  let content='<div class="v15-practice-title"><h1>'+esc(g.title)+'</h1></div>'+shortLesson(a)+training(a);
  content+='<article class="v15-practice-task v15-task-compact"><small>TU ACCIÓN</small><p>'+esc(g.task)+'</p></article>';
- if(a==="goal")content+='<section class="v15-goal-notes" aria-label="Mis metas">'+prompts.map((p,i)=>'<article class="v15-note v15-goal-note v15-goal-note-'+i+'" style="--card:'+colors[[0,1,2][i]]+'"><h2><label for="v15GoalNote'+i+'">'+esc(p)+'</label></h2><textarea id="v15GoalNote'+i+'" data-v15-field="goal'+i+'" rows="3" placeholder="'+esc(["Mi meta y cuándo quiero alcanzarla…","Esto es importante para mí porque…","Me comprometo a…"][i])+'">'+esc(data.fields["goal"+i])+'</textarea></article>').join("")+'</section><p id="v15GoalSaveStatus" class="v15-goal-save-status" role="status">'+(goalsKey()?"Guardado automático en este dispositivo.":"Guardado disponible al identificar tu cuenta.")+'</p>';
+ if(a==="goal")content+='<section class="v15-goal-notes" aria-label="Mis metas">'+prompts.map(goalNoteMarkup).join("")+'</section><p id="v15GoalSaveStatus" class="v15-goal-save-status" role="status">'+(goalsKey()?"Guardado automático en este dispositivo.":"Guardado disponible al identificar tu cuenta.")+'</p>';
  if(a==="contacts")content+='<article class="v15-practice-example v15-task-fields"><h2>Mi lista. <small>'+data.contacts.length+' / 30</small></h2><div class="v15-add"><input id="v15Name" maxlength="100" placeholder="Agregar una persona" aria-label="Nombre">'+round("addcontact","plus","Agregar contacto")+'</div><div class="v15-contact-list">'+data.contacts.map((n,i)=>'<div class="v15-contact"><span>'+esc(n.slice(0,2).toUpperCase())+'</span><strong>'+esc(n)+'</strong>'+round("remove:"+i,"trash","Eliminar contacto",true)+'</div>').join("")+'</div></article>';
  content+=messageExample(a);
  if(a==="sales")content+=assistEntry("sales");

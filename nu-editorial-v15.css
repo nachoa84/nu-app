@@ -1334,3 +1334,22 @@ html body[data-active-view="recorrido"] #app main > #view-recorrido.nu-editorial
   content:""; position:absolute; inset:0; border-radius:20px;
 }
 #app #nuJourney .v15-sponsor-entry:focus-within {outline:2px solid #457459; outline-offset:2px;}
+
+/* The first goal is a free-text, short-term goal. */
+#app #nuJourney .v15-goal-note-0 {gap:9px}
+#app #nuJourney .v15-goal-period {
+  margin:0 0 3px;font-size:14px;line-height:1.35;color:#514b47;
+}
+#app #nuJourney .v15-goal-note-0 textarea {
+  background:#fffaf7!important;border-radius:17px!important;
+  padding:13px 14px!important;min-height:112px;
+}
+#app #nuJourney .v15-goal-note-0 textarea:focus-visible {
+  outline:2px solid #526887!important;outline-offset:2px!important;
+}
+#app #nuJourney .v15-goal-share-hint {
+  display:flex;align-items:flex-start;gap:10px;padding:11px 12px;
+  background:#faebd7;border-radius:16px;color:#34312e;
+}
+#app #nuJourney .v15-goal-share-hint svg {width:22px;height:22px;flex:none}
+#app #nuJourney .v15-goal-share-hint p {margin:0;font-size:14px;line-height:1.4;color:inherit!important}

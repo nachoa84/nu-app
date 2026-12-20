@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v236-supplement-products-only";
+const CACHE="nuapp-v237-goal-30-days";
 
 const CORE=[
   "./mindset-daily-v1.js?v=2",
@@ -48,7 +48,7 @@ const CORE=[
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
   "./bot-content.js?v=europe-home-1",
   "./ui-core.js?v=content-products-only-1",
-  "./nu-editorial-v15.css?v=37-mensaje-simple",
+  "./nu-editorial-v15.css?v=38-goal-30-days",
   "./journey-slider-v1.js?v=1",
   "./dream-board-v1.js?v=6-dream-icons",
   "./dream-board-v1.css?v=6",
@@ -59,7 +59,7 @@ const CORE=[
   "./assets/dream-features/family.webp",
   "./assets/dream-features/spring.webp",
   "./nu-trip-player-v1.js?v=1",
-  "./nu-editorial-v15.js?v=45-mindset-home",
+  "./nu-editorial-v15.js?v=46-goal-30-days",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
