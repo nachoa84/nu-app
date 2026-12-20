@@ -550,7 +550,7 @@ function currentMainViewName() {
 }
 
 function nativeViewDirection(fromView, toView) {
-  const homeChildViews = new Set(["product-content", "rutina", "guia", "suplementos", "suplementos-acciones", "europa"]);
+  const homeChildViews = new Set(["product-content", "rutina", "guia", "suplementos", "europa"]);
   const fromNav = homeChildViews.has(fromView) ? "hoy" : fromView;
   const toNav = homeChildViews.has(toView) ? "hoy" : toView;
   const fromIndex = MAIN_VIEW_ORDER.indexOf(fromNav);
@@ -647,6 +647,8 @@ function setupGlobalNativePressFeedback() {
 }
 
 function activateMainView(view, { vibrate = false, animate = true } = {}) {
+  // Older links to general supplement actions return to the product list.
+  if (view === "suplementos-acciones") view = "suplementos";
   const previousLogicalView = currentMainViewName() === "hoy" && document.body.classList.contains("nu-routines-tab") ? "misrutinas" : currentMainViewName();
   const routinesTab = view === "misrutinas";
   const logicalView = routinesTab ? "misrutinas" : view;
@@ -659,7 +661,7 @@ function activateMainView(view, { vibrate = false, animate = true } = {}) {
   const previousTarget = document.getElementById(`view-${previousView}`);
   const changingView = previousLogicalView !== logicalView;
   const direction = nativeViewDirection(previousLogicalView, logicalView);
-  const navView = routinesTab || ["product-content", "rutina", "suplementos", "suplementos-acciones", "europa"].includes(view) ? "misrutinas" : view === "guia" ? "recorrido" : ["favoritos","bot"].includes(view) ? "perfil" : view;
+  const navView = routinesTab || ["product-content", "rutina", "suplementos", "europa"].includes(view) ? "misrutinas" : view === "guia" ? "recorrido" : ["favoritos","bot"].includes(view) ? "perfil" : view;
   const activeNav = document.querySelector(`.nav-btn[data-view="${navView}"]`);
   const navWasActive = activeNav?.classList.contains("active") === true;
 
@@ -693,7 +695,6 @@ function activateMainView(view, { vibrate = false, animate = true } = {}) {
 
   if (view === "rutina") renderDays();
   if (view === "suplementos") renderSupplements();
-  if (view === "suplementos-acciones") renderSupplementActions();
   if (view === "favoritos") renderFavorites();
   window.dispatchEvent(new CustomEvent("nu-main-view-change", { detail: { view } }));
 

@@ -1,24 +1,7 @@
-// Reuse native routine cards, media previews, favorites and product progress.
-const SUPPLEMENT_GENERAL_ACTIONS = [
-  ["Capacitate", "Conocé las características y los beneficios de cada suplemento para compartirlo con confianza."],
-  ["Organizá tu tiempo", "Agendá un bloque de trabajo diario de 30 a 50 minutos para darle orden, prioridad y foco a tu negocio."],
-  ["Armá tu lista", "Reuní al menos 100 contactos: profesionales de la salud y el bienestar, personas interesadas en nutrición, hábitos y autocuidado, emprendedores y potenciales aliados."],
-  ["Descargá Stela", "Desde Stela, vinculada a tu oficina virtual, creá enlaces para clientes, miembros y afiliados de marca y consultá tus ventas y las de tu equipo."],
-  ["Conversá y compartí", "Contactá al menos a 10 personas nuevas por día con entusiasmo. Publicá contenido en tus redes y estados de WhatsApp y revisá los tutoriales del producto."],
-  ["Prepará tu energía", "Escuchá música, mové el cuerpo y prepará tu espacio de trabajo. Recordá que cada acción cuenta para alcanzar tus objetivos."]
-];
 function renderSupplements() {
   const root = document.getElementById("supplementsRoot");
   if (!root) return;
   root.replaceChildren();
-  const general = document.createElement("section");
-  general.className = "supplement-general";
-  const entry = document.createElement("button");
-  entry.type = "button";
-  entry.className = "supplement-general-card";
-  entry.innerHTML = '<span class="supplement-general-card-title">Acciones generales</span><span class="supplement-general-card-copy">Seis pasos para preparar tu negocio, organizar tu tiempo y compartir los suplementos.</span><span class="supplement-general-card-action">Explorar <span aria-hidden="true">›</span></span>';
-  entry.onclick = () => activateMainView("suplementos-acciones");
-  general.appendChild(entry);
   const products = document.createElement("section");
   products.className = "supplement-products";
   products.innerHTML = '<h2>Elegí tu suplemento</h2>';
@@ -51,38 +34,8 @@ function renderSupplements() {
     cards.appendChild(card);
   });
   products.appendChild(cards);
-  root.append(general, products);
+  root.append(products);
   document.getElementById("supplementsBackBtn").onclick = () => activateMainView("misrutinas");
-}
-
-function renderSupplementActions() {
-  const root = document.getElementById("supplementActionsRoot");
-  if (!root) return;
-  root.replaceChildren();
-  const general = document.createElement("section");
-  general.className = "supplement-actions";
-  general.innerHTML = '<p class="supplement-actions-intro">La suplementación puede complementar un estilo de vida saludable. Conocer los productos y sus beneficios te ayuda a compartirlos con confianza y a desarrollar tu negocio.</p>';
-  const list = document.createElement("ol");
-  SUPPLEMENT_GENERAL_ACTIONS.forEach(([title, copy], index) => {
-    const item = document.createElement("li");
-    const heading = document.createElement("h3");
-    heading.textContent = title;
-    const body = document.createElement("p");
-    body.textContent = copy;
-    item.append(heading, body);
-    if (index === 0) {
-      const link = document.createElement("a");
-      link.href = "https://drive.google.com/drive/folders/1iYUx1uup4qj84fKgSuCvbRlEBJdqc1HO";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Ver información de los suplementos";
-      item.appendChild(link);
-    }
-    list.appendChild(item);
-  });
-  general.appendChild(list);
-  root.appendChild(general);
-  document.getElementById("supplementActionsBackBtn").onclick = () => activateMainView("suplementos");
 }
 
 // The home placeholder becomes the entrance to the section, without moving existing programs.

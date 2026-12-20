@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v235-original-artwork";
+const CACHE="nuapp-v236-supplement-products-only";
 
 const CORE=[
   "./mindset-daily-v1.js?v=2",
@@ -16,7 +16,7 @@ const CORE=[
   "./biblioteca-internacional-iris.js?v=media-collections-2",
   "./product-routine-config.js?v=5",
   "./supplements-content.js?v=7",
-  "./supplements-view.js?v=content-back-1",
+  "./supplements-view.js?v=products-only-1",
   "./supplements.css?v=9",
   "./assets/supplements/covers/colageno-10.png",
   "./assets/supplements/covers/lifepak-5.png",
@@ -47,7 +47,7 @@ const CORE=[
   "./favorites.css?v=94-bot-folders",
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
   "./bot-content.js?v=europe-home-1",
-  "./ui-core.js?v=editorial-native-v16-product-content-1",
+  "./ui-core.js?v=content-products-only-1",
   "./nu-editorial-v15.css?v=37-mensaje-simple",
   "./journey-slider-v1.js?v=1",
   "./dream-board-v1.js?v=6-dream-icons",
