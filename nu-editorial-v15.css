@@ -1385,3 +1385,18 @@ html body[data-active-view="recorrido"] #app main > #view-recorrido.nu-editorial
 .v15-goal-image-actions [hidden] {display:none!important}
 .v15-goal-image-dialog p:empty {display:none}
 .v15-goal-image-dialog p {font-size:14px;margin:10px 0 0}
+
+/* Photo search in the dream map */
+.nu-pexels-picker { width:min(680px,calc(100% - 24px)); max-height:85dvh; overflow:auto; }
+.nu-pexels-picker form { display:flex; gap:10px; align-items:end; }
+.nu-pexels-picker form label { flex:1; display:grid; gap:6px; min-width:0; }
+.nu-pexels-picker input { width:100%; box-sizing:border-box; padding:12px; border:1px solid #aab8c9; border-radius:12px; font:inherit; }
+.nu-pexels-picker button[type=submit], .nu-pexels-picker [data-more], .nu-pexels-picker [data-upload] { padding:10px 14px; border:1px solid #9caec4; border-radius:14px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.nu-pexels-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; margin:12px 0; }
+.nu-pexels-card { min-width:0; }
+.nu-pexels-card button { display:block; width:100%; padding:0; border:0; border-radius:14px; overflow:hidden; cursor:pointer; }
+.nu-pexels-card img { width:100%; height:110px; display:block; object-fit:cover; }
+.nu-pexels-card a, .nu-pexels-credit, .nu-dream-editor [data-preview] a { font-size:.8rem; overflow-wrap:anywhere; }
+.nu-pexels-note { font-size:.85rem; opacity:.8; }
+.nu-pexels-picker [hidden] { display:none !important; }
+.nu-pexels-credits { display:flex; flex-wrap:wrap; gap:6px; font-size:.8rem; margin-top:12px; }

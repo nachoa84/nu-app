@@ -78,6 +78,10 @@
     // Snapshot before queuing so subsequent edits cannot change this write.
     const snapshot = dreams.map(d => ({
       text: String(d.text || ""), photo: String(d.photo || ""),
+      ...(d.credit?.provider === "pexels" ? {credit: {
+        provider:"pexels",creator:String(d.credit.creator || "").slice(0,160),
+        landing:String(d.credit.landing || "").slice(0,500)
+      }} : {}),
       ...(isDreamSlot(d.slot) || d.slot === "extra" ? { slot: d.slot } : {})
     }));
     return writeRecord(id, "map:" + id, snapshot);

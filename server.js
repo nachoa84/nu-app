@@ -438,6 +438,10 @@ app.use(
   assertAllowedWriteOrigin
 );
 
+app.use("/api/dream-pexels", require("./dream-pexels-v1").createPexelsRoutes(
+  express, createRateLimiter({namespace:"dream-pexels-v1",windowMs:60000,max:60})
+));
+
 // Inicialización condicional de Identidad Piloto V0
 let pilotRoutes = null;
 if (PILOT_ENABLED || PILOT_ADMIN_ROUTES_ENABLED) {

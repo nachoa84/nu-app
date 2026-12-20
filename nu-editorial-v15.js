@@ -130,7 +130,7 @@ function loadDreams(){
  }
  Promise.all([window.NuDreamBoard.load(dreamOwnerId),window.NuDreamBoard.loadBoardSettings(dreamOwnerId)]).then(([items,settings])=>{
   if(generation!==dreamGeneration)return;
-  data.dreams=items.filter(n=>n&&typeof n==="object").map(n=>({text:typeof n.text==="string"?n.text:"",photo:typeof n.photo==="string"&&n.photo.startsWith("data:image/")?n.photo:"",slot:n.slot}));
+  data.dreams=items.filter(n=>n&&typeof n==="object").map(n=>({text:typeof n.text==="string"?n.text:"",photo:typeof n.photo==="string"&&n.photo.startsWith("data:image/")?n.photo:"",...(n.credit?.provider==="pexels"?{credit:n.credit}:{}),slot:n.slot}));
   assignDreamSlots();
   if(window.NuDreamBoard.isTemplate(settings[0]?.template)){
    dreamTemplate=settings[0].template;dreamChoosing=false;dreamTemplateConfirmed=true;
@@ -158,7 +158,7 @@ function chooseDreamPhotos(index=null,slot=null){
    try{
     const photo=await window.NuDreamBoard.readImage(file);
     if(current!==data||generation!==dreamGeneration)return;
-    if(target){if(!data.dreams.includes(target))break;target.photo=photo}
+    if(target){if(!data.dreams.includes(target))break;target.photo=photo;delete target.credit}
     else {
      const available=slot&&!data.dreams.some(n=>n.slot===slot)?slot:null;
      data.dreams.push({text:"",photo,...(available?{slot:available}:{})});
@@ -172,6 +172,25 @@ function chooseDreamPhotos(index=null,slot=null){
   dreamMessage(failed?("Imágenes agregadas: "+added+". No se pudieron abrir: "+failed+". Probá con JPG o PNG."):(added===1?"Imagen agregada.":"Imágenes agregadas."));
  };
  input.click();
+}
+function openDreamPhotoPicker(index=null,slot=null){
+ if(!dreamReady||dreamImporting||!window.NuPexelsPicker)return;
+ const current=data,generation=dreamGeneration,target=index===null?null:data.dreams[index];
+ const valid=()=>current===data&&generation===dreamGeneration&&(!target||data.dreams.includes(target));
+ window.NuPexelsPicker.open({
+  onUpload:()=>{if(valid())chooseDreamPhotos(target?data.dreams.indexOf(target):null,slot)},
+  onSelect:async(blob,credit)=>{
+   if(!valid())return false;
+   const photo=await window.NuDreamBoard.readImage(blob);
+   if(!valid())return false;
+   if(target){target.photo=photo;target.credit=credit}
+   else {
+    const available=slot&&!data.dreams.some(n=>n.slot===slot)?slot:null;
+    data.dreams.push({text:"",photo,credit,...(available?{slot:available}:{})});assignDreamSlots();
+   }
+   queueDreamSave(true);refreshDreamMap();dreamMessage("Foto de Pexels agregada.");return true;
+  }
+ });
 }
 window.addEventListener("pagehide",flushDreams);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushDreams()});
@@ -484,6 +503,11 @@ function openDreamEditor(index=null,slot=null){
  if(target?.photo){
   const image=document.createElement("img");image.src=target.photo;image.alt=target.text||"Foto del sueño";
   dialog.querySelector("[data-preview]").append(image);
+  if(target.credit?.provider==="pexels"){
+   const link=document.createElement("a");link.textContent=target.credit.creator+" / Pexels";
+   try {const url=new URL(target.credit.landing);if(url.protocol==="https:"&&["www.pexels.com","pexels.com"].includes(url.hostname))link.href=url.href} catch {}
+   link.target="_blank";link.rel="noopener noreferrer";dialog.querySelector("[data-preview]").append(link);
+  }
  }else dialog.querySelector("[data-change]").parentElement.hidden=true;
  const valid=()=>current===data&&generation===dreamGeneration&&account()===owner&&(!target||data.dreams.includes(target));
  const before=dialog.querySelector("[data-before]"),after=dialog.querySelector("[data-after]"),remove=dialog.querySelector("[data-delete]");
@@ -507,7 +531,7 @@ function openDreamEditor(index=null,slot=null){
  dialog.querySelector("[data-change]").onclick=()=>{
   if(!valid()||!target)return;
   target.text=input.value.trim();const i=data.dreams.indexOf(target);
-  queueDreamSave(true);dialog.close();dreams();chooseDreamPhotos(i);
+  queueDreamSave(true);dialog.close();dreams();openDreamPhotoPicker(i);
  };
  for(const [button,delta] of [[before,-1],[after,1]])button.onclick=()=>{
   if(!valid()||!target)return;if(!target.photo&&!input.value.trim()){input.focus();return}
@@ -591,9 +615,19 @@ function dreams(){
  checkOwner();
  if(dreamSection==="board")dreamEditor();else dreamOverview();
 }
+function dreamPexelsCredits(){
+ const credits=data.dreams.filter(n=>n.photo&&n.credit?.provider==="pexels").map(n=>{
+  try{
+   const url=new URL(n.credit.landing);
+   if(url.protocol!=="https:"||!["www.pexels.com","pexels.com"].includes(url.hostname))return "";
+   return '<a href="'+esc(url.href)+'" target="_blank" rel="noopener noreferrer">'+esc(n.credit.creator||"Fotógrafo")+' / Pexels</a>';
+  }catch{return ""}
+ }).filter(Boolean);
+ return credits.length?'<div class="nu-pexels-credits"><span>Fotos de Pexels</span>'+credits.join(" · ")+'</div>':"";
+}
 function dreamEditor(){
  checkOwner();
- const root=$("nuDreams"),photos=data.dreams.filter(n=>n.photo).length;
+ const root=$("nuDreams"),photos=data.dreams.filter(n=>n.photo&&!n.credit).length,hasPexels=data.dreams.some(n=>n.credit?.provider==="pexels");
  const layout=window.NuDreamBoard?.templateLayout(dreamTemplate);
  let board="";
  if(!dreamReady)board='<p role="status">Cargando tu mapa…</p>';
@@ -606,8 +640,11 @@ function dreamEditor(){
    (extra.length?'<h3 class="nu-dream-extra-title">Más elementos</h3><div class="nu-dream-extra">'+extra.map(i=>dreamTile(i)).join("")+'</div>':"")+
    '<div class="nu-dream-board-actions">'+
    '<div class="nu-feature-labelled">'+round("dreamphotos","image","Agregar fotos",true)+'<span>Agregar fotos</span></div>'+
+   '<div class="nu-feature-labelled">'+round("dreampexels","image","Buscar en Pexels",true)+'<span>Buscar en Pexels</span></div>'+
    '<div class="nu-feature-labelled">'+round("dreamaddquote","spark","Agregar frase",true)+'<span>Agregar frase</span></div>'+
-   (photos?'<div class="nu-feature-labelled">'+round("dreamwall","layers","Diseñar fondo",true)+'<span>Crear fondo</span></div>':"")+'</div></section>';
+   (photos?'<div class="nu-feature-labelled">'+round("dreamwall","layers","Diseñar fondo",true)+'<span>Crear fondo</span></div>':"")+'</div>'+
+   dreamPexelsCredits()+
+   (hasPexels?'<p class="nu-pexels-note">Las fotos de Pexels se guardan en tu mapa. Para crear un fondo, usá tus fotos propias.</p>':"")+'</section>';
  }
  root.innerHTML=top("Mapa de sueños","dreams")+
   '<div class="v15-top" data-dream-board-map><h1>Mis sueños</h1></div>'
@@ -736,10 +773,10 @@ function photo(target){if(target?.startsWith("d")){chooseDreamPhotos(Number(targ
 document.addEventListener("input",e=>{checkOwner();const t=e.target;if(t.id==="v15InitialPoints"||t.id==="v15NewPoints"){t.removeAttribute?.("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+t.value)));return}if(t.dataset.v15Field){data.fields[t.dataset.v15Field]=t.value;if(goalKeys.includes(t.dataset.v15Field)){fitGoalNote(t);updateGoalStatus(saveGoals())}}if(t.dataset.v15Dream!==undefined&&data.dreams[Number(t.dataset.v15Dream)]){data.dreams[Number(t.dataset.v15Dream)].text=t.value;queueDreamSave()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){syncJourneyProgress(true);guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;syncJourneyProgress(true);day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="sponsor"){guidedTask=null;returnTo="day";sponsor()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"}) }else if(a==="dreams"){dreamSection="overview";travelPlaying="";go("suenos");dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamboard"){dreamSection="board";dreamChoosing=false;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travel"){travelPlaying="";travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travelplay"){travelWatch(v)}else if(a==="travelback"){travelBack()}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="dreamtemplates"){dreamChoosing=true;dreams();$("nuDreams")?.querySelector?.(".nu-dream-chooser")?.scrollIntoView?.({block:"nearest",behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"})}else if(a==="dreamtemplatesclose"){dreamChoosing=false;dreams()}else if(a==="dreamtemplate"){selectDreamTemplate(v)}else if(a==="dreamslot"){
  if(!dreamReady)return;
- if(v?.startsWith("p"))chooseDreamPhotos(null,v);else if(v?.startsWith("q"))openDreamEditor(null,v);
-}else if(a==="dreamedit"){openDreamEditor(Number(v))}else if(a==="dreamphotos"){chooseDreamPhotos()}else if(a==="dreamaddquote"){openDreamEditor()}else if(a==="dreamwall"){
+ if(v?.startsWith("p"))openDreamPhotoPicker(null,v);else if(v?.startsWith("q"))openDreamEditor(null,v);
+}else if(a==="dreamedit"){openDreamEditor(Number(v))}else if(a==="dreampexels"){openDreamPhotoPicker()}else if(a==="dreamphotos"){chooseDreamPhotos()}else if(a==="dreamaddquote"){openDreamEditor()}else if(a==="dreamwall"){
  const generation=dreamGeneration;
- if(dreamReady)window.NuDreamBoard?.open(data.dreams.filter(n=>n.photo),{onSave:wallCanSave?wall=>saveDreamWall(wall,generation):null})
+ if(dreamReady)window.NuDreamBoard?.open(data.dreams.filter(n=>n.photo&&!n.credit),{onSave:wallCanSave?wall=>saveDreamWall(wall,generation):null})
 }else if(a==="adddream"){if(!dreamReady)return;data.dreams.push({text:"",photo:""});queueDreamSave(true);dreams()}else if(a==="deletedream"){if(confirm("¿Eliminar este sueño?")){data.dreams.splice(Number(v),1);queueDreamSave(true);dreams()}}else if(a==="addcontact"){const n=$("v15Name")?.value.trim();if(n){data.contacts.push(n);tool("contacts")}}else if(a==="remove"){data.contacts.splice(Number(v),1);tool("contacts")}else if(a==="tip"){tip++;tool("contacts")}else if(a==="next"||a==="prev"){step=Math.max(0,Math.min(2,step+(a==="next"?1:-1)));tool("goal")}else if(a==="wa"){const text=data.fields[v]||"";if(text.trim())window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener,noreferrer")}else if(names[a]){if(b.closest("#nuEditorialHome")){guidedTask=null;returnTo="home";openLesson(a)}else if(b.closest("#nuProfile")){guidedTask=null;returnTo="profile";openLesson(a)}else tool(a)}});
 // Motion for drill-down screens within a tab. Never replay on input edits,
 // progress confirmation, photo upload, or dialog actions.
