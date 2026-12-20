@@ -2657,6 +2657,8 @@
     "title": "Cambio de cliente a miembro · Colombia",
     "command": "cambio cliente miembro",
     "aliases": [
+      "cambio cliente a miembro",
+      "cambio de cliente a miembro",
       "cliente a miembro",
       "pasar de cliente a miembro",
       "como realizar un cambio de cliente a miembro",
