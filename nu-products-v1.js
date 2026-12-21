@@ -28,7 +28,7 @@
     return currency === "EUR" ? amount + " €" : (currency === "PEN" ? "S/ " : "$") + amount;
   };
   const normalize = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const image = (p) => "./assets/profile-products/transparent-v4/" + p[0] + ".webp";
+  const image = (p) => "./assets/profile-products/photos-v5/" + p[0] + ".webp";
   const detailImage = image;
   const source = (p) => p[6]?.url || "https://www.nuskin.com/ar/es/product/" + p[0];
   const isKit = (p) => p[6] ? p[6].kit : p[5] >= 500;
