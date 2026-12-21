@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v244-product-prices";
+const CACHE="nuapp-v245-product-markets";
 
 const CORE=[
   "./assets/profile-products/detail/ageloc-facial-kit-ar-AR.webp",
@@ -91,8 +91,9 @@ const CORE=[
   "./assets/dream-features/spring.webp",
   "./nu-trip-player-v1.js?v=1",
   "./dream-pexels-picker-v1.js?v=1",
-  "./nu-products-v1.js?v=3",
-  "./nu-products-v1.css?v=3",
+  "./nu-products-markets-v1.js?v=1",
+  "./nu-products-v1.js?v=4",
+  "./nu-products-v1.css?v=4",
   "./nu-editorial-v15.js?v=50-profile-products",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
@@ -621,4 +622,5 @@ self.addEventListener(
     );
   }
 );
+
 

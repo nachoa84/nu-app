@@ -142,3 +142,14 @@ body:has(.nu-products-dialog[open]) { overflow:hidden; }
   .nu-product-source { font-size:14px; padding:10px 12px; gap:6px; }
   .nu-product-actions { gap:12px; }
 }
+
+
+.nu-products-market {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin:0 0 14px; color:#45515d; font-size:15px;
+}
+.nu-products-market select {
+  font:inherit; color:#203b61; background:#ffffffb8; border:1px solid #c6d2e0;
+  border-radius:24px; padding:8px 14px; cursor:pointer; max-width:70%;
+}
+.nu-product-prices small { color:#526171; font-size:14px; text-align:right; }

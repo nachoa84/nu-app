@@ -1,6 +1,14 @@
 (() => {
   "use strict";
-  const catalog = [["sunright-solar-screen","Sunright Solar Screen FPS 50+","Protección solar mineral de amplio espectro.",61770,49820,30],["kit-ritual-radiante-AR","Kit Ritual Radiante","Incluye limpiador AHA, suero de niacinamida y crema en gel HA & Vitamina A.",114260,96980,43],["nutricentials-in-balance-toner","Tónico In Balance","Tónico hidratante para aplicar después de la limpieza.",43760,37850,18],["niacinamide-serum","Suero de Niacinamida","Suero facial que ayuda a mejorar la apariencia del tono y los poros.",43840,37070,19],["aha-glycolic-cleanser","Limpiador AHA","Limpiador facial con ácido glicólico para exfoliación suave.",38530,32550,17],["crema-gel-ha-vitamina-a","Crema HA & Vitamina A","Crema en gel hidratante para el rostro.",38530,32550,17],["napca-hydrating-moisture-mist","NaPCA Moisture Mist","Bruma hidratante y refrescante.",30560,25710,11],["nutricentials-day-dream-protective-cream-spf-35","Day Dream SPF 35","Crema facial de día con protección solar SPF 35.",60050,48340,29],["ap-24-toothpaste","Pasta dental AP24","Pasta dental blanqueadora con flúor.",29990,25810,11],["ageloc-facial-kit-ar-AR","Kit ageLOC Facial","Incluye LumiSpa iO, Galvanic Spa y productos complementarios.",959630,899370,500],["ageloc-piel-radiante-kit-ar-AR","Kit ageLOC Piel Radiante","Kit de tecnologías y productos para el cuidado facial.",959630,899370,500],["kit-duo-rose-gold-ageloc","Kit Dúo iO Rose Gold","Combina LumiSpa iO Rose Gold y WellSpa iO con productos complementarios.",959630,899370,500],["kit-belleza-bienestar-ar","Kit Belleza & Bienestar","Incluye WellSpa iO, Galvanic Spa y productos complementarios.",959630,899370,500],["bienestar-prysm-io-kit-AR","Kit Bienestar Prysm iO","Incluye Prysm iO y productos de nutrición y cuidado de la piel.",1336160,1239190,500],["loi-kit-ar","Kit LOI","Kit con LumiSpa iO, Galvanic Spa, WellSpa iO, Boost y productos complementarios.",2001460,1807780,1000]];
+  const argentina = [["sunright-solar-screen","Sunright Solar Screen FPS 50+","Protección solar mineral de amplio espectro.",61770,49820,30],["kit-ritual-radiante-AR","Kit Ritual Radiante","Incluye limpiador AHA, suero de niacinamida y crema en gel HA & Vitamina A.",114260,96980,43],["nutricentials-in-balance-toner","Tónico In Balance","Tónico hidratante para aplicar después de la limpieza.",43760,37850,18],["niacinamide-serum","Suero de Niacinamida","Suero facial que ayuda a mejorar la apariencia del tono y los poros.",43840,37070,19],["aha-glycolic-cleanser","Limpiador AHA","Limpiador facial con ácido glicólico para exfoliación suave.",38530,32550,17],["crema-gel-ha-vitamina-a","Crema HA & Vitamina A","Crema en gel hidratante para el rostro.",38530,32550,17],["napca-hydrating-moisture-mist","NaPCA Moisture Mist","Bruma hidratante y refrescante.",30560,25710,11],["nutricentials-day-dream-protective-cream-spf-35","Day Dream SPF 35","Crema facial de día con protección solar SPF 35.",60050,48340,29],["ap-24-toothpaste","Pasta dental AP24","Pasta dental blanqueadora con flúor.",29990,25810,11],["ageloc-facial-kit-ar-AR","Kit ageLOC Facial","Incluye LumiSpa iO, Galvanic Spa y productos complementarios.",959630,899370,500],["ageloc-piel-radiante-kit-ar-AR","Kit ageLOC Piel Radiante","Kit de tecnologías y productos para el cuidado facial.",959630,899370,500],["kit-duo-rose-gold-ageloc","Kit Dúo iO Rose Gold","Combina LumiSpa iO Rose Gold y WellSpa iO con productos complementarios.",959630,899370,500],["kit-belleza-bienestar-ar","Kit Belleza & Bienestar","Incluye WellSpa iO, Galvanic Spa y productos complementarios.",959630,899370,500],["bienestar-prysm-io-kit-AR","Kit Bienestar Prysm iO","Incluye Prysm iO y productos de nutrición y cuidado de la piel.",1336160,1239190,500],["loi-kit-ar","Kit LOI","Kit con LumiSpa iO, Galvanic Spa, WellSpa iO, Boost y productos complementarios.",2001460,1807780,1000]];
+  const markets = window.NuProductsMarkets || {};
+  const marketOrder = ["ar", "mx", "it", "es", "pe", "us"];
+  let market = "ar", catalog = argentina;
+  const setMarket = (value) => {
+    market = marketOrder.includes(value) && markets[value] ? value : "ar";
+    catalog = market === "ar" ? [...argentina, ...(markets.ar?.products || [])] : markets[market].products;
+  };
+  try { setMarket(localStorage.getItem("nu-products-market") || "ar"); } catch { setMarket("ar"); }
   const icon = (name) => {
     const paths = {
       bag: "M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3",
@@ -13,12 +21,17 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[name] + '"/></svg>';
   };
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const money = (n) => "$" + new Intl.NumberFormat("es-AR").format(n);
+  const money = (n) => {
+    const currency = markets[market]?.currency || "ARS";
+    const locale = {ar:"es-AR", mx:"es-MX", it:"it-IT", es:"es-ES", pe:"es-PE", us:"en-US"}[market];
+    const amount = new Intl.NumberFormat(locale, {maximumFractionDigits:2}).format(n);
+    return currency === "EUR" ? amount + " €" : (currency === "PEN" ? "S/ " : "$") + amount;
+  };
   const normalize = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const image = (p) => "./assets/profile-products/" + p[0] + ".webp";
-  const detailImage = (p) => "./assets/profile-products/detail/" + p[0] + ".webp";
-  const source = (p) => "https://www.nuskin.com/ar/es/product/" + p[0];
-  const isKit = (p) => p[5] >= 500;
+  const image = (p) => p[6] ? "./assets/profile-products/markets/" + p[0] + ".webp" : "./assets/profile-products/" + p[0] + ".webp";
+  const detailImage = (p) => p[6] ? image(p) : "./assets/profile-products/detail/" + p[0] + ".webp";
+  const source = (p) => p[6]?.url || "https://www.nuskin.com/ar/es/product/" + p[0];
+  const isKit = (p) => p[6] ? p[6].kit : p[5] >= 500;
   let dialog, selected = null, filter = "all", query = "", listScroll = 0;
   function profileCard() {
     return '<button type="button" class="v15-action nu-products-entry" style="--card:#f7edbf" data-nu-products="open">' + icon("bag") + '<strong>Productos</strong></button>';
@@ -43,6 +56,14 @@
         renderGrid();
       }
     });
+    dialog.addEventListener("change", e => {
+      if (!e.target.matches("[data-product-market]")) return;
+      setMarket(e.target.value);
+      try { localStorage.setItem("nu-products-market", market); } catch {}
+      filter = "all"; query = ""; listScroll = 0;
+      showList();
+      dialog.querySelector("[data-product-market]")?.focus({preventScroll:true});
+    });
     dialog.addEventListener("error", e => {
       if (e.target.tagName === "IMG") { e.target.hidden = true; e.target.parentElement.classList.add("nu-product-no-image"); }
     }, true);
@@ -65,6 +86,9 @@
   function showList(restore = false) {
     selected = null;
     dialog.innerHTML = '<div class="nu-products-page">' + header("Productos.", "close") +
+      '<label class="nu-products-market"><span>Mercado</span><select data-product-market aria-label="Seleccionar mercado">' +
+      marketOrder.filter(m => markets[m]).map(m => '<option value="' + m + '"' + (m === market ? ' selected' : '') + '>' + esc(markets[m].label + ' · ' + markets[m].currency) + '</option>').join("") +
+      '</select></label>' +
       '<label class="nu-products-search">' + icon("search") + '<input type="search" data-product-search placeholder="Buscar producto" aria-label="Buscar producto" value="' + esc(query) + '"></label>' +
       '<div class="nu-products-filters" aria-label="Filtrar productos">' +
       [["all","Todos"],["individual","Individuales"],["kits","Kits"]].map(([v,label]) =>
@@ -84,11 +108,12 @@
       '<div class="nu-product-back"><button type="button" class="nu-products-icon" data-product-action="list" aria-label="Volver a productos">' + icon("back") + '</button></div>' +
       '<div class="nu-product-detail-image"><img src="' + detailImage(p) + '" alt="' + esc(p[1]) + '"></div>' +
       '<section class="nu-product-info">' +
-      (isKit(p) ? '<span class="nu-product-points">' + p[5] + ' puntos</span>' : '') +
+      (isKit(p) && p[5] > 0 ? '<span class="nu-product-points">' + p[5] + ' puntos</span>' : '') +
       '<h1 class="nu-product-detail-title">' + esc(p[1]) + '</h1><p class="nu-product-description">' + esc(p[2]) + '</p>' +
-      '<section class="nu-product-prices" aria-label="Precios"><h2>Precios</h2>' +
+      '<section class="nu-product-prices" aria-label="Precios"><h2>Precios · ' + esc(markets[market]?.currency || "ARS") + '</h2>' +
       '<div><span>Precio público</span><strong>' + money(p[3]) + '</strong></div>' +
-      '<div class="nu-member-price"><span>Precio miembro</span><strong>' + money(p[4]) + '</strong></div></section>' +
+      '<div class="nu-member-price"><span>Precio miembro</span>' +
+      (p[4] == null ? '<small>Consultar en Nu Skin</small>' : '<strong>' + money(p[4]) + '</strong>') + '</div></section>' +
       '<div class="nu-product-actions">' +
       '<button type="button" class="nu-product-share" data-product-action="share" aria-label="Compartir producto" title="Compartir">' + icon("share") + '</button>' +
       '<a class="nu-product-source" href="' + source(p) + '" target="_blank" rel="noopener noreferrer">Ver producto en Nu Skin ' + icon("external") + '</a></div>' +
@@ -99,7 +124,9 @@
   async function share() {
     const p = catalog[selected];
     if (!p) return;
-    const text = p[1] + "\nPrecio público: " + money(p[3]) + " ARS\nPrecio miembro: " + money(p[4]) + " ARS\n" + source(p);
+    const currency = markets[market]?.currency || "ARS";
+    const text = p[1] + "\nPrecio público: " + money(p[3]) + " " + currency +
+      (p[4] == null ? "" : "\nPrecio miembro: " + money(p[4]) + " " + currency) + "\n" + source(p);
     const status = dialog.querySelector(".nu-product-share-status");
     try {
       if (navigator.share) { await navigator.share({title:p[1], text}); return; }
@@ -133,4 +160,5 @@
   });
   window.NuProducts = {profileCard};
 })();
+
 
