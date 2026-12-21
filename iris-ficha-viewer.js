@@ -122,8 +122,17 @@
     layer.setAttribute("aria-label", `Ficha técnica: ${doc.title}`);
 
     const toolbar = make("div", undefined, "iris-ficha-toolbar");
-    const close = make("button", "← Volver a Iris", "iris-ficha-close");
+    const close = make("button", undefined, "iris-ficha-close");
     close.type = "button";
+    close.setAttribute("aria-label", "Volver a Iris");
+    const backIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    backIcon.setAttribute("viewBox", "0 0 24 24");
+    backIcon.setAttribute("aria-hidden", "true");
+    backIcon.setAttribute("focusable", "false");
+    const backPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    backPath.setAttribute("d", "M19 12H5m7-7-7 7 7 7");
+    backIcon.append(backPath);
+    close.append(backIcon, make("span", "Volver a Iris"));
     close.onclick = closeViewer;
     const title = make("strong", doc.language && doc.language !== "es-AR" ? `${doc.title} · ${doc.languageLabel || doc.language}` : doc.title);
     const actions = make("div", undefined, "iris-ficha-actions");
