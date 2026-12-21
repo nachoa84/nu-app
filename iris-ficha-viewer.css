@@ -4,141 +4,142 @@
   z-index: 9999;
   display: flex;
   flex-direction: column;
-  background: #edf1f6;
-  color: #25334a;
-  font: 15px/1.4 system-ui, -apple-system, Segoe UI, sans-serif;
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: #f3f1ed;
+  color: #242220;
 }
-
+.iris-ficha-viewer, .iris-ficha-viewer * {
+  box-sizing: border-box;
+  font-family: "Poppins", system-ui, sans-serif !important;
+}
 .iris-ficha-viewer [hidden] { display: none !important; }
-.iris-ficha-viewer button, .iris-ficha-viewer a { font: inherit; }
-.iris-ficha-viewer button:focus-visible, .iris-ficha-viewer a:focus-visible {
-  outline: 3px solid #91b8ff;
-  outline-offset: 2px;
-}
-
-.iris-ficha-toolbar {
-  flex: none;
+.iris-ficha-viewer .iris-ficha-toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  background: #fff;
-  border-bottom: 1px solid #dae2ee;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding: 12px max(14px, env(safe-area-inset-right, 0px)) 12px max(14px, env(safe-area-inset-left, 0px));
+  background: #fbfaf7;
+  border-bottom: 1px solid #e1ded8;
 }
-
-.iris-ficha-toolbar strong {
-  flex: 1 1 100%;
-  order: -1;
-  font-size: 1rem;
+.iris-ficha-heading { flex: 1; min-width: 0; }
+.iris-ficha-heading small {
+  display: block;
+  color: #69645e;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.iris-ficha-heading strong {
+  display: block;
+  color: #242220;
+  font-size: clamp(14px, 3.7vw, 19px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.035em;
   overflow-wrap: anywhere;
 }
-
-.iris-ficha-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.iris-ficha-toolbar button, .iris-ficha-toolbar a, .iris-ficha-navigation button, .iris-ficha-fallback {
-  min-height: 44px;
+.iris-ficha-actions { display: flex; gap: 6px; flex: none; }
+.iris-ficha-viewer .iris-ficha-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #cbd8eb;
-  border-radius: 11px;
-  padding: 9px 12px;
-  background: #fff;
-  color: #235ec3;
-  font-weight: 650;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ddd8d0;
+  border-radius: 50%;
+  background: #f2efe9;
+  color: #292724;
   text-decoration: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.iris-ficha-toolbar .iris-ficha-close { background: #2769d8; color: #fff; border-color: #2769d8; }
-.iris-ficha-navigation button:disabled { opacity: .4; cursor: default; }
-
+.iris-ficha-viewer .iris-ficha-close {
+  background: #252321;
+  color: #fff;
+  border-color: #252321;
+}
+.iris-ficha-icon svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.iris-ficha-icon:active { transform: scale(.94); }
+.iris-ficha-viewer :is(button, a, .iris-ficha-pages):focus-visible {
+  outline: 2px solid #796749;
+  outline-offset: 2px;
+}
 .iris-ficha-pages {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 16px;
-  overscroll-behavior: contain;
+  gap: 14px;
+  padding: 14px max(12px, env(safe-area-inset-right, 0px)) 20px max(12px, env(safe-area-inset-left, 0px));
 }
-.iris-ficha-canvas { display: block; max-width: 100%; height: auto; background: #fff; box-shadow: 0 2px 12px #25334a21; }
-.iris-ficha-status { margin: 14px 0; text-align: center; color: #54657e; }
-.iris-ficha-status:empty { display: none; }
-.iris-ficha-navigation {
-  flex: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 16px;
+.iris-ficha-page {
+  position: relative;
+  width: min(100%, 900px);
+  flex: 0 0 auto;
+  overflow: hidden;
   background: #fff;
-  border-top: 1px solid #dae2ee;
+  box-shadow: 0 2px 12px #29231c15;
 }
-.iris-ficha-fallback { align-self: center; margin: 8px 12px; }
-
+.iris-ficha-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.iris-ficha-page-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #69645e;
+  font-size: 13px;
+}
+.iris-ficha-status, .iris-ficha-fallback {
+  color: #49443d;
+  font-size: 14px;
+  text-align: center;
+}
+.iris-ficha-fallback { padding: 10px 16px; }
+.iris-ficha-notice:not(:empty) {
+  position: absolute;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  align-self: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #252321;
+  color: white;
+  font-size: 13px;
+}
+@media (max-width: 360px) {
+  .iris-ficha-viewer .iris-ficha-toolbar { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .iris-ficha-actions { gap: 4px; }
+  .iris-ficha-viewer .iris-ficha-icon { width: 40px; height: 40px; flex-basis: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iris-ficha-icon:active { transform: none; }
+}
 #view-bot .bot-ficha-folder { width: 100%; }
 #view-bot .bot-ficha-folder > summary { list-style: none; cursor: pointer; }
 #view-bot .bot-ficha-folder > summary::-webkit-details-marker { display: none; }
 #view-bot .bot-ficha-folder[open] > summary .bot-resource-arrow { transform: rotate(180deg); }
 #view-bot .bot-ficha-folder-items { display: grid; gap: 8px; padding: 10px 0 2px 12px; }
 #view-bot .bot-ficha-folder-items .bot-resource-card { width: 100%; }
-
-/* Keep the return control visible while the PDF pages scroll. */
-.iris-ficha-viewer .iris-ficha-toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px 12px;
-  flex: 0 0 auto;
-  padding: 10px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
-  position: relative;
-  z-index: 1;
-}
-.iris-ficha-viewer .iris-ficha-toolbar .iris-ficha-close {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  border-radius: 999px;
-  padding: 8px 16px;
-  background: #172e50;
-  color: #fff;
-  border: 1px solid #172e50;
-  font-weight: 700;
-  cursor: pointer;
-}
-.iris-ficha-close svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex: none;
-}
-.iris-ficha-viewer .iris-ficha-toolbar strong {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  order: 0;
-  min-width: 0;
-}
-.iris-ficha-viewer .iris-ficha-actions {
-  grid-column: 2;
-  grid-row: 1;
-  justify-content: flex-end;
-}
-@media (max-width: 480px) {
-  .iris-ficha-viewer .iris-ficha-toolbar { grid-template-columns: minmax(0, 1fr); }
-  .iris-ficha-viewer .iris-ficha-actions {
-    grid-column: 1;
-    grid-row: 3;
-    justify-content: flex-start;
-  }
-}
