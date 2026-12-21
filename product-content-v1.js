@@ -361,6 +361,18 @@
       onProgress: () => { setActiveRoutineV92(id); activateMainView("rutina"); }
     });
   }, true);
+  // Open archived PDFs inside Nu App so the back gesture can return to the product.
+  document.addEventListener("click", event => {
+    const link = event.target.closest?.(".npc-doc-actions a:not([download])");
+    if (!link || !window.IrisFichaViewer || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || !url.pathname.startsWith("/assets/iris/fichas-tecnicas/")) return;
+    const title = link.closest(".npc-doc")?.querySelector("strong")?.textContent || "Ficha técnica";
+    event.preventDefault();
+    window.IrisFichaViewer.open({ title, url: url.pathname });
+  });
+
   document.addEventListener("click", async event => {
     const button = event.target.closest("#nuProductContent [data-npc]");
     if (!button) return;
