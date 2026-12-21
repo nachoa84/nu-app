@@ -1595,17 +1595,9 @@ function getDueFocoEventsV1(
   const dateKey = localNow.toFormat("yyyy-LL-dd");
   return [
     {
-      kind: "midday",
-      time: "13:00",
-      title: "Hoy en vivo",
-      body: "Te esperamos hoy a las 19hs Arg",
-      url: FOCO_YOUTUBE_URL_V1,
-      tag: `foco_midday_${dateKey}`
-    },
-    {
       kind: "live",
-      time: "18:58",
-      title: "🔴 Foco en vivo comienza en 2 minutos",
+      time: "18:55",
+      title: "🔴 Foco en vivo comienza en 5 minutos",
       body: "Entrá a Tu Vida en Foco y miralo en vivo.",
       url: "/?focoEvent=live",
       tag: `foco_live_${dateKey}`,
@@ -2467,7 +2459,7 @@ async function runSchedulerCycle() {
     // rezagado mientras los demás reclaman todos los trabajos pendientes.
     const [maintenance, notifications, foco] = await Promise.all([
       runLeaderMaintenanceV116(deadline),
-      pushConfigured && Date.now() < deadline
+      false
         ? processUnifiedRoutineNotificationJobsV109(deadline)
         : Promise.resolve(emptyNotifications),
       pushConfigured && Date.now() < deadline
@@ -2508,7 +2500,25 @@ async function runSchedulerCycle() {
   }
 }
 
+const { createContentCalendar } = require("./content-calendar-v1");
+const contentCalendar = createContentCalendar({
+  pool, withTransaction, webpush, isPushConfigured: () => pushConfigured
+});
+app.post("/api/content-calendar/open", contentCalendar.open);
+app.post("/api/content-calendar/notice-opened", contentCalendar.opened);
+app.post("/api/cron/content-announcement", (req, res, next) => {
+  try { assertCronSecret(req); contentCalendar.scheduleAnnouncement(req, res, next); }
+  catch (error) { next(error); }
+});
+
 function startScheduler() {
+  if (pool) {
+    setTimeout(() => contentCalendar.run(), 3000);
+    setInterval(() => contentCalendar.run(), SCHEDULER_INTERVAL_MS);
+    if (!LEGACY_SCHEDULER_ENABLED) {
+      setInterval(() => processFocoNotificationsV1().catch(console.error), SCHEDULER_INTERVAL_MS);
+    }
+  }
   // Los avisos de inicio también funcionan con el scheduler legacy apagado.
   // El cron autenticado puede despertar el proceso cuando la instancia duerme.
   if (pool && pushConfigured) {
@@ -4509,6 +4519,8 @@ app.post(
   async (req, res, next) => {
     try {
       assertCronSecret(req);
+      await contentCalendar.run();
+      if (!LEGACY_SCHEDULER_ENABLED) await processFocoNotificationsV1();
       await journeyReminders.run();
       await runSchedulerCycle();
       res.json({ ok: true });
@@ -5323,3 +5335,4 @@ async function start() {
 }
 
 start();
+

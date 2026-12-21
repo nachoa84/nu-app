@@ -4,6 +4,7 @@ const path = require("node:path");
 
 const INTERNAL_ROOT_FILES = new Set([
   "/server.js",
+  "/content-calendar-v1.js",
   "/release-entrypoint.js",
   "/review-mode.js",
   "/package.json",
@@ -208,8 +209,7 @@ async function boot() {
   const express = require("express");
   installStaticReleaseGuard(express);
 
-  const { installMainQStashRollout } = require("./qstash-main-rollout-v1");
-  installMainQStashRollout(process.env);
+  // El calendario utiliza el servidor y el cron autenticado. QStash queda desactivado.
 
   require("./server");
 
@@ -241,3 +241,4 @@ module.exports = {
   trueFlag,
   waitForHealthyBackend
 };
+

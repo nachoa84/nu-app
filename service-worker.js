@@ -1,22 +1,23 @@
-importScripts("./notification-visual-v1.js?v=5");
-const CACHE="nuapp-v239-pexels";
+importScripts("./notification-visual-v1.js?v=6");
+const CACHE="nuapp-v240-content-calendar";
 
 const CORE=[
+  "./content-calendar-client-v1.js?v=1",
   "./mindset-daily-v1.js?v=2",
   "./mindset-daily-v1.css?v=2",
-  "./product-content-v1.js?v=8-original-artwork",
+  "./product-content-v1.js?v=10-content-calendar",
   "./product-content-v1.css?v=6-original-artwork",
-  "./notification-visual-v1.js?v=5",
+  "./notification-visual-v1.js?v=6",
   "./notification-entry-v1.js?v=3",
   "./notification-entry-v1.css?v=1",
   "./assets/notifications/badge-v1.png?v=logo-v1",
   "./assets/notifications/call-v1.png",
   "./estrategia-europa.css?v=routine-replay-1",
   "./biblioteca-internacional-data.js?v=lumi-boost-1",
-  "./biblioteca-internacional-iris.js?v=media-collections-2",
+  "./biblioteca-internacional-iris.js?v=content-calendar-1",
   "./product-routine-config.js?v=5",
   "./supplements-content.js?v=7",
-  "./supplements-view.js?v=products-only-1",
+  "./supplements-view.js?v=content-calendar-1",
   "./supplements.css?v=9",
   "./assets/supplements/covers/colageno-10.png",
   "./assets/supplements/covers/lifepak-5.png",
@@ -78,19 +79,19 @@ const CORE=[
   "./assets/catalogos/catalogo-europa-02-2026.pdf",
   "./bot-sales-training-v102.js?v=102b-no-duplicate",
   "./favorites.js?v=supplements-favorites-2",
-  "./notifications.js?v=143-single-sw",
+  "./notifications.js?v=144-content-calendar",
   "./notifications-redesign-v2.js?v=143-no-legacy-css",
   "./foco-live.js?v=3",
   "./home-view.js?v=routine-replay-1",
-  "./daily-view.js?v=routine-replay-1",
+  "./daily-view.js?v=content-calendar-1",
   "./routine-content-quality-v2.js?v=supplements-polish-1",
   "./routine-ui-polish-v1.js?v=supplements-polish-1",
-  "./progress-view.js?v=routine-replay-1",
+  "./progress-view.js?v=content-calendar-1",
   "./media-preview.js?v=product-controls-1",
   "./app.js?v=product-ui-fixes-1",
   "./routine-progress-sync-v1.js?v=1-durable-progress-sync",
   "./backend-client.js?v=profile-local-photo-v1",
-  "./push-client.js?v=61b-progress-canonical",
+  "./push-client.js?v=62-content-calendar",
   "./onboarding.js?v=logo-v1",
   "./onboarding.css?v=editorial-photo-v7",
   "./guide.css?v=119a-completion-lock",
@@ -588,3 +589,4 @@ self.addEventListener(
     );
   }
 );
+

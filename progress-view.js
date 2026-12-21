@@ -70,7 +70,7 @@ function renderDays() {
       </span>
       <span class="app-today-arrow" aria-hidden="true">${ICONS.arrow}</span>
     </button>
-    ${isSupplement ? "" : `<div class="app-checkin-area">
+    ${true ? "" : `<div class="app-checkin-area">
       <button type="button" class="app-checkin-btn${currentComplete ? " is-done" : ""}" ${currentComplete ? "disabled" : ""}>
         <span class="app-checkin-icon" aria-hidden="true">${currentComplete ? ICONS.checkCircleFilled : ICONS.check}</span>
         <span>${currentComplete ? "Hecho hoy" : "Hoy lo hice"}</span>
@@ -175,3 +175,4 @@ function renderDays() {
   grid.append(progressCard, todayCard, ...weekCards);
   ensureDemoControls();
 }
+

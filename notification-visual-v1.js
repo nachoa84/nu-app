@@ -25,7 +25,10 @@ function safeCallUrl(value){
 }
 
 function notificationDestination(data={}){
-  const kind=notificationKind(data),raw=String(data.url||"");
+  const raw=String(data.url||"");
+  // La ruta contiene sólo identificador, día y recibo de apertura.
+  if (/^\/#nu-content=%7B/i.test(raw) && raw.length<1000) return raw;
+  const kind=notificationKind(data);
   if(kind==="routine")return "/#nu-notice=content";
   if(kind==="journey")return "/#nu-notice=journey";
   if(kind==="update"&&data.kind!=="update"&&raw&&raw!=="/"&&/^\/(?!\/|\\)/.test(raw)&&!raw.includes("\\")&&!/[\r\n]/.test(raw))return raw;
@@ -50,3 +53,4 @@ function readNotificationHash(hash){
 const api={notificationKind,notificationVisual,safeCallUrl,notificationDestination,readNotificationHash};
 if(typeof module==="object"&&module.exports)module.exports=api;
 else{globalThis.nuNotificationVisual=notificationVisual;globalThis.NuNotification=api;}
+

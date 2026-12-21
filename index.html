@@ -234,12 +234,12 @@
     <section class="notification-settings-sheet" role="dialog" aria-modal="true" aria-labelledby="notificationSettingsTitle">
       <div class="notification-settings-grabber" aria-hidden="true"></div>
       <header class="notification-settings-header"><h2 id="notificationSettingsTitle">Notificaciones</h2><button id="notificationSettingsClose" class="notification-settings-close" type="button" aria-label="Cerrar"></button></header>
-      <p class="notification-settings-intro">Elegí cuándo querés recibir tu recordatorio diario.</p>
+      <p class="notification-settings-intro">Administrá los avisos de Nu App.</p>
       <div class="notification-settings-list">
-        <div class="notification-settings-row"><div class="notification-settings-copy"><strong>Recordatorio diario</strong><span>Recibí un aviso para continuar tu rutina.</span></div><button id="notificationEnableBtn" class="notification-enable-btn" type="button">Activar</button></div>
+        <div class="notification-settings-row"><div class="notification-settings-copy"><strong>Recordatorio diario</strong><span>Recibí el contenido del día para publicar.</span></div><button id="notificationEnableBtn" class="notification-enable-btn" type="button">Activar</button></div>
         <div class="notification-settings-row"><div class="notification-settings-copy"><strong>Horario</strong><span>Hora local de tu dispositivo.</span></div><span id="notificationTimeValue" class="notification-time-value">07:00</span></div>
       </div>
-      <button id="notificationChangeTimeBtn" class="notification-change-time-btn" type="button"><span>Cambiar horario</span><span class="notification-change-time-chevron" aria-hidden="true">›</span></button>
+      <button id="notificationChangeTimeBtn" hidden style="display:none" class="notification-change-time-btn" type="button"><span>Cambiar horario</span><span class="notification-change-time-chevron" aria-hidden="true">›</span></button>
       <div id="notificationTimeEditor" class="notification-time-editor" hidden>
         <div class="notification-time-picker" role="group" aria-label="Elegir nuevo horario">
           <div class="notification-time-picker-labels" aria-hidden="true"><span>Hora</span><span>Minutos</span></div>
@@ -278,7 +278,7 @@
   <script src="supplements-content.js?v=7"></script>
   <script src="routine-progress-sync-v1.js?v=1-durable-progress-sync"></script>
   <script src="backend-client.js?v=profile-local-photo-v1"></script>
-  <script src="push-client.js?v=61b-progress-canonical"></script>
+  <script src="push-client.js?v=62-content-calendar"></script>
   <script src="bot-content.js?v=fichas-in-iris-7-plan"></script>
   <script src="iris-ficha-viewer.js?v=3-continuous"></script>
   <script src="routine-video-posters.generated.js?v=poster-manifest-v1"></script>
@@ -293,20 +293,20 @@
   <script src="bot.js?v=155-fichas-explicitas"></script>
   <script src="bot-shortcuts-v95.js?v=europe-home-1"></script>
   <script src="biblioteca-internacional-data.js?v=lumi-boost-1"></script>
-  <script src="biblioteca-internacional-iris.js?v=media-collections-2"></script>
+  <script src="biblioteca-internacional-iris.js?v=content-calendar-1"></script>
   <script src="bot-sales-training-v102.js?v=102b-no-duplicate"></script>
   <script src="favorites.js?v=supplements-favorites-2"></script>
-  <script src="notifications.js?v=143-single-sw"></script>
+  <script src="notifications.js?v=144-content-calendar"></script>
   <script src="notifications-redesign-v2.js?v=143-no-legacy-css"></script>
   <script src="foco-live.js?v=3"></script>
   <script src="home-view.js?v=routine-replay-1"></script>
-  <script src="daily-view.js?v=routine-replay-1"></script>
+  <script src="daily-view.js?v=content-calendar-1"></script>
   <script src="routine-content-quality-v2.js?v=supplements-polish-1"></script>
   <script src="routine-ui-polish-v1.js?v=supplements-polish-1"></script>
-  <script src="progress-view.js?v=routine-replay-1"></script>
+  <script src="progress-view.js?v=content-calendar-1"></script>
   <script src="guide-content.js?v=61c-guide-prototype"></script>
   <script src="guide-view.js?v=119a-completion-lock"></script>
-  <script src="supplements-view.js?v=products-only-1"></script>
+  <script src="supplements-view.js?v=content-calendar-1"></script>
   <script src="/api/review-mode.js"></script>
   <script src="app.js?v=product-ui-fixes-1"></script>
   <script src="media-preview.js?v=product-controls-1"></script>
@@ -316,10 +316,12 @@
   <script src="nu-trip-player-v1.js?v=1"></script>
   <script src="dream-pexels-picker-v1.js?v=1"></script>
   <script src="nu-editorial-v15.js?v=48-pexels"></script>
-  <script src="notification-visual-v1.js?v=5"></script>
+  <script src="notification-visual-v1.js?v=6"></script>
   <script src="notification-entry-v1.js?v=3"></script>
-  <script src="product-content-v1.js?v=9-in-app-pdf"></script>
+  <script src="content-calendar-client-v1.js?v=1"></script>
+  <script src="product-content-v1.js?v=10-content-calendar"></script>
   <script src="mindset-daily-v1.js?v=2"></script>
   <script src="navigation-back-gesture-v1.js?v=2-pdf"></script>
 </body>
 </html>
+

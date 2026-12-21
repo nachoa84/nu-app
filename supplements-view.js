@@ -16,21 +16,13 @@ function renderSupplements() {
       card.querySelector(".home-routine-heading h2").textContent = "Colágeno · 10 días";
     }
     card.querySelector(".home-routine-continue").setAttribute("aria-label", "Explorar contenido de " + config.title);
-    const state = getRoutineCardStateV92b(config);
-    const replay = window.NuRoutineReplayV1?.state(config.id);
-    let completed = 0;
-    if (replay) completed = replay.completedDays.length;
-    else for (let day = 1; day <= config.totalDays; day++) {
-      if (localStorage.getItem(window.NuProductStorage.completeKey(config.id, day)) === "1") completed++;
-    }
-    const percent = Math.round(completed / config.totalDays * 100);
-    card.querySelector(".home-routine-day").textContent = replay
-      ? `Día ${replay.currentDay} de ${config.totalDays}`
-      : `${completed} de ${config.totalDays} días completados`;
+    const state = window.NuContentCalendar?.cached(config.id);
+    const percent = state ? Math.round(state.day / config.totalDays * 100) : 0;
+    card.querySelector(".home-routine-day").textContent = state
+      ? `Día ${state.day} de ${config.totalDays}` : `${config.totalDays} días de contenido`;
     card.querySelector(".home-routine-percent").textContent = `${percent}%`;
     card.querySelector(".home-routine-progress span").style.width = `${percent}%`;
-    card.querySelector(".home-routine-continue span").textContent = !replay && completed === config.totalDays
-      ? "Ver programa completado" : `Ver día ${replay?.currentDay || Math.min(Number(state.currentDay || 1), config.totalDays)}`;
+    card.querySelector(".home-routine-continue span").textContent = "Explorar contenido";
     cards.appendChild(card);
   });
   products.appendChild(cards);
@@ -134,3 +126,4 @@ function createSupplementCompletion() {
 window.addEventListener("product-routines-state-updated", () => {
   if (document.body.dataset.activeView === "suplementos") renderSupplements();
 });
+

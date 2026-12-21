@@ -1,5 +1,5 @@
 (() => {
-  const PUSH_NOTIFICATIONS_ENABLED = false;
+  const PUSH_NOTIFICATIONS_ENABLED = true;
   const CARD_ID =
     "pushNotificationCard";
 
@@ -419,7 +419,7 @@
             </strong>
 
             <span>
-              Para recibir avisos, primero agregá Rutina 30 Días a tu pantalla de inicio.
+              Para recibir avisos, primero agregá Nu App a tu pantalla de inicio.
             </span>
 
             <div
@@ -437,7 +437,7 @@
               </strong>
               <div>1. Tocá el botón Compartir del navegador.</div>
               <div>2. Elegí “Agregar a pantalla de inicio”.</div>
-              <div>3. Abrí Rutina 30 Días desde el nuevo ícono.</div>
+              <div>3. Abrí Nu App desde el nuevo ícono.</div>
               <div>4. Volvé a esta sección y tocá “Activar”.</div>
             </div>
 
@@ -725,3 +725,4 @@
     syncExistingSubscriptionToBackend
   };
 })();
+

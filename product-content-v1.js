@@ -195,19 +195,36 @@
     it: {publish:"Da pubblicare", day:"Giorno", of:"di", content:"Contenuti per giorno", previous:"Giorno precedente", next:"Giorno successivo", all:"Tutti i giorni", material:"Materiale", materials:"materiali", image:"Immagine", video:"Video", loading:"Caricamento…", empty:"Nessun materiale disponibile per questo giorno.", retry:"Riprova", complete:"Segna il giorno come completato"},
     pt: {publish:"Para publicar", day:"Dia", of:"de", content:"Conteúdo por dia", previous:"Dia anterior", next:"Dia seguinte", all:"Todos os dias", material:"Material", materials:"materiais", image:"Imagem", video:"Vídeo", loading:"Carregando materiais…", empty:"Não há materiais disponíveis para este dia.", retry:"Tentar novamente", complete:"Marcar dia como concluído"}
   };
+  function calendarId() { return collection?.contentId || productId; }
+  function allowedDay(n, total) {
+    return window.NuContentCalendar ? window.NuContentCalendar.allowed(calendarId(), n, total) : n === 1;
+  }
+  function loadCalendar(id, initialDay, preserveDay = false) {
+    const currentCollection = collection;
+    const currentProduct = productId;
+    const currentSection = section;
+    window.NuContentCalendar?.open(id).then(state => {
+      if (!state || collection !== currentCollection || productId !== currentProduct || section !== currentSection) return;
+      if (!preserveDay && day === initialDay) day = state.day;
+      render();
+    }).catch(console.warn);
+  }
   function dayPicker(total, lang = "es") {
     const l = collectionLabels[lang] || collectionLabels.es;
     const dayButton = n => '<button type="button" class="npc-day" data-npc="day:' + n +
-      '" aria-label="' + l.day + ' ' + n + '" aria-pressed="' + (day === n) + '">' + n + '</button>';
+      '" aria-label="' + l.day + ' ' + n + '" aria-pressed="' + (day === n) + '"' + (allowedDay(n,total) ? "" : " disabled") + '>' + n + '</button>';
     const stepButton = (n, label, glyph, disabled) =>
       '<button type="button" class="npc-day-step" data-npc="step:' + n + '" aria-label="' + label +
       '" title="' + label + '"' + (disabled ? " disabled" : "") + '>' + icon(glyph) + '</button>';
+    const state=window.NuContentCalendar?.cached(calendarId());
+    const percent=state ? (state.allAvailable ? 100 : Math.round(state.day / total * 100)) : 0;
     return '<section class="npc-day-picker" aria-label="Elegir día">' +
       '<div class="npc-day-head"><div><small>' + l.content + '</small><strong>' + l.day + ' ' + day + ' ' + l.of + ' ' + total + '</strong></div>' +
       '<div class="npc-day-tools">' + stepButton(-1, l.previous, "previous", day <= 1) +
-      stepButton(1, l.next, "next", day >= total) +
+      stepButton(1, l.next, "next", day >= total || !allowedDay(day+1,total)) +
       '<button type="button" class="npc-calendar" data-npc="all-days" aria-label="' + l.all + '" title="' + l.all + '" aria-expanded="' +
       allDays + '">' + icon("calendar") + '</button></div></div>' +
+      '<div class="npc-calendar-track" role="progressbar" aria-label="Progreso del calendario" aria-valuenow="' + percent + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + percent + '%"></span></div>' +
       (allDays ? '<div class="npc-all-days">' + Array.from({length:total}, (_, i) => dayButton(i + 1)).join("") + '</div>' :
         '<div class="npc-days">' + dayWindow(day, total).map(dayButton).join("") + '</div>') + '</section>';
   }
@@ -231,7 +248,7 @@
         sections.map(([id, label, sub, glyph], i) => '<button type="button" class="npc-tile npc-tone-' + (i % 4) +
           '" data-npc="section:' + id + '"><span class="npc-symbol">' + icon(glyph) + '</span><span class="npc-tile-copy"><strong>' +
           label + '</strong><small>' + sub + '</small></span><span class="npc-arrow">' + icon("arrow") + '</span></button>').join("") + '</div>';
-      el.insertAdjacentHTML("beforeend", '<button class="npc-legacy" type="button" data-npc="progress">Ver progreso anterior ' + '<span class="npc-round-icon">' + icon("arrow") + '</span></button>');
+
       return;
     }
     const current = sections.find(s => s[0] === section);
@@ -279,6 +296,7 @@
     const initial = Number(config.initialDay || 1);
     day = Math.max(1, Math.min(config.totalDays, Number.isFinite(initial) ? Math.floor(initial) : 1));
     activateMainView("product-content"); render(); scrollTop();
+    if (config.contentId) loadCalendar(config.contentId, day, config.preserveDay === true);
   }
   function renderCollection() {
     const el = rootEl(), c = collection;
@@ -297,12 +315,27 @@
         (m.mediaType === "video" ? '<span class="npc-play">' + icon("play") + '</span>' : '') +
         '<small>' + l.material + ' ' + (i + 1) + ' · ' + (m.mediaType === "video" ? l.video : l.image) + '</small></button>';
     }).join("") + '</div>';
-    if (c.canComplete?.(day)) body += '<button class="npc-legacy" type="button" data-npc="collection-complete">' + l.complete + ' <span class="npc-round-icon">' + icon("check") + '</span></button>';
-    if (c.onProgress) body += '<button class="npc-legacy" type="button" data-npc="collection-progress">Ver rutina y progreso <span class="npc-round-icon">' + icon("arrow") + '</span></button>';
     body += '<p class="npc-status" role="status" id="npcCollectionStatus"></p>';
     el.innerHTML = header(l.publish, c.name) + body;
   }
-  window.NuProductContent = {openCollection, refreshCollection: () => { if (collection) renderCollection(); }};
+  window.NuProductContent = {
+    openCollection,
+    openContent(id, requestedDay) {
+      if (products[id]) {
+        openProduct(id); section = "publish"; day = requestedDay; allDays = false; render(); scrollTop(); return true;
+      }
+      if (id.startsWith("lumispa-boost/") || id.includes("/")) {
+        return window.NuInternationalContent?.open(id, requestedDay) || false;
+      }
+      const config = typeof ROUTINE_CATALOG !== "undefined" && ROUTINE_CATALOG[id];
+      if (!config || config.category !== "supplements") return false;
+      openCollection({contentId:id, preserveDay:true, name:config.title, totalDays:config.totalDays, initialDay:requestedDay,
+        getItems:n => (getRoutineDays(id)[n]?.blocks || []).filter(b => b.type === "media" && b.src),
+        onBack:() => activateMainView("suplementos")});
+      return true;
+    },
+    refreshCollection: () => { if (collection) renderCollection(); }
+  };
   function scrollTop() { window.scrollTo({top:0, behavior:"auto"}); }
   function openProduct(id) {
     if (!products[id]) return;
@@ -355,10 +388,10 @@
     setActiveRoutineV92(id);
     const state = window.NuRoutineReplayV1?.state(id);
     openCollection({
-      name: config.title, totalDays: config.totalDays, initialDay: state?.currentDay || getRoutineState().currentDay || 1,
+      contentId:id, name: config.title, totalDays: config.totalDays, initialDay: window.NuContentCalendar?.cached(id)?.day || 1,
       getItems: n => (getRoutineDays(id)[n]?.blocks || []).filter(b => b.type === "media" && b.src),
       onBack: () => activateMainView("suplementos"),
-      onProgress: () => { setActiveRoutineV92(id); activateMainView("rutina"); }
+
     });
   }, true);
   // Open archived PDFs inside Nu App so the back gesture can return to the product.
@@ -398,14 +431,20 @@
     } else if (action === "progress") {
       setActiveRoutineV92(productId); activateMainView("rutina");
     } else if (action === "section") {
-      section = value; day = 1; allDays = false; render(); scrollTop();
+      section = value; day = 1; allDays = false;
+      if (value === "publish") {
+        day = window.NuContentCalendar?.cached(productId)?.day || 1;
+        loadCalendar(productId, day);
+      }
+      render(); scrollTop();
     } else if (action === "all-days") {
       allDays = !allDays; render();
       rootEl().querySelector('[data-npc="all-days"]')?.focus({preventScroll:true});
     } else if (action === "day" || action === "step") {
       const total = collection ? collection.totalDays : countDays();
       const next = action === "day" ? Number(value) : day + Number(value);
-      day = Math.max(1, Math.min(collection ? collection.totalDays : total, next)); allDays = false;
+      if (!allowedDay(next, total)) return;
+      day = next; allDays = false;
       collection?.onDayChange?.(day); render();
       rootEl().querySelector('[data-npc="day:' + day + '"]')?.focus({preventScroll:true});
     } else if (action === "media") {
@@ -434,4 +473,5 @@
     else if (event.detail.view !== "product-content" && collection) { collection = null; section = ""; }
   });
 })(typeof globalThis !== "undefined" ? globalThis : this);
+
 

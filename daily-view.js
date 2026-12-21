@@ -350,6 +350,7 @@ function openRoutinePdfPreview(block, trigger) {
 }
 
 function createBlock(block) {
+  if (block.type === "complete") return document.createDocumentFragment();
   if (block.type === "complete" && getActiveRoutineConfig().category === "supplements") {
     return createSupplementCompletion();
   }
@@ -1293,3 +1294,4 @@ function selectDay(day, showImmediately = false) {
     openNativeDayView({ markOpened: true });
   }
 }
+

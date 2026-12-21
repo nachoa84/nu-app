@@ -468,3 +468,46 @@ CREATE TABLE IF NOT EXISTS journey_reminder_deliveries (
 CREATE INDEX IF NOT EXISTS idx_journey_deliveries_due
   ON journey_reminder_deliveries(next_attempt_at)
   WHERE status IN ('pending','retryable','processing');
+
+
+-- Calendario de contenido. Los registros anteriores se conservan.
+CREATE TABLE IF NOT EXISTS content_calendar (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  content_id TEXT NOT NULL,
+  start_date DATE NOT NULL,
+  PRIMARY KEY (user_id, content_id)
+);
+CREATE TABLE IF NOT EXISTS content_notice_jobs (
+  id UUID PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  content_id TEXT NOT NULL,
+  local_date DATE NOT NULL,
+  day INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  opened_at TIMESTAMPTZ,
+  UNIQUE(user_id, content_id, local_date)
+);
+CREATE TABLE IF NOT EXISTS content_notice_deliveries (
+  job_id UUID NOT NULL REFERENCES content_notice_jobs(id) ON DELETE CASCADE,
+  subscription_id BIGINT NOT NULL REFERENCES push_subscriptions(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'pending',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (job_id, subscription_id)
+);
+CREATE INDEX IF NOT EXISTS idx_content_notice_pending
+  ON content_notice_deliveries(next_attempt_at) WHERE status IN ('pending','retry','processing');
+ALTER TABLE content_notice_jobs ADD COLUMN IF NOT EXISTS payload JSONB;
+CREATE TABLE IF NOT EXISTS content_announcements (
+  id UUID PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('call','update')),
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  call_url TEXT,
+  scheduled_at TIMESTAMPTZ NOT NULL,
+  starts_at TIMESTAMPTZ NOT NULL,
+  processed_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_content_announcements_due
+  ON content_announcements(scheduled_at) WHERE processed_at IS NULL;

@@ -37,16 +37,15 @@
     try { return Math.max(1,Math.min(5,Number(localStorage.getItem(lumiBoostDayKey))||1)); }
     catch { return 1; }
   }
-  function syncLumiBoostProgress(day,save=false){
+  function syncLumiBoostProgress() {
     const card=document.getElementById("lumiBoostHomeEntry");
-    if(!card)return;
-    const replay=window.NuRoutineReplayV1?.state("lumispa-boost/ar");
-    const current=replay?.currentDay || (save?Math.max(lumiBoostSavedDay(),day):lumiBoostSavedDay());
-    if(save&&!replay){try{localStorage.setItem(lumiBoostDayKey,String(current));}catch{}}
+    if (!card) return;
+    const current=window.NuContentCalendar?.cached("lumispa-boost/ar")?.day || 1;
     card.querySelector(".home-routine-day").textContent=`Día ${current} de 5`;
     card.querySelector(".home-routine-percent").textContent=`${current*20}%`;
     card.querySelector(".home-routine-progress span").style.width=`${current*20}%`;
   }
+  window.addEventListener("nu-content-calendar-updated",()=>syncLumiBoostProgress());
   const title=id=>id==="lumispa-boost/ar"?"LumiSpa + Boost":id==="collagen/pt"?"Collagen+ · Portugal":id==="lumispa-collagen/es"?"LumiSpa + Colágeno · España":id==="collagen/es"?"Collagen+ · España":id==="collagen/it"?"Collagen+ · Italia":"Lumi · Italia";
   const isItalian=id=>id.endsWith("/it");
   const isPortuguese=id=>id.endsWith("/pt");
@@ -141,12 +140,17 @@
       card(list,id,name,()=>showDays(id));
     }
   }
-  function showDays(id){
+  const contentIds = new Set([...groups.flatMap(g=>g.items.map(item=>item[0])), "lumispa-boost/ar"]);
+  window.NuInternationalContent = {open(id, day) {
+    if (!contentIds.has(id)) return false;
+    showDays(id, day); return true;
+  }};
+  function showDays(id, requestedDay){
     if(window.NuProductContent){
       const replayId=id, replay=()=>window.NuRoutineReplayV1?.state(replayId);
       window.NuProductContent.openCollection({
-        name:title(id), totalDays:duration(id), lang:locale(id),
-        initialDay:replay()?.currentDay || (id==="lumispa-boost/ar"?lumiBoostSavedDay():1),
+        contentId:id, preserveDay:!!requestedDay, name:title(id), totalDays:duration(id), lang:locale(id),
+        initialDay:requestedDay || window.NuContentCalendar?.cached(id)?.day || 1,
         getItems:day=>{
           if(window.NuInternationalLibraryStatus==="loading")return null;
           return entries(id,day).filter(isValid).map(file=>({
@@ -160,9 +164,8 @@
           const files=entries(id,day), file=files.filter(isValid)[index];
           if(file)showCanonicalGallery(id,day,files.indexOf(file));
         },
-        onDayChange:day=>{if(id==="lumispa-boost/ar")syncLumiBoostProgress(day,true);},
-        canComplete:day=>Number(replay()?.currentDay)===day,
-        onComplete:day=>window.NuRoutineReplayV1.complete(replayId,day),
+
+
         onBack:()=>{
           if(id==="lumispa-boost/ar")activateMainView("misrutinas");
           else{activateMainView("europa");showGroups();}
@@ -236,7 +239,7 @@
       row.append(thumb,copy,create("span","nu-il-chevron","›"));list.append(row);
     });
     const replay=window.NuRoutineReplayV1?.state(id);
-    if(replay&&day===Number(replay.currentDay)){
+    if(false && replay&&day===Number(replay.currentDay)){
       const done=button(ui(id,"Marcar día como hecho","Segna il giorno come completato"),async()=>{
         done.disabled=true;
         try{await window.NuRoutineReplayV1.complete(id,day);showDays(id);}
@@ -651,3 +654,4 @@
   `;
   document.head.append(style);
 })();
+

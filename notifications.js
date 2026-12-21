@@ -1,7 +1,7 @@
 // Rutina 30 Dias - modulo de notificaciones
 // Extraido sin reescribir la logica del Paso 11D estable.
 
-const PUSH_NOTIFICATIONS_ENABLED = false;
+const PUSH_NOTIFICATIONS_ENABLED = true;
 
 function getOrCreateNotificationUserId() {
   const profile = getRoutineProfile() || {};
@@ -374,7 +374,7 @@ async function renderNotificationSettings() {
   const timeValue = document.getElementById("notificationTimeValue");
   const schedule = getScheduleProfile();
 
-  if (timeValue) timeValue.textContent = schedule.notificationTime;
+  if (timeValue) timeValue.textContent = "07:00";
 
   if (!enable) return;
 
@@ -680,3 +680,4 @@ function setupNotificationSettings() {
     }
   });
 }
+
