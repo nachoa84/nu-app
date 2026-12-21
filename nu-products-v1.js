@@ -28,8 +28,8 @@
     return currency === "EUR" ? amount + " €" : (currency === "PEN" ? "S/ " : "$") + amount;
   };
   const normalize = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const image = (p) => p[6] ? "./assets/profile-products/markets/" + p[0] + ".webp" : "./assets/profile-products/" + p[0] + ".webp";
-  const detailImage = (p) => p[6] ? image(p) : "./assets/profile-products/detail/" + p[0] + ".webp";
+  const image = (p) => "./assets/profile-products/normalized-v2/" + p[0] + ".webp";
+  const detailImage = image;
   const source = (p) => p[6]?.url || "https://www.nuskin.com/ar/es/product/" + p[0];
   const isKit = (p) => p[6] ? p[6].kit : p[5] >= 500;
   let dialog, selected = null, filter = "all", query = "", listScroll = 0;
@@ -160,5 +160,6 @@
   });
   window.NuProducts = {profileCard};
 })();
+
 
 

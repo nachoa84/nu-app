@@ -153,3 +153,13 @@ body:has(.nu-products-dialog[open]) { overflow:hidden; }
   border-radius:24px; padding:8px 14px; cursor:pointer; max-width:70%;
 }
 .nu-product-prices small { color:#526171; font-size:14px; text-align:right; }
+
+
+/* Uniform product photography in the catalog and detail view. */
+.nu-product-image { background:transparent; }
+.nu-product-image img, .nu-product-detail-image img {
+  padding:0;
+  mix-blend-mode:multiply;
+  object-fit:contain;
+  object-position:center;
+}
