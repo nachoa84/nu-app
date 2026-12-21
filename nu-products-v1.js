@@ -1,0 +1,135 @@
+(() => {
+  "use strict";
+  const catalog = [["sunright-solar-screen","Sunright Solar Screen FPS 50+","Protección solar mineral de amplio espectro.",61770,49820,30],["kit-ritual-radiante-AR","Kit Ritual Radiante","Incluye limpiador AHA, suero de niacinamida y crema en gel HA & Vitamina A.",114260,96980,43],["nutricentials-in-balance-toner","Tónico In Balance","Tónico hidratante para aplicar después de la limpieza.",43760,37850,18],["niacinamide-serum","Suero de Niacinamida","Suero facial que ayuda a mejorar la apariencia del tono y los poros.",43840,37070,19],["aha-glycolic-cleanser","Limpiador AHA","Limpiador facial con ácido glicólico para exfoliación suave.",38530,32550,17],["crema-gel-ha-vitamina-a","Crema HA & Vitamina A","Crema en gel hidratante para el rostro.",38530,32550,17],["napca-hydrating-moisture-mist","NaPCA Moisture Mist","Bruma hidratante y refrescante.",30560,25710,11],["nutricentials-day-dream-protective-cream-spf-35","Day Dream SPF 35","Crema facial de día con protección solar SPF 35.",60050,48340,29],["ap-24-toothpaste","Pasta dental AP24","Pasta dental blanqueadora con flúor.",29990,25810,11],["ageloc-facial-kit-ar-AR","Kit ageLOC Facial","Incluye LumiSpa iO, Galvanic Spa y productos complementarios.",959630,899370,500],["ageloc-piel-radiante-kit-ar-AR","Kit ageLOC Piel Radiante","Kit de tecnologías y productos para el cuidado facial.",959630,899370,500],["kit-duo-rose-gold-ageloc","Kit Dúo iO Rose Gold","Combina LumiSpa iO Rose Gold y WellSpa iO con productos complementarios.",959630,899370,500],["kit-belleza-bienestar-ar","Kit Belleza & Bienestar","Incluye WellSpa iO, Galvanic Spa y productos complementarios.",959630,899370,500],["bienestar-prysm-io-kit-AR","Kit Bienestar Prysm iO","Incluye Prysm iO y productos de nutrición y cuidado de la piel.",1336160,1239190,500],["loi-kit-ar","Kit LOI","Kit con LumiSpa iO, Galvanic Spa, WellSpa iO, Boost y productos complementarios.",2001460,1807780,1000]];
+  const priceDate = "04/11/2026";
+  const icon = (name) => {
+    const paths = {
+      bag: "M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3",
+      back: "m14 5-7 7 7 7",
+      search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm5-1.5L21 21",
+      share: "M12 15V3m-5 5 5-5 5 5M5 13v7h14v-7",
+      close: "m6 6 12 12M18 6 6 18"
+    };
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[name] + '"/></svg>';
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const money = (n) => "$" + new Intl.NumberFormat("es-AR").format(n);
+  const normalize = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const image = (p) => "./assets/profile-products/" + p[0] + ".webp";
+  const source = (p) => "https://www.nuskin.com/ar/es/product/" + p[0];
+  const isKit = (p) => p[5] >= 500;
+  let dialog, selected = null, filter = "all", query = "", listScroll = 0;
+  function profileCard() {
+    return '<button type="button" class="v15-action nu-products-entry" style="--card:#f7edbf" data-nu-products="open">' + icon("bag") + '<strong>Productos</strong></button>';
+  }
+  function ensureDialog() {
+    if (dialog) return;
+    dialog = document.createElement("dialog");
+    dialog.className = "nu-products-dialog";
+    dialog.setAttribute("aria-label", "Productos");
+    document.body.append(dialog);
+    dialog.addEventListener("cancel", e => {
+      if (selected !== null) { e.preventDefault(); showList(true); }
+    });
+    dialog.addEventListener("close", () => {
+      selected = null;
+      document.querySelector('[data-nu-products="open"]')?.focus({preventScroll:true});
+    });
+    dialog.addEventListener("click", onAction);
+    dialog.addEventListener("input", e => {
+      if (e.target.matches("[data-product-search]")) {
+        query = e.target.value;
+        renderGrid();
+      }
+    });
+    dialog.addEventListener("error", e => {
+      if (e.target.tagName === "IMG") { e.target.hidden = true; e.target.parentElement.classList.add("nu-product-no-image"); }
+    }, true);
+  }
+  function header(title, back) {
+    return '<header class="nu-products-header"><button type="button" class="nu-products-icon" data-product-action="' + back + '" aria-label="Volver">' + icon("back") + '</button><h1>' + title + '</h1></header>';
+  }
+  function renderGrid() {
+    const grid = dialog.querySelector(".nu-products-grid");
+    if (!grid) return;
+    const items = catalog.filter(p => (filter === "all" || (filter === "kits" ? isKit(p) : !isKit(p))) &&
+      normalize(p[1] + " " + p[0] + " " + p[5]).includes(normalize(query.trim())));
+    grid.innerHTML = items.length ? items.map(p => {
+      const i = catalog.indexOf(p);
+      return '<button type="button" class="nu-product-card" data-product-action="detail" data-index="' + i + '">' +
+        '<span class="nu-product-image"><img src="' + image(p) + '" alt="" loading="lazy"></span>' +
+        (isKit(p) ? '<span class="nu-product-points">' + p[5] + ' puntos</span>' : '') +
+        '<strong>' + esc(p[1]) + '</strong><span class="nu-product-price">' + money(p[3]) + '</span>' +
+        (isKit(p) ? '<small>Miembro · ' + money(p[4]) + '</small>' : '<small>Precio público</small>') + '</button>';
+    }).join("") : '<p class="nu-products-empty">No encontramos productos con esa búsqueda.</p>';
+  }
+  function showList(restore = false) {
+    selected = null;
+    dialog.innerHTML = '<div class="nu-products-page">' + header("Productos.", "close") +
+      '<p class="nu-products-market">🇦🇷 Argentina · ARS</p>' +
+      '<label class="nu-products-search">' + icon("search") + '<input type="search" data-product-search placeholder="Buscar producto" aria-label="Buscar producto" value="' + esc(query) + '"></label>' +
+      '<div class="nu-products-filters" aria-label="Filtrar productos">' +
+      [["all","Todos"],["individual","Individuales"],["kits","Kits"]].map(([v,label]) =>
+        '<button type="button" data-product-action="filter" data-filter="' + v + '" aria-pressed="' + (filter === v) + '">' + label + '</button>').join("") +
+      '</div><div class="nu-products-grid"></div><p class="nu-products-note">Lista oficial del ' + priceDate + '. Los precios pueden cambiar.</p></div>';
+    renderGrid();
+    dialog.scrollTop = restore ? listScroll : 0;
+    if (restore) dialog.querySelector('[data-index="' + dialog.dataset.lastIndex + '"]')?.focus({preventScroll:true});
+  }
+  function showDetail(i) {
+    const p = catalog[i];
+    if (!p) return;
+    listScroll = dialog.scrollTop;
+    selected = i;
+    dialog.dataset.lastIndex = String(i);
+    dialog.innerHTML = '<div class="nu-products-page">' + header("Producto.", "list") +
+      '<div class="nu-product-detail-image"><img src="' + image(p) + '" alt="' + esc(p[1]) + '"></div>' +
+      (isKit(p) ? '<span class="nu-product-points">' + p[5] + ' puntos</span>' : '') +
+      '<h2 class="nu-product-detail-title">' + esc(p[1]) + '</h2><p>' + esc(p[2]) + '</p>' +
+      '<div class="nu-product-prices"><div><span>Precio público</span><strong>' + money(p[3]) + '</strong></div>' +
+      '<div><span>Precio miembro</span><strong>' + money(p[4]) + '</strong></div></div>' +
+      '<p class="nu-products-note">Argentina · ARS · Lista del ' + priceDate + '</p>' +
+      '<button type="button" class="nu-product-share" data-product-action="share">' + icon("share") + ' Compartir</button>' +
+      '<p class="nu-product-share-status" role="status"></p>' +
+      '<a class="nu-product-source" href="' + source(p) + '" target="_blank" rel="noopener noreferrer">Ver en Nu Skin</a></div>';
+    dialog.scrollTop = 0;
+    dialog.querySelector('[data-product-action="list"]')?.focus({preventScroll:true});
+  }
+  async function share() {
+    const p = catalog[selected];
+    if (!p) return;
+    const text = p[1] + "\nPrecio público: " + money(p[3]) + " ARS\nPrecio miembro: " + money(p[4]) + " ARS\n" + source(p);
+    const status = dialog.querySelector(".nu-product-share-status");
+    try {
+      if (navigator.share) { await navigator.share({title:p[1], text}); return; }
+      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); status.textContent = "Información copiada."; return; }
+      status.textContent = text;
+    } catch (e) {
+      if (e.name !== "AbortError") status.textContent = text;
+    }
+  }
+  function onAction(e) {
+    const b = e.target.closest("[data-product-action]");
+    if (!b) return;
+    switch (b.dataset.productAction) {
+      case "close": dialog.close(); break;
+      case "list": showList(true); break;
+      case "detail": showDetail(Number(b.dataset.index)); break;
+      case "filter":
+        filter = b.dataset.filter;
+        dialog.querySelectorAll("[data-filter]").forEach(el => el.setAttribute("aria-pressed", String(el === b)));
+        renderGrid();
+        break;
+      case "share": share(); break;
+    }
+  }
+  document.addEventListener("click", e => {
+    if (!e.target.closest('[data-nu-products="open"]')) return;
+    ensureDialog();
+    filter = "all"; query = ""; listScroll = 0;
+    showList();
+    if (!dialog.open) dialog.showModal();
+  });
+  window.NuProducts = {profileCard};
+})();
+

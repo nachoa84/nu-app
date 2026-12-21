@@ -1,7 +1,22 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v241-iris-saved";
+const CACHE="nuapp-v242-profile-products";
 
 const CORE=[
+  "./assets/profile-products/ageloc-facial-kit-ar-AR.webp",
+  "./assets/profile-products/ageloc-piel-radiante-kit-ar-AR.webp",
+  "./assets/profile-products/aha-glycolic-cleanser.webp",
+  "./assets/profile-products/ap-24-toothpaste.webp",
+  "./assets/profile-products/bienestar-prysm-io-kit-AR.webp",
+  "./assets/profile-products/crema-gel-ha-vitamina-a.webp",
+  "./assets/profile-products/kit-belleza-bienestar-ar.webp",
+  "./assets/profile-products/kit-duo-rose-gold-ageloc.webp",
+  "./assets/profile-products/kit-ritual-radiante-AR.webp",
+  "./assets/profile-products/loi-kit-ar.webp",
+  "./assets/profile-products/napca-hydrating-moisture-mist.webp",
+  "./assets/profile-products/niacinamide-serum.webp",
+  "./assets/profile-products/nutricentials-day-dream-protective-cream-spf-35.webp",
+  "./assets/profile-products/nutricentials-in-balance-toner.webp",
+  "./assets/profile-products/sunright-solar-screen.webp",
   "./content-calendar-client-v1.js?v=1",
   "./mindset-daily-v1.js?v=2",
   "./mindset-daily-v1.css?v=2",
@@ -61,7 +76,9 @@ const CORE=[
   "./assets/dream-features/spring.webp",
   "./nu-trip-player-v1.js?v=1",
   "./dream-pexels-picker-v1.js?v=1",
-  "./nu-editorial-v15.js?v=49-iris-saved",
+  "./nu-products-v1.js?v=1",
+  "./nu-products-v1.css?v=1",
+  "./nu-editorial-v15.js?v=50-profile-products",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
