@@ -1,7 +1,6 @@
 (() => {
   "use strict";
   const catalog = [["sunright-solar-screen","Sunright Solar Screen FPS 50+","Protección solar mineral de amplio espectro.",61770,49820,30],["kit-ritual-radiante-AR","Kit Ritual Radiante","Incluye limpiador AHA, suero de niacinamida y crema en gel HA & Vitamina A.",114260,96980,43],["nutricentials-in-balance-toner","Tónico In Balance","Tónico hidratante para aplicar después de la limpieza.",43760,37850,18],["niacinamide-serum","Suero de Niacinamida","Suero facial que ayuda a mejorar la apariencia del tono y los poros.",43840,37070,19],["aha-glycolic-cleanser","Limpiador AHA","Limpiador facial con ácido glicólico para exfoliación suave.",38530,32550,17],["crema-gel-ha-vitamina-a","Crema HA & Vitamina A","Crema en gel hidratante para el rostro.",38530,32550,17],["napca-hydrating-moisture-mist","NaPCA Moisture Mist","Bruma hidratante y refrescante.",30560,25710,11],["nutricentials-day-dream-protective-cream-spf-35","Day Dream SPF 35","Crema facial de día con protección solar SPF 35.",60050,48340,29],["ap-24-toothpaste","Pasta dental AP24","Pasta dental blanqueadora con flúor.",29990,25810,11],["ageloc-facial-kit-ar-AR","Kit ageLOC Facial","Incluye LumiSpa iO, Galvanic Spa y productos complementarios.",959630,899370,500],["ageloc-piel-radiante-kit-ar-AR","Kit ageLOC Piel Radiante","Kit de tecnologías y productos para el cuidado facial.",959630,899370,500],["kit-duo-rose-gold-ageloc","Kit Dúo iO Rose Gold","Combina LumiSpa iO Rose Gold y WellSpa iO con productos complementarios.",959630,899370,500],["kit-belleza-bienestar-ar","Kit Belleza & Bienestar","Incluye WellSpa iO, Galvanic Spa y productos complementarios.",959630,899370,500],["bienestar-prysm-io-kit-AR","Kit Bienestar Prysm iO","Incluye Prysm iO y productos de nutrición y cuidado de la piel.",1336160,1239190,500],["loi-kit-ar","Kit LOI","Kit con LumiSpa iO, Galvanic Spa, WellSpa iO, Boost y productos complementarios.",2001460,1807780,1000]];
-  const priceDate = "04/11/2026";
   const icon = (name) => {
     const paths = {
       bag: "M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3",
@@ -17,6 +16,7 @@
   const money = (n) => "$" + new Intl.NumberFormat("es-AR").format(n);
   const normalize = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const image = (p) => "./assets/profile-products/" + p[0] + ".webp";
+  const detailImage = (p) => "./assets/profile-products/detail/" + p[0] + ".webp";
   const source = (p) => "https://www.nuskin.com/ar/es/product/" + p[0];
   const isKit = (p) => p[5] >= 500;
   let dialog, selected = null, filter = "all", query = "", listScroll = 0;
@@ -82,16 +82,16 @@
     dialog.dataset.lastIndex = String(i);
     dialog.innerHTML = '<div class="nu-products-page nu-product-detail">' +
       '<div class="nu-product-back"><button type="button" class="nu-products-icon" data-product-action="list" aria-label="Volver a productos">' + icon("back") + '</button></div>' +
-      '<div class="nu-product-detail-image"><img src="' + image(p) + '" alt="' + esc(p[1]) + '"></div>' +
+      '<div class="nu-product-detail-image"><img src="' + detailImage(p) + '" alt="' + esc(p[1]) + '"></div>' +
       '<section class="nu-product-info">' +
       (isKit(p) ? '<span class="nu-product-points">' + p[5] + ' puntos</span>' : '') +
       '<h1 class="nu-product-detail-title">' + esc(p[1]) + '</h1><p class="nu-product-description">' + esc(p[2]) + '</p>' +
-      '<div class="nu-product-prices"><div><span>Precio público</span><strong>' + money(p[3]) + '</strong></div>' +
-      '<div><span>Precio miembro</span><strong>' + money(p[4]) + '</strong></div></div>' +
-      '<p class="nu-products-note">Lista de precios del ' + priceDate + '</p>' +
+      '<section class="nu-product-prices" aria-label="Precios"><h2>Precios</h2>' +
+      '<div><span>Precio público</span><strong>' + money(p[3]) + '</strong></div>' +
+      '<div class="nu-member-price"><span>Precio miembro</span><strong>' + money(p[4]) + '</strong></div></section>' +
       '<div class="nu-product-actions">' +
       '<button type="button" class="nu-product-share" data-product-action="share" aria-label="Compartir producto" title="Compartir">' + icon("share") + '</button>' +
-      '<a class="nu-product-source" href="' + source(p) + '" target="_blank" rel="noopener noreferrer">Ver en Nu Skin ' + icon("external") + '</a></div>' +
+      '<a class="nu-product-source" href="' + source(p) + '" target="_blank" rel="noopener noreferrer">Ver producto en Nu Skin ' + icon("external") + '</a></div>' +
       '<p class="nu-product-share-status" role="status"></p></section></div>';
     dialog.scrollTop = 0;
     dialog.querySelector('[data-product-action="list"]')?.focus({preventScroll:true});

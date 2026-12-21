@@ -1,7 +1,22 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v243-products-layout";
+const CACHE="nuapp-v244-product-prices";
 
 const CORE=[
+  "./assets/profile-products/detail/ageloc-facial-kit-ar-AR.webp",
+  "./assets/profile-products/detail/ageloc-piel-radiante-kit-ar-AR.webp",
+  "./assets/profile-products/detail/aha-glycolic-cleanser.webp",
+  "./assets/profile-products/detail/ap-24-toothpaste.webp",
+  "./assets/profile-products/detail/bienestar-prysm-io-kit-AR.webp",
+  "./assets/profile-products/detail/crema-gel-ha-vitamina-a.webp",
+  "./assets/profile-products/detail/kit-belleza-bienestar-ar.webp",
+  "./assets/profile-products/detail/kit-duo-rose-gold-ageloc.webp",
+  "./assets/profile-products/detail/kit-ritual-radiante-AR.webp",
+  "./assets/profile-products/detail/loi-kit-ar.webp",
+  "./assets/profile-products/detail/napca-hydrating-moisture-mist.webp",
+  "./assets/profile-products/detail/niacinamide-serum.webp",
+  "./assets/profile-products/detail/nutricentials-day-dream-protective-cream-spf-35.webp",
+  "./assets/profile-products/detail/nutricentials-in-balance-toner.webp",
+  "./assets/profile-products/detail/sunright-solar-screen.webp",
   "./assets/profile-products/ageloc-facial-kit-ar-AR.webp",
   "./assets/profile-products/ageloc-piel-radiante-kit-ar-AR.webp",
   "./assets/profile-products/aha-glycolic-cleanser.webp",
@@ -76,8 +91,8 @@ const CORE=[
   "./assets/dream-features/spring.webp",
   "./nu-trip-player-v1.js?v=1",
   "./dream-pexels-picker-v1.js?v=1",
-  "./nu-products-v1.js?v=2",
-  "./nu-products-v1.css?v=2",
+  "./nu-products-v1.js?v=3",
+  "./nu-products-v1.css?v=3",
   "./nu-editorial-v15.js?v=50-profile-products",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
