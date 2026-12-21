@@ -85,3 +85,60 @@
 #view-bot .bot-ficha-folder[open] > summary .bot-resource-arrow { transform: rotate(180deg); }
 #view-bot .bot-ficha-folder-items { display: grid; gap: 8px; padding: 10px 0 2px 12px; }
 #view-bot .bot-ficha-folder-items .bot-resource-card { width: 100%; }
+
+/* Keep the return control visible while the PDF pages scroll. */
+.iris-ficha-viewer .iris-ficha-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  flex: 0 0 auto;
+  padding: 10px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+  position: relative;
+  z-index: 1;
+}
+.iris-ficha-viewer .iris-ficha-toolbar .iris-ficha-close {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: #172e50;
+  color: #fff;
+  border: 1px solid #172e50;
+  font-weight: 700;
+  cursor: pointer;
+}
+.iris-ficha-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.iris-ficha-viewer .iris-ficha-toolbar strong {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  order: 0;
+  min-width: 0;
+}
+.iris-ficha-viewer .iris-ficha-actions {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: flex-end;
+}
+@media (max-width: 480px) {
+  .iris-ficha-viewer .iris-ficha-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .iris-ficha-viewer .iris-ficha-actions {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: flex-start;
+  }
+}
