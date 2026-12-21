@@ -76,7 +76,7 @@ body:has(.nu-products-dialog[open]) { overflow:hidden; }
   background:transparent; overflow:visible;
 }
 .nu-product-detail-image img {
-  padding:8px 14px; mix-blend-mode:multiply;
+  padding:8px 14px; mix-blend-mode:normal;
 }
 .nu-product-info { margin-top:22px; }
 .nu-product-points {
@@ -159,7 +159,7 @@ body:has(.nu-products-dialog[open]) { overflow:hidden; }
 .nu-product-image { background:transparent; }
 .nu-product-image img, .nu-product-detail-image img {
   padding:0;
-  mix-blend-mode:multiply;
+  mix-blend-mode:normal;
   object-fit:contain;
   object-position:center;
 }
