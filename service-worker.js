@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v240-content-calendar";
+const CACHE="nuapp-v241-iris-saved";
 
 const CORE=[
   "./content-calendar-client-v1.js?v=1",
@@ -48,7 +48,7 @@ const CORE=[
   "./favorites.css?v=94-bot-folders",
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
   "./bot-content.js?v=europe-home-1",
-  "./ui-core.js?v=content-products-only-1",
+  "./ui-core.js?v=iris-saved-1",
   "./nu-editorial-v15.css?v=40-pexels",
   "./journey-slider-v1.js?v=1",
   "./dream-board-v1.js?v=7-pexels",
@@ -61,7 +61,7 @@ const CORE=[
   "./assets/dream-features/spring.webp",
   "./nu-trip-player-v1.js?v=1",
   "./dream-pexels-picker-v1.js?v=1",
-  "./nu-editorial-v15.js?v=48-pexels",
+  "./nu-editorial-v15.js?v=49-iris-saved",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
@@ -78,17 +78,17 @@ const CORE=[
   "./assets/custom/foco-live-card.png",
   "./assets/catalogos/catalogo-europa-02-2026.pdf",
   "./bot-sales-training-v102.js?v=102b-no-duplicate",
-  "./favorites.js?v=supplements-favorites-2",
+  "./favorites.js?v=iris-saved-1",
   "./notifications.js?v=144-content-calendar",
   "./notifications-redesign-v2.js?v=143-no-legacy-css",
   "./foco-live.js?v=3",
   "./home-view.js?v=routine-replay-1",
-  "./daily-view.js?v=content-calendar-1",
+  "./daily-view.js?v=no-content-favorites",
   "./routine-content-quality-v2.js?v=supplements-polish-1",
   "./routine-ui-polish-v1.js?v=supplements-polish-1",
   "./progress-view.js?v=content-calendar-1",
-  "./media-preview.js?v=product-controls-1",
-  "./app.js?v=product-ui-fixes-1",
+  "./media-preview.js?v=no-content-favorites",
+  "./app.js?v=iris-saved-1",
   "./routine-progress-sync-v1.js?v=1-durable-progress-sync",
   "./backend-client.js?v=profile-local-photo-v1",
   "./push-client.js?v=62-content-calendar",

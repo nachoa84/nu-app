@@ -34,30 +34,7 @@ function addLinks(container, links) {
     a.textContent = link.label;
     a.className = "resource-link-main";
 
-    const favoriteKey = `link:${link.url}`;
-    const saved = isFavorite(favoriteKey, selectedDay);
-
-    const save = document.createElement("button");
-    save.type = "button";
-    save.className = `resource-link-save${saved ? " is-saved" : ""}`;
-    save.dataset.favoriteSrc = favoriteKey;
-    save.dataset.favoriteDay = String(selectedDay);
-    save.setAttribute(
-      "aria-label",
-      saved ? "Quitar enlace de favoritos" : "Guardar enlace en favoritos"
-    );
-    save.innerHTML = saved ? ICONS.bookmarkFilled : ICONS.bookmark;
-
-    save.onclick = () =>
-      saveFavorite(
-        favoriteKey,
-        link.label,
-        "link",
-        selectedDay,
-        link.url
-      );
-
-    row.append(a, save);
+    row.appendChild(a);
     wrap.appendChild(row);
   });
 
@@ -539,24 +516,6 @@ function createCompactMediaItem(block, order, mediaBlocks) {
   const actions = document.createElement("div");
   actions.className = "resource-row-actions";
 
-  if (block.favorite) {
-    const save = document.createElement("button");
-    save.type = "button";
-    save.className = "resource-action-btn";
-    save.dataset.favoriteSrc = block.src;
-    save.dataset.favoriteDay = String(selectedDay);
-    save.onclick = event => {
-      event.stopPropagation();
-      saveFavorite(
-        block.src,
-        block.label,
-        block.mediaType,
-        selectedDay
-      );
-    };
-    actions.appendChild(save);
-  }
-
   if (block.shareable) {
     const share = document.createElement("button");
     share.type = "button";
@@ -583,7 +542,6 @@ function createCompactMediaItem(block, order, mediaBlocks) {
   setupNativePressState(item, ".resource-action-btn");
   main.append(copy, actions);
   item.append(orderBadge, preview, main, disclosure);
-  updateFavoriteButtons();
   return item;
 }
 
@@ -1150,7 +1108,6 @@ function renderStructuredDayDetail() {
 
   revealIndex = blocks.length;
   updateProgress();
-  updateFavoriteButtons();
 }
 
 function scrollToTodayContent({ markOpened = true } = {}) {

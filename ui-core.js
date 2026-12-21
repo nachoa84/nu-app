@@ -708,7 +708,7 @@ const NAV_LABELS = {
   hoy: "Inicio",
   recorrido: "Recorrido", misrutinas: "Contenido", suenos: "Mapa de sueños", perfil: "Perfil",
   rutina: "Rutina",
-  favoritos: "Favoritos",
+  favoritos: "Respuestas guardadas",
   bot: "Iris"
 };
 

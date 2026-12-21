@@ -402,7 +402,7 @@ function ensureFavoritesSearchPanel() {
     </button>
     <label class="favorites-search-field">
       ${ICONS.search}
-      <input id="favoritesSearchInput" type="search" placeholder="Buscar en favoritos" autocomplete="off" />
+      <input id="favoritesSearchInput" type="search" placeholder="Buscar respuestas guardadas" autocomplete="off" />
       <button type="button" class="favorites-search-clear" aria-label="Borrar búsqueda" hidden>×</button>
     </label>
   `;
@@ -967,9 +967,10 @@ function createFavoriteRoutineTileV93b(routineId, visibleItems, allItems) {
 
 function renderFavorites() {
   const list = document.getElementById("favoritesList");
-  const routineFavs = getFavorites().filter(favorite =>
-    favorite.source === FAVORITE_SOURCE_ROUTINE
-  );
+  // El contenido se consulta por día; los guardados de Iris se conservan.
+  const routineFavs = [];
+  favoriteOpenRoutine = null;
+  favoriteOpenDay = null;
   const botFavs = getSavedBotResponses();
   if (!list) return;
 
@@ -999,12 +1000,12 @@ function renderFavorites() {
     list.className = "favorites-list empty-state";
     list.innerHTML = `
       <div class="saved-empty-icon">${ICONS.heart}</div>
-      <strong>Todavía no tenés favoritos</strong>
-      <span>Guardá materiales de tus rutinas o respuestas del Bot y los vas a encontrar acá.</span>
-      <button type="button" class="empty-state-cta">Explorar contenido</button>
+      <strong>Todavía no tenés respuestas guardadas</strong>
+      <span>Las respuestas que guardes desde Iris aparecerán acá.</span>
+      <button type="button" class="empty-state-cta">Abrir Iris</button>
     `;
     list.querySelector(".empty-state-cta")?.addEventListener("click", () => {
-      document.querySelector('[data-view="hoy"]')?.click();
+      activateMainView("bot");
     });
     return;
   }
@@ -1027,8 +1028,8 @@ function renderFavorites() {
     const header = document.createElement("header");
     header.className = "favorite-day-header bot-folder-header";
     header.innerHTML = `
-      <button type="button" class="favorite-back-link" aria-label="Volver a Favoritos">
-        ${ICONS.back}<span>Favoritos</span>
+      <button type="button" class="favorite-back-link" aria-label="Volver a respuestas guardadas">
+        ${ICONS.back}<span>Respuestas guardadas</span>
       </button>
       <div class="favorite-day-title">
         <small>Del Bot</small>
@@ -1063,7 +1064,7 @@ function renderFavorites() {
     const header = document.createElement("header");
     header.className = "favorite-day-header favorite-routine-screen-header";
     header.innerHTML = `
-      <button type="button" class="favorite-back-link" aria-label="Volver a Favoritos">
+      <button type="button" class="favorite-back-link" aria-label="Volver a respuestas guardadas">
         ${ICONS.back}<span>Favoritos</span>
       </button>
       <div class="favorite-day-title">
@@ -1144,7 +1145,7 @@ function renderFavorites() {
     const header = document.createElement("header");
     header.className = "favorite-day-header";
     header.innerHTML = `
-      <button type="button" class="favorite-back-link" aria-label="Volver a Favoritos">
+      <button type="button" class="favorite-back-link" aria-label="Volver a respuestas guardadas">
         ${ICONS.back}<span>Favoritos</span>
       </button>
       <div class="favorite-day-title">
@@ -1265,7 +1266,7 @@ function renderFavorites() {
 
     const sectionLabel = document.createElement("p");
     sectionLabel.className = "favorite-native-eyebrow";
-    sectionLabel.textContent = "Del Bot";
+    sectionLabel.textContent = "De Iris";
 
     const botList = document.createElement("div");
     botList.className = "bot-favorites-list";

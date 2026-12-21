@@ -42,7 +42,6 @@ function normalizePreviewItem(item) {
     poster: mediaType === "video"
       ? resolveRoutineVideoPoster(item.src, item.poster)
       : null,
-    favorite: item.favorite !== false,
     shareable: item.shareable !== false,
     prepareShare: typeof item.prepareShare === "function" ? item.prepareShare : null,
     download: typeof item.download === "function" ? item.download : null,
@@ -138,7 +137,7 @@ function closeMediaPreview(direction = "right") {
   }, shell && !prefersReducedMotion() ? 205 : 0);
 }
 
-function renderMediaPreview({ enterFrom = null, favoritePulse = false } = {}) {
+function renderMediaPreview({ enterFrom = null } = {}) {
   const modal = document.getElementById("mediaPreview");
   if (!modal || !previewState.items.length) return;
 
@@ -151,8 +150,6 @@ function renderMediaPreview({ enterFrom = null, favoritePulse = false } = {}) {
   const segments = document.getElementById("previewSegments");
   const title = document.getElementById("previewTitle");
   const type = document.getElementById("previewType");
-  const saveTop = document.getElementById("previewTopSaveBtn");
-  const save = document.getElementById("previewSaveBtn");
   const share = document.getElementById("previewShareBtn");
   const prev = document.getElementById("previewPrevBtn");
   const next = document.getElementById("previewNextBtn");
@@ -408,40 +405,6 @@ function renderMediaPreview({ enterFrom = null, favoritePulse = false } = {}) {
   // Los archivos internacionales aún son grandes: no descargar vecinos
   // de App Storage mientras se está abriendo el material seleccionado.
   if (!item.international) warmPreviewNeighbors();
-
-  const saved = item.favorite && isFavorite(item.src, previewState.day);
-  save.style.display = item.favorite ? "" : "none";
-  saveTop.hidden = true;
-  saveTop.setAttribute("aria-hidden", "true");
-  save.dataset.favoriteSrc = item.src;
-  save.dataset.favoriteDay = String(previewState.day);
-  save.classList.toggle("is-saved", saved);
-
-  save.innerHTML = `${saved ? ICONS.bookmarkFilled : ICONS.bookmark}<span>${saved ? "Guardado" : "Guardar"}</span>`;
-  save.className = `preview-save-action${saved ? " is-saved" : ""}`;
-
-  const toggleFavorite = () => {
-    saveFavorite(
-      item.src,
-      item.label,
-      item.mediaType,
-      previewState.day,
-      item.url
-    );
-    const nowSaved = isFavorite(item.src, previewState.day);
-    renderMediaPreview({ favoritePulse: true });
-    animateFavoriteTargets(item.src, previewState.day, nowSaved);
-  };
-
-  saveTop.onclick = null;
-  save.onclick = item.favorite ? toggleFavorite : null;
-
-  if (favoritePulse && !prefersReducedMotion()) {
-    save.classList.add("favorite-pop");
-    setTimeout(() => {
-      save.classList.remove("favorite-pop");
-    }, 360);
-  }
 
   share.hidden = !item.shareable;
   share.style.display = item.shareable ? "" : "none";

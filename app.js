@@ -174,7 +174,6 @@ setupInterfaceChrome();
 setupNativeInteractionGuards();
 renderBotConversation();
 setupScrollCollapse();
-migrateOldDay1FavoritePaths();
 
 if (!isPreviewMode) {
   selectedDay = getRoutineState().currentDay;
