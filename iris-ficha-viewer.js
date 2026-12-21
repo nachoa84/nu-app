@@ -22,17 +22,53 @@
     return node;
   }
 
+  const icons = {
+    back: "m14 6-6 6 6 6",
+    share: "M12 16V3m-5 5 5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6",
+    download: "M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"
+  };
+
+  function icon(name) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", icons[name]);
+    svg.append(path);
+    return svg;
+  }
+
+  function iconButton(name, label, className) {
+    const button = make("button", undefined, className);
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.append(icon(name));
+    return button;
+  }
+
   function clearViewer() {
     if (!active) return;
     const current = active;
     active = null;
-    current.renderTask?.cancel();
-    current.loadingTask?.destroy();
-    current.layer.remove();
+    clearTimeout(current.resizeTimer);
+    clearTimeout(current.noticeTimer);
+    current.observer?.disconnect();
+    current.resizeObserver?.disconnect();
+    window.removeEventListener("resize", current.onResize);
     document.removeEventListener("keydown", current.onKeydown);
+    for (const item of current.items) {
+      clearTimeout(item.releaseTimer);
+      item.task?.cancel();
+    }
+    const destroying = current.loadingTask?.destroy();
+    destroying?.catch?.(() => {});
+    current.layer.remove();
     document.body.style.overflow = current.bodyOverflow;
     if (current.background) current.background.inert = current.wasInert;
-    if (current.previousFocus?.isConnected) current.previousFocus.focus();
+    if (current.previousFocus?.isConnected) current.previousFocus.focus({ preventScroll: true });
   }
 
   function closeViewer() {
@@ -42,38 +78,141 @@
     if (ownsHistory) history.back();
   }
 
-  async function renderPage(current, number) {
-    if (!current.pdf || active !== current) return;
-    current.renderTask?.cancel();
-    const attempt = ++current.renderAttempt;
-    current.pageNumber = number;
-    current.pageLabel.textContent = `${number} de ${current.pdf.numPages}`;
-    current.prev.disabled = number <= 1;
-    current.next.disabled = number >= current.pdf.numPages;
-    current.status.textContent = "Cargando página…";
+  function releasePage(item) {
+    clearTimeout(item.releaseTimer);
+    item.releaseTimer = setTimeout(() => {
+      if (item.visible) return;
+      item.canvas?.remove();
+      item.canvas = null;
+      if (!item.failed) item.message.hidden = false;
+    }, 15000);
+  }
 
+  function enqueue(current, item) {
+    if (active !== current || !item.visible || item.canvas || item.pending || item.failed) return;
+    item.pending = true;
+    current.queue.push(item);
+    pump(current);
+  }
+
+  function pump(current) {
+    while (active === current && current.running < 2 && current.queue.length) {
+      const item = current.queue.shift();
+      if (!item.visible) { item.pending = false; continue; }
+      current.running++;
+      renderPage(current, item).finally(() => {
+        item.pending = false;
+        item.task = null;
+        current.running--;
+        if (active === current && item.visible && !item.canvas && !item.failed) enqueue(current, item);
+        pump(current);
+      });
+    }
+  }
+
+  async function renderPage(current, item) {
     try {
-      const page = await current.pdf.getPage(number);
-      if (active !== current || attempt !== current.renderAttempt) return;
+      const page = await current.pdf.getPage(item.number);
+      if (active !== current || !item.visible) return;
       const base = page.getViewport({ scale: 1 });
-      const availableWidth = Math.max(160, Math.min(current.pages.clientWidth - 32, 900));
-      const scale = availableWidth / base.width;
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-      const viewport = page.getViewport({ scale: scale * pixelRatio });
+      item.element.style.aspectRatio = String(base.width / base.height);
+      const width = Math.max(1, Math.min(item.element.clientWidth, 1100));
+      const scale = width / base.width;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = page.getViewport({ scale: scale * ratio });
       const canvas = make("canvas", undefined, "iris-ficha-canvas");
-      canvas.width = Math.round(viewport.width);
-      canvas.height = Math.round(viewport.height);
-      canvas.style.width = `${Math.round(base.width * scale)}px`;
-      canvas.style.height = `${Math.round(base.height * scale)}px`;
-      current.pages.replaceChildren(canvas, current.status);
-      current.pages.scrollTop = 0;
-      current.renderTask = page.render({ canvas, canvasContext: canvas.getContext("2d"), viewport });
-      await current.renderTask.promise;
-      if (active === current && attempt === current.renderAttempt) current.status.textContent = "";
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", "Página " + item.number + " de " + current.pdf.numPages);
+      item.task = page.render({ canvas, canvasContext: canvas.getContext("2d"), viewport });
+      await item.task.promise;
+      if (active !== current || !item.visible) return;
+      item.canvas = canvas;
+      item.element.append(canvas);
+      item.message.hidden = true;
     } catch (error) {
-      if (active !== current || attempt !== current.renderAttempt || error?.name === "RenderingCancelledException") return;
-      current.status.textContent = "No se pudo mostrar esta página. Podés abrir o descargar el PDF.";
-      current.fallback.hidden = false;
+      if (active !== current || error?.name === "RenderingCancelledException") return;
+      item.failed = true;
+      item.message.textContent = "No se pudo mostrar esta página.";
+      item.message.hidden = false;
+    }
+  }
+
+  function buildPages(current, ratio) {
+    current.pages.replaceChildren();
+    for (let number = 1; number <= current.pdf.numPages; number++) {
+      const element = make("div", undefined, "iris-ficha-page");
+      element.style.aspectRatio = String(ratio);
+      element.setAttribute("aria-label", "Página " + number);
+      const message = make("span", "Cargando página…", "iris-ficha-page-message");
+      element.append(message);
+      const item = { number, element, message, visible: false, pending: false, canvas: null, task: null };
+      current.items.push(item);
+      current.pageMap.set(element, item);
+      current.pages.append(element);
+    }
+    if (typeof IntersectionObserver === "function") {
+      current.observer = new IntersectionObserver(entries => {
+        if (active !== current) return;
+        for (const entry of entries) {
+          const item = current.pageMap.get(entry.target);
+          if (!item) continue;
+          item.visible = entry.isIntersecting;
+          clearTimeout(item.releaseTimer);
+          if (item.visible) enqueue(current, item);
+          else releasePage(item);
+        }
+      }, { root: current.pages, rootMargin: "700px 0px" });
+      current.items.forEach(item => current.observer.observe(item.element));
+    } else {
+      current.items.forEach(item => { item.visible = true; enqueue(current, item); });
+    }
+    current.width = current.pages.clientWidth;
+  }
+
+  function resizePages(current) {
+    if (active !== current || !current.pdf || !current.items.length) return;
+    const width = current.pages.clientWidth;
+    if (!width || Math.abs(width - current.width) < 2) return;
+    const top = current.pages.getBoundingClientRect().top;
+    const anchor = current.items.find(item => item.element.getBoundingClientRect().bottom > top);
+    const bounds = anchor?.element.getBoundingClientRect();
+    const fraction = bounds ? Math.max(0, (top - bounds.top) / bounds.height) : 0;
+    const number = anchor?.number || 1;
+    current.observer?.disconnect();
+    for (const item of current.items) {
+      clearTimeout(item.releaseTimer);
+      item.visible = false;
+      item.task?.cancel();
+    }
+    // Reuse item containers so pending render tasks can finish safely.
+    current.items.forEach(item => {
+      item.canvas?.remove();
+      item.canvas = null;
+      item.message.hidden = false;
+    });
+    current.width = width;
+    if (typeof IntersectionObserver === "function") {
+      current.observer = new IntersectionObserver(entries => {
+        if (active !== current) return;
+        for (const entry of entries) {
+          const item = current.pageMap.get(entry.target);
+          if (!item) continue;
+          item.visible = entry.isIntersecting;
+          clearTimeout(item.releaseTimer);
+          if (item.visible) enqueue(current, item);
+          else releasePage(item);
+        }
+      }, { root: current.pages, rootMargin: "700px 0px" });
+      current.items.forEach(item => current.observer.observe(item.element));
+    } else {
+      current.items.forEach(item => { item.visible = true; enqueue(current, item); });
+    }
+    const target = current.items[number - 1]?.element;
+    if (target) {
+      const rect = target.getBoundingClientRect();
+      current.pages.scrollTop += rect.top - top + rect.height * fraction;
     }
   }
 
@@ -84,12 +223,15 @@
       current.loadingTask = pdfjs.getDocument({ url: current.doc.url });
       current.pdf = await current.loadingTask.promise;
       if (active !== current) return;
-      current.navigation.hidden = current.pdf.numPages < 2;
-      await renderPage(current, 1);
+      const first = await current.pdf.getPage(1);
+      if (active !== current) return;
+      const base = first.getViewport({ scale: 1 });
+      buildPages(current, base.width / base.height);
+      current.onResize();
     } catch (error) {
       if (active !== current) return;
-      console.warn("No se pudo mostrar la ficha técnica", error);
-      current.status.textContent = "No se pudo previsualizar el PDF en este dispositivo. Podés abrirlo o descargarlo.";
+      console.warn("No se pudo mostrar el documento", error);
+      current.pages.replaceChildren(make("p", "No se pudo previsualizar el documento. Podés descargarlo.", "iris-ficha-status"));
       current.fallback.hidden = false;
     }
   }
@@ -98,7 +240,7 @@
     const url = new URL(current.doc.url, location.href).href;
     if (navigator.share) {
       try {
-        await navigator.share({ title: `Ficha técnica: ${current.doc.title}`, url });
+        await navigator.share({ title: current.doc.title, url });
         return;
       } catch (error) {
         if (error?.name === "AbortError") return;
@@ -106,9 +248,13 @@
     }
     try {
       await navigator.clipboard.writeText(url);
-      if (active === current) current.status.textContent = "Enlace copiado para compartir.";
+      if (active === current) {
+        current.notice.textContent = "Enlace copiado";
+        clearTimeout(current.noticeTimer);
+        current.noticeTimer = setTimeout(() => { current.notice.textContent = ""; }, 2500);
+      }
     } catch {
-      window.prompt("Copiá el enlace para compartir la ficha:", url);
+      window.prompt("Copiá el enlace para compartir:", url);
     }
   }
 
@@ -119,64 +265,57 @@
     const layer = make("section", undefined, "iris-ficha-viewer");
     layer.setAttribute("role", "dialog");
     layer.setAttribute("aria-modal", "true");
-    layer.setAttribute("aria-label", `Ficha técnica: ${doc.title}`);
-
-    const toolbar = make("div", undefined, "iris-ficha-toolbar");
-    const close = make("button", undefined, "iris-ficha-close");
-    close.type = "button";
-    close.setAttribute("aria-label", "Volver a Iris");
-    const backIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    backIcon.setAttribute("viewBox", "0 0 24 24");
-    backIcon.setAttribute("aria-hidden", "true");
-    backIcon.setAttribute("focusable", "false");
-    const backPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    backPath.setAttribute("d", "M19 12H5m7-7-7 7 7 7");
-    backIcon.append(backPath);
-    close.append(backIcon, make("span", "Volver a Iris"));
+    layer.setAttribute("aria-label", doc.title);
+    const toolbar = make("header", undefined, "iris-ficha-toolbar");
+    const close = iconButton("back", "Volver a la pantalla anterior", "iris-ficha-icon iris-ficha-close");
     close.onclick = closeViewer;
-    const title = make("strong", doc.language && doc.language !== "es-AR" ? `${doc.title} · ${doc.languageLabel || doc.language}` : doc.title);
+    const heading = make("div", undefined, "iris-ficha-heading");
+    heading.append(make("small", "Documento"), make("strong", doc.language && doc.language !== "es-AR"
+      ? doc.title + " · " + (doc.languageLabel || doc.language) : doc.title));
     const actions = make("div", undefined, "iris-ficha-actions");
-    const shareButton = make("button", "Compartir");
-    shareButton.type = "button";
-    const download = make("a", "Descargar PDF");
+    const shareButton = iconButton("share", "Compartir documento", "iris-ficha-icon");
+    const download = make("a", undefined, "iris-ficha-icon");
+    download.setAttribute("aria-label", "Descargar PDF");
+    download.title = "Descargar PDF";
     download.href = doc.url;
-    download.download = doc.url.split("/").pop();
+    download.download = new URL(doc.url, location.href).pathname.split("/").pop();
+    download.append(icon("download"));
     actions.append(shareButton, download);
-    toolbar.append(close, title, actions);
-
+    toolbar.append(close, heading, actions);
     const pages = make("div", undefined, "iris-ficha-pages");
-    const status = make("p", "Cargando ficha…", "iris-ficha-status");
-    status.setAttribute("role", "status");
-    pages.append(status);
-    const navigation = make("div", undefined, "iris-ficha-navigation");
-    navigation.hidden = true;
-    const prev = make("button", "← Anterior");
-    const pageLabel = make("span", "1 de 1");
-    const next = make("button", "Siguiente →");
-    prev.type = next.type = "button";
-    navigation.append(prev, pageLabel, next);
+    pages.setAttribute("tabindex", "0");
+    pages.setAttribute("aria-label", "Páginas del documento");
+    pages.append(make("p", "Cargando documento…", "iris-ficha-status"));
+    const notice = make("div", undefined, "iris-ficha-notice");
+    notice.setAttribute("role", "status");
     const fallback = make("a", "Abrir PDF en el navegador", "iris-ficha-fallback");
     fallback.href = doc.url;
     fallback.target = "_blank";
     fallback.rel = "noopener noreferrer";
     fallback.hidden = true;
-    layer.append(toolbar, pages, navigation, fallback);
-
+    layer.append(toolbar, pages, fallback, notice);
     const current = {
-      doc, token, layer, pages, status, navigation, prev, next, pageLabel, fallback,
-      previousFocus, background, wasInert: Boolean(background?.inert),
-      bodyOverflow: document.body.style.overflow, renderAttempt: 0,
-      onKeydown: event => { if (event.key === "Escape") closeViewer(); }
+      doc, token, layer, pages, notice, fallback, previousFocus, background,
+      wasInert: Boolean(background?.inert), bodyOverflow: document.body.style.overflow,
+      items: [], pageMap: new Map(), queue: [], running: 0,
+      onKeydown: event => { if (event.key === "Escape") closeViewer(); },
+      onResize: () => {
+        clearTimeout(current.resizeTimer);
+        current.resizeTimer = setTimeout(() => resizePages(current), 180);
+      }
     };
     shareButton.onclick = () => share(current);
-    prev.onclick = () => renderPage(current, current.pageNumber - 1);
-    next.onclick = () => renderPage(current, current.pageNumber + 1);
     document.body.append(layer);
     if (background) background.inert = true;
     document.body.style.overflow = "hidden";
     active = current;
     document.addEventListener("keydown", current.onKeydown);
-    close.focus();
+    window.addEventListener("resize", current.onResize);
+    if (typeof ResizeObserver === "function") {
+      current.resizeObserver = new ResizeObserver(current.onResize);
+      current.resizeObserver.observe(pages);
+    }
+    close.focus({ preventScroll: true });
     loadPdf(current);
   }
 
@@ -195,4 +334,21 @@
     },
     close: closeViewer
   };
+
+  // Keep same-origin PDF links inside the app, including documents outside Iris.
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.("a[href]");
+    if (!link || link.hasAttribute("download") || link.closest(".iris-ficha-viewer")) return;
+    let url;
+    try { url = new URL(link.href, location.href); } catch { return; }
+    if (url.origin !== location.origin || !/\.pdf$/i.test(url.pathname)) return;
+    const title = link.closest(".npc-doc")?.querySelector("strong")?.textContent ||
+      link.getAttribute("data-document-title") ||
+      (link.textContent.trim() && !/^(abrir|ver|pdf)$/i.test(link.textContent.trim()) ? link.textContent.trim() : "Documento PDF");
+    event.preventDefault();
+    event.stopPropagation();
+    window.IrisFichaViewer.open({ title, url: url.href });
+  }, true);
 })();
