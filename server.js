@@ -922,7 +922,8 @@ async function withTransaction(fn) {
 
 const journeyReminders = createJourneyRemindersV1({
   pool, withTransaction, DateTime, webpush,
-  isPushConfigured: () => pushConfigured,
+  // El recorrido inicial conserva su comportamiento previo sin envíos push.
+  isPushConfigured: () => false,
   classifyPushError: classifyPushErrorV111
 });
 
