@@ -1400,3 +1400,7 @@ html body[data-active-view="recorrido"] #app main > #view-recorrido.nu-editorial
 .nu-pexels-note { font-size:.85rem; opacity:.8; }
 .nu-pexels-picker [hidden] { display:none !important; }
 .nu-pexels-credits { display:flex; flex-wrap:wrap; gap:6px; font-size:.8rem; margin-top:12px; }
+
+/* Perfil: mantener dos columnas también en teléfonos. */
+#app #nuProfile > .v15-actions{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#app #nuProfile > .v15-actions > .v15-action{min-width:0;overflow-wrap:anywhere}
