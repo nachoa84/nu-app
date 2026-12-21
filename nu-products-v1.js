@@ -8,7 +8,8 @@
       back: "m14 5-7 7 7 7",
       search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm5-1.5L21 21",
       share: "M12 15V3m-5 5 5-5 5 5M5 13v7h14v-7",
-      close: "m6 6 12 12M18 6 6 18"
+      close: "m6 6 12 12M18 6 6 18",
+      external: "M13 5h6v6m0-6-9 9M19 14v5H5V5h5"
     };
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[name] + '"/></svg>';
   };
@@ -58,20 +59,17 @@
       const i = catalog.indexOf(p);
       return '<button type="button" class="nu-product-card" data-product-action="detail" data-index="' + i + '">' +
         '<span class="nu-product-image"><img src="' + image(p) + '" alt="" loading="lazy"></span>' +
-        (isKit(p) ? '<span class="nu-product-points">' + p[5] + ' puntos</span>' : '') +
-        '<strong>' + esc(p[1]) + '</strong><span class="nu-product-price">' + money(p[3]) + '</span>' +
-        (isKit(p) ? '<small>Miembro · ' + money(p[4]) + '</small>' : '<small>Precio público</small>') + '</button>';
+        '<strong>' + esc(p[1]) + '</strong></button>';
     }).join("") : '<p class="nu-products-empty">No encontramos productos con esa búsqueda.</p>';
   }
   function showList(restore = false) {
     selected = null;
     dialog.innerHTML = '<div class="nu-products-page">' + header("Productos.", "close") +
-      '<p class="nu-products-market">🇦🇷 Argentina · ARS</p>' +
       '<label class="nu-products-search">' + icon("search") + '<input type="search" data-product-search placeholder="Buscar producto" aria-label="Buscar producto" value="' + esc(query) + '"></label>' +
       '<div class="nu-products-filters" aria-label="Filtrar productos">' +
       [["all","Todos"],["individual","Individuales"],["kits","Kits"]].map(([v,label]) =>
         '<button type="button" data-product-action="filter" data-filter="' + v + '" aria-pressed="' + (filter === v) + '">' + label + '</button>').join("") +
-      '</div><div class="nu-products-grid"></div><p class="nu-products-note">Lista oficial del ' + priceDate + '. Los precios pueden cambiar.</p></div>';
+      '</div><div class="nu-products-grid"></div></div>';
     renderGrid();
     dialog.scrollTop = restore ? listScroll : 0;
     if (restore) dialog.querySelector('[data-index="' + dialog.dataset.lastIndex + '"]')?.focus({preventScroll:true});
@@ -82,16 +80,19 @@
     listScroll = dialog.scrollTop;
     selected = i;
     dialog.dataset.lastIndex = String(i);
-    dialog.innerHTML = '<div class="nu-products-page">' + header("Producto.", "list") +
+    dialog.innerHTML = '<div class="nu-products-page nu-product-detail">' +
+      '<div class="nu-product-back"><button type="button" class="nu-products-icon" data-product-action="list" aria-label="Volver a productos">' + icon("back") + '</button></div>' +
       '<div class="nu-product-detail-image"><img src="' + image(p) + '" alt="' + esc(p[1]) + '"></div>' +
+      '<section class="nu-product-info">' +
       (isKit(p) ? '<span class="nu-product-points">' + p[5] + ' puntos</span>' : '') +
-      '<h2 class="nu-product-detail-title">' + esc(p[1]) + '</h2><p>' + esc(p[2]) + '</p>' +
+      '<h1 class="nu-product-detail-title">' + esc(p[1]) + '</h1><p class="nu-product-description">' + esc(p[2]) + '</p>' +
       '<div class="nu-product-prices"><div><span>Precio público</span><strong>' + money(p[3]) + '</strong></div>' +
       '<div><span>Precio miembro</span><strong>' + money(p[4]) + '</strong></div></div>' +
-      '<p class="nu-products-note">Argentina · ARS · Lista del ' + priceDate + '</p>' +
-      '<button type="button" class="nu-product-share" data-product-action="share">' + icon("share") + ' Compartir</button>' +
-      '<p class="nu-product-share-status" role="status"></p>' +
-      '<a class="nu-product-source" href="' + source(p) + '" target="_blank" rel="noopener noreferrer">Ver en Nu Skin</a></div>';
+      '<p class="nu-products-note">Lista de precios del ' + priceDate + '</p>' +
+      '<div class="nu-product-actions">' +
+      '<button type="button" class="nu-product-share" data-product-action="share" aria-label="Compartir producto" title="Compartir">' + icon("share") + '</button>' +
+      '<a class="nu-product-source" href="' + source(p) + '" target="_blank" rel="noopener noreferrer">Ver en Nu Skin ' + icon("external") + '</a></div>' +
+      '<p class="nu-product-share-status" role="status"></p></section></div>';
     dialog.scrollTop = 0;
     dialog.querySelector('[data-product-action="list"]')?.focus({preventScroll:true});
   }

@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v242-profile-products";
+const CACHE="nuapp-v243-products-layout";
 
 const CORE=[
   "./assets/profile-products/ageloc-facial-kit-ar-AR.webp",
@@ -76,8 +76,8 @@ const CORE=[
   "./assets/dream-features/spring.webp",
   "./nu-trip-player-v1.js?v=1",
   "./dream-pexels-picker-v1.js?v=1",
-  "./nu-products-v1.js?v=1",
-  "./nu-products-v1.css?v=1",
+  "./nu-products-v1.js?v=2",
+  "./nu-products-v1.css?v=2",
   "./nu-editorial-v15.js?v=50-profile-products",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
