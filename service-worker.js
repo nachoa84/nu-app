@@ -1,7 +1,9 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v249-product-images";
+const CACHE="nuapp-v250-product-images";
+
 
 const CORE=[
+  "./assets/profile-products/photos-v6/smoothing-shampoo.webp",
   "./assets/profile-products/photos-v5/ageloc-facial-kit-ar-AR.webp",
   "./assets/profile-products/photos-v5/ageloc-piel-radiante-kit-ar-AR.webp",
   "./assets/profile-products/photos-v5/aha-glycolic-cleanser.webp",
@@ -141,7 +143,7 @@ const CORE=[
   "./nu-trip-player-v1.js?v=1",
   "./dream-pexels-picker-v1.js?v=1",
   "./nu-products-markets-v1.js?v=1",
-  "./nu-products-v1.js?v=8",
+  "./nu-products-v1.js?v=9",
   "./nu-products-v1.css?v=7",
   "./nu-editorial-v15.js?v=50-profile-products",
   "./routine-content.js?v=103a-unified-app-store",
