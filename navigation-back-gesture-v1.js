@@ -125,7 +125,8 @@
     touch = null;
     if (event.touches.length !== 1) return;
     const point = event.touches[0];
-    if (point.clientX > 28 || event.target.closest?.(excluded)) return;
+    const blocked = event.target.closest?.(excluded);
+    if (point.clientX > 28 || (blocked && !blocked.closest(".iris-ficha-viewer"))) return;
     touch = { x: point.clientX, y: point.clientY, claimed: false };
   }, { passive: true });
   document.addEventListener("touchmove", event => {
