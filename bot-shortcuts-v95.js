@@ -145,7 +145,17 @@
     list.className = "bot-quick-access-list is-categories";
     list.innerHTML = "";
 
-    categories.forEach(category => {
+    const search = document.createElement("input");
+    search.type = "search";
+    search.className = "iris-quick-search";
+    search.placeholder = "Buscar en accesos rápidos...";
+    search.setAttribute("aria-label", "Buscar en accesos rápidos");
+    const results = document.createElement("div");
+    results.className = "iris-quick-results";
+    list.append(search, results);
+    const showCategories = () => {
+      results.innerHTML = "";
+      categories.forEach(category => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = `bot-quick-access-row is-category tone-${category.tone}`;
@@ -159,7 +169,38 @@
       copy.append(strong, small);
       button.append(icon, copy, iconNode("arrow", "bot-quick-access-row-arrow"));
       button.onclick = () => renderCommandList(sheet, category, categories);
-      list.appendChild(button);
+      results.appendChild(button);
+      });
+    };
+    showCategories();
+    search.addEventListener("input", () => {
+      const fold = value => normalizedCommand(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const query = fold(search.value);
+      if (!query) { showCategories(); return; }
+      results.innerHTML = "";
+      let count = 0;
+      categories.forEach(category => category.items.forEach(item => {
+        if (!fold([item.label, item.command, category.title].join(" ")).includes(query)) return;
+        count++;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `bot-quick-access-row is-command tone-${category.tone}`;
+        const copy = document.createElement("span");
+        copy.className = "bot-quick-access-row-copy";
+        const title = document.createElement("strong");
+        title.textContent = item.label || item.command;
+        copy.appendChild(title);
+        button.append(iconNode(category.icon, "bot-quick-access-row-icon"), copy, iconNode("arrow", "bot-quick-access-row-arrow"));
+        button.onclick = category.id === "tramites-informacion" && item.command === "tramites"
+          ? () => renderTramitesCountryList(sheet, category, categories, item)
+          : () => chooseBotCommand(item);
+        results.appendChild(button);
+      }));
+      if (!count) {
+        const empty = document.createElement("p");
+        empty.textContent = "No encontramos accesos con esa búsqueda.";
+        results.appendChild(empty);
+      }
     });
   }
 
@@ -243,7 +284,7 @@
     });
   }
 
-  function openBotQuickAccess() {
+  function openBotQuickAccess(requestedCategory) {
     closeBotQuickAccess();
     if (typeof closeActionSheet === "function") closeActionSheet();
     const categories = commandCatalog();
@@ -302,7 +343,11 @@
     activeLayer = layer;
     document.body.appendChild(layer);
     document.body.classList.add("bot-quick-access-open");
-    renderCategoryList(sheet, categories);
+    const selected = typeof requestedCategory === "string"
+      ? categories.find(category => category.id === requestedCategory)
+      : null;
+    if (selected) renderCommandList(sheet, selected, categories);
+    else renderCategoryList(sheet, categories);
     keydownHandler = event => {
       if (event.key === "Escape") closeBotQuickAccess();
     };
@@ -406,7 +451,7 @@
     const button = document.getElementById("botShortcutsBtn");
     if (!button || button.dataset.quickAccessReady === "1") return;
     button.dataset.quickAccessReady = "1";
-    button.innerHTML = ICONS_V95.grid;
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>';
     button.onclick = openBotQuickAccess;
   }
 
