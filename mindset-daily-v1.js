@@ -34,80 +34,131 @@
     ["Avanzar con propósito", "Recordá por qué empezaste este proyecto y qué cambió desde entonces. Elegí una decisión de hoy que esté alineada con ese motivo. Si tu objetivo cambió, actualizalo. El propósito también puede evolucionar con la experiencia.", "¿Qué decisión conecta hoy con tu propósito?"]
   ].map(([title, text, question]) => ({ title, text, question }));
 
-  const icon = playing => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
-    (playing ? "M8 5v14 M16 5v14" : "M8 5l12 7-12 7z") + '"/></svg>';
+  const icon = playing => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="' +
+    (playing ? "M7 5h4v14H7z M14 5h4v14h-4z" : "M8 4l13 8-13 8z") + '"/></svg>';
   const dailyIndex = () => {
     const now = new Date();
     const date = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     return ((Math.floor(date / 86400000) % reflections.length) + reflections.length) % reflections.length;
   };
-  let playing = false, sentence = 0, run = 0, currentDay = dailyIndex(), error = "";
+  let playing = false, position = 0, run = 0, currentDay = dailyIndex(), error = "", ticker = null;
+  let startedAt = 0, startPosition = 0;
   const speech = () => window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function";
-  const sentences = () => reflections[currentDay].text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [reflections[currentDay].text];
-
+  const content = () => reflections[currentDay].text;
+  // Duration is estimated because device speech synthesis does not expose a media clock.
+  const secondsPerChar = 0.065;
+  const duration = () => Math.max(1, Math.ceil(content().length * secondsPerChar));
+  const format = seconds => {
+    const n = Math.max(0, Math.floor(seconds));
+    return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+  };
+  const waveform = () => Array.from({length: 64}, (_, i) => {
+    const envelope = 0.36 + 0.64 * Math.abs(Math.sin(i * 0.115 + 0.5));
+    const height = Math.round(4 + 24 * envelope * (0.35 + 0.65 * Math.abs(Math.sin(i * 2.37))));
+    return '<i style="--bar-height:' + height + 'px"></i>';
+  }).join("");
   function card() {
     const item = reflections[currentDay];
     return '<section id="nuMindsetHome" class="nmd-card" aria-label="Mindset del día">' +
-      '<div class="nmd-top"><div class="nmd-copy"><span class="nmd-kicker">Mindset del día</span><strong>' + item.title +
-      '</strong><small>Audio breve · Voz del dispositivo</small></div>' +
-      '<button type="button" class="nmd-play" data-nmd-play aria-label="' + (playing ? "Pausar audio" : "Escuchar audio") +
+      '<div class="nmd-kicker">Mindset del día</div>' +
+      '<div class="nmd-heading"><strong>' + item.title + '</strong></div>' +
+      '<div class="nmd-wave"><div class="nmd-bars" aria-hidden="true">' + waveform() + '</div>' +
+      '<input type="range" data-nmd-seek min="0" max="' + content().length + '" value="' + position +
+      '" aria-label="Posición del audio"></div>' +
+      '<div class="nmd-timeline"><div class="nmd-track"><span></span></div>' +
+      '<span data-nmd-time>0:00</span><span class="nmd-divider">/</span><span>' + format(duration()) + '</span></div>' +
+      '<div class="nmd-controls"><button type="button" class="nmd-play" data-nmd-play aria-label="' + (playing ? "Pausar audio" : "Escuchar audio") +
       '" aria-pressed="' + playing + '">' + icon(playing) + '</button></div>' +
       (error ? '<p class="nmd-error" role="status">' + error + '</p>' : '') + '</section>';
+  }
+  function paint() {
+    const el = document.getElementById("nuMindsetHome");
+    if (!el) return;
+    const fraction = Math.max(0, Math.min(1, position / content().length));
+    el.style.setProperty("--nmd-progress", (fraction * 100) + "%");
+    const seek = el.querySelector("[data-nmd-seek]");
+    if (seek && document.activeElement !== seek) seek.value = String(position);
+    if (seek) seek.setAttribute("aria-valuetext", format(fraction * duration()) + " de " + format(duration()));
+    el.querySelectorAll(".nmd-bars i").forEach((bar, i) => bar.classList.toggle("is-passed", i / 64 < fraction));
+    const time = el.querySelector("[data-nmd-time]");
+    if (time) time.textContent = format(fraction * duration());
   }
   function refresh(focus = false) {
     const el = document.getElementById("nuMindsetHome");
     if (!el) return;
     el.outerHTML = card();
+    paint();
     if (focus) document.querySelector("#nuMindsetHome [data-nmd-play]")?.focus({preventScroll:true});
   }
   function stop() {
     run++;
+    clearInterval(ticker); ticker = null;
     if (playing && speech()) window.speechSynthesis.cancel();
     playing = false;
   }
-  function speakNext(token) {
-    if (token !== run || !playing) return;
-    const parts = sentences();
-    if (sentence >= parts.length) {
-      playing = false; sentence = 0; refresh(); return;
-    }
-    const utterance = new window.SpeechSynthesisUtterance(parts[sentence].trim());
-    const voices = window.speechSynthesis.getVoices();
-    const spanish = voices.filter(v => /^es(?:-|_|$)/i.test(v.lang));
-    const voice = spanish.find(v => /^es[-_]AR$/i.test(v.lang)) || spanish.find(v => /^es[-_]419$/i.test(v.lang)) || spanish[0];
-    if (voice) utterance.voice = voice;
-    utterance.lang = voice?.lang || "es-AR";
-    utterance.rate = 0.92;
-    utterance.onend = () => {
-      if (token !== run) return;
-      sentence++; speakNext(token);
-    };
-    utterance.onerror = () => {
-      if (token !== run) return;
-      playing = false;
-      error = "No se pudo reproducir el audio en este dispositivo.";
-      refresh();
-    };
-    window.speechSynthesis.speak(utterance);
-  }
-  document.addEventListener("click", e => {
-    if (!e.target.closest?.("#nuMindsetHome [data-nmd-play]")) return;
-    error = "";
-    if (playing) { stop(); refresh(true); return; }
+  function start() {
     if (!speech()) {
       error = "Este dispositivo no ofrece reproducción por voz.";
       refresh(true); return;
     }
-    stop(); playing = true; refresh(true); speakNext(run);
+    if (position >= content().length) position = 0;
+    playing = true;
+    const token = ++run;
+    const offset = position;
+    const utterance = new window.SpeechSynthesisUtterance(content().slice(offset));
+    const voices = window.speechSynthesis.getVoices().filter(v => /^es(?:-|_|$)/i.test(v.lang));
+    const voice = voices.find(v => /^es[-_]AR$/i.test(v.lang)) || voices.find(v => /^es[-_]419$/i.test(v.lang)) || voices[0];
+    if (voice) utterance.voice = voice;
+    utterance.lang = voice?.lang || "es-AR";
+    utterance.rate = 0.92;
+    startedAt = Date.now(); startPosition = offset;
+    utterance.onboundary = e => {
+      if (token !== run || !Number.isFinite(e.charIndex)) return;
+      position = Math.min(content().length, offset + e.charIndex);
+      startPosition = position; startedAt = Date.now(); paint();
+    };
+    utterance.onend = () => {
+      if (token !== run) return;
+      stop(); position = content().length; refresh();
+    };
+    utterance.onerror = () => {
+      if (token !== run) return;
+      stop(); error = "No se pudo reproducir el audio en este dispositivo."; refresh();
+    };
+    refresh(true);
+    ticker = setInterval(() => {
+      if (!document.querySelector("#nuMindsetHome")) { stop(); return; }
+      position = Math.min(content().length - 1, startPosition + Math.floor((Date.now() - startedAt) / (secondsPerChar * 1000)));
+      paint();
+    }, 200);
+    try { window.speechSynthesis.speak(utterance); }
+    catch { stop(); error = "No se pudo reproducir el audio en este dispositivo."; refresh(); }
+  }
+  document.addEventListener("click", e => {
+    if (!e.target.closest?.("#nuMindsetHome [data-nmd-play]")) return;
+    error = "";
+    if (playing) { stop(); refresh(true); } else start();
+  });
+  let resumeAfterSeek = false;
+  document.addEventListener("input", e => {
+    if (!e.target.matches?.("#nuMindsetHome [data-nmd-seek]")) return;
+    const next = Number(e.target.value);
+    if (playing) { resumeAfterSeek = true; stop(); }
+    position = Math.max(0, Math.min(content().length, next));
+    paint();
+  });
+  document.addEventListener("change", e => {
+    if (!e.target.matches?.("#nuMindsetHome [data-nmd-seek]")) return;
+    if (resumeAfterSeek) { resumeAfterSeek = false; start(); }
   });
   window.addEventListener("nu-main-view-change", e => {
-    if (e.detail?.view !== "hoy" && playing) { stop(); sentence = 0; refresh(); }
+    if (e.detail?.view !== "hoy") { stop(); position = 0; refresh(); }
   });
-  window.addEventListener("pagehide", () => { stop(); sentence = 0; });
+  window.addEventListener("pagehide", () => { stop(); position = 0; });
   function updateDay() {
     const next = dailyIndex();
     if (next !== currentDay) {
-      stop(); sentence = 0; error = ""; currentDay = next; refresh();
+      stop(); position = 0; error = ""; currentDay = next; refresh();
     }
   }
   document.addEventListener("visibilitychange", () => {
@@ -115,6 +166,6 @@
   });
   window.NuMindsetDaily = {card};
   const placeholder = document.getElementById("nuMindsetHome");
-  if (placeholder) placeholder.outerHTML = card();
+  if (placeholder) { placeholder.outerHTML = card(); paint(); }
   setInterval(updateDay, 60000);
 })();
