@@ -1306,22 +1306,16 @@ function renderBotConversation({ scroll = false } = {}) {
     if (message.id === "greeting" && started) return;
 
     if (message.id === "greeting" && !started) {
-      const welcome = document.createElement("section");
-      welcome.className = "bot-native-welcome";
-      welcome.setAttribute("aria-label", "Ayuda del asistente");
-
-      const mark = document.createElement("span");
-      mark.className = "bot-native-welcome-mark";
-      mark.innerHTML = ICONS.bot;
-
-      const title = document.createElement("h2");
-      title.textContent = "Preguntame lo que necesites";
-
-      const text = document.createElement("p");
-      text.textContent = "Hola, soy Iris. Estoy acá para ayudarte, encontrar recursos y acompañarte en cada paso.";
-
-      welcome.append(mark, title, text);
-      thread.appendChild(welcome);
+      if (window.NuIrisPastel) {
+        thread.appendChild(window.NuIrisPastel.welcome());
+      } else {
+        const welcome = document.createElement("section");
+        welcome.className = "bot-native-welcome";
+        const title = document.createElement("h2");
+        title.textContent = "Hola, ¿en qué te ayudo?";
+        welcome.appendChild(title);
+        thread.appendChild(welcome);
+      }
       return;
     }
 
