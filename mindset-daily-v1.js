@@ -65,8 +65,8 @@
     const hill = (center, width, height) => height * Math.exp(-Math.pow((x - center) / width, 2));
     const amplitude = 0.08 + hill(0.13, 0.085, 0.42) + hill(0.34, 0.052, 0.16)
       + hill(0.54, 0.09, 0.51) + hill(0.88, 0.052, 0.91);
-    const height = (3 + 26 * Math.min(1, amplitude)).toFixed(1);
-    return '<i style="--bar-height:' + height + 'px;--bar-delay:' + (i % 12) * -0.07 + 's"></i>';
+    const height = (4 + 34 * Math.min(1, amplitude)).toFixed(1);
+    return '<i style="--bar-height:' + height + 'px;--bar-delay:' + (i * -0.045).toFixed(3) + 's"></i>';
   }).join("");
   function card() {
     const item = reflections[currentDay];

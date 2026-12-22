@@ -18,12 +18,12 @@
 #nuMindsetHome .nmd-heading {margin-top:8px;line-height:1.2}
 #nuMindsetHome .nmd-heading strong {font-size:21px;font-weight:600}
 #nuMindsetHome .nmd-description {margin:5px 0 0;font-size:14px;line-height:1.4;color:#4d617c}
-#nuMindsetHome .nmd-wave {position:relative;margin-top:14px;height:38px}
-#nuMindsetHome .nmd-bars {height:100%;display:flex;align-items:center;gap:1px;overflow:hidden}
-#nuMindsetHome .nmd-bars i {flex:1 1 0;min-width:0;height:var(--bar-height);border-radius:2px;background:#879bb3}
+#nuMindsetHome .nmd-wave {position:relative;margin-top:14px;height:44px}
+#nuMindsetHome .nmd-bars {height:100%;display:flex;align-items:flex-end;gap:1px;overflow:hidden}
+#nuMindsetHome .nmd-bars i {flex:1 1 0;min-width:0;height:var(--bar-height);border-radius:2px 2px 0 0;background:#879bb3;transform-origin:bottom center}
 #nuMindsetHome .nmd-bars i.is-passed {background:#344d6e}
-#nuMindsetHome.is-playing .nmd-bars i {animation:nmd-wave-pulse 1.15s ease-in-out infinite alternate;animation-delay:var(--bar-delay)}
-@keyframes nmd-wave-pulse {from {transform:scaleY(.86)} to {transform:scaleY(1)}}
+#nuMindsetHome.is-playing .nmd-bars i {animation:nmd-wave-pulse 3.4s ease-in-out infinite;animation-delay:var(--bar-delay)}
+@keyframes nmd-wave-pulse {0%,100% {transform:scaleY(.78)} 50% {transform:scaleY(1.1)}}
 #nuMindsetHome [data-nmd-seek] {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 #nuMindsetHome .nmd-wave:focus-within {outline:2px solid #52759f;outline-offset:3px;border-radius:4px}
 #nuMindsetHome .nmd-timeline {margin-top:10px;color:#52637a;font-variant-numeric:tabular-nums}
