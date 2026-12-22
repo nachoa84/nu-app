@@ -12,39 +12,12 @@
       commands: ["loi", "primera venta", "crear nuevo id", "crear una oferta", "oportunidad de negocio"]
     },
     {
-      id: "productos-asesoramiento",
-      title: "Productos y asesoramiento",
-      description: "Uso, materiales y apoyo para asesorar.",
-      tone: "blue",
-      icon: "products",
-      commands: [
-        "como usar boost",
-        "como usar lumi spa",
-        "como usar galvanic spa",
-        "como usar collagen+",
-        "como usar facial spa",
-        "como usar well spa",
-        "como usar face wash 180",
-        "box colageno",
-        "como asesorar lumi spa",
-        "estrategia colageno europa"
-      ]
-    },
-    {
       id: "tramites-informacion",
       title: "Trámites e información",
       description: "Gestiones, documentación e información por mercado.",
       tone: "orange",
       icon: "document",
       commands: ["tramites", "cambio miembro afiliado", "info argentina"]
-    },
-    {
-      id: "comunidad-llamadas",
-      title: "Comunidad y llamadas",
-      description: "Encuentros, comunidad y acompañamiento.",
-      tone: "pink",
-      icon: "people",
-      commands: ["comunidad ok"]
     },
     {
       id: "herramientas",
