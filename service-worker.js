@@ -1,10 +1,10 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v266-iris-actions";
+const CACHE="nuapp-v267-iris-inline";
 
 
 const CORE=[
-  "./iris-chatia-v2.css?v=2",
-  "./iris-chatia-v2.js?v=2",
+  "./iris-chatia-v2.css?v=3",
+  "./iris-chatia-v2.js?v=3",
   "./iris-pastel-v1.css?v=1",
   "./iris-pastel-v1.js?v=1",
   "./assets/profile-products/photos-v7/renuspa-io.webp",
@@ -163,8 +163,8 @@ const CORE=[
   "./routine-sync.js?v=routine-replay-1",
   "./routine-replay-v1.js?v=1",
   "./iris-ai-client-escalation-v1.js?v=1",
-  "./bot.js?v=158-iris-chatia",
-  "./bot-shortcuts-v95.js?v=quick-access-4",
+  "./bot.js?v=159-iris-inline",
+  "./bot-shortcuts-v95.js?v=quick-access-5",
   "./assets/custom/nuskin-logo-icon.svg",
   "./assets/custom/foco-live-card.png",
   "./assets/catalogos/catalogo-europa-02-2026.pdf",
