@@ -300,6 +300,143 @@
     });
   }
 
+  function openInlineBotQuickAccess(requestedCategory) {
+    const ui = window.NuIrisInline;
+    if (!ui) return;
+    closeBotQuickAccess();
+    const categories = commandCatalog();
+    if (!categories.length) {
+      if (typeof toast === "function") toast("No hay accesos disponibles.", { type: "info" });
+      return;
+    }
+    const panel = ui.mount("access");
+    if (!panel) return;
+    panel.classList.add("iris-inline-access");
+    const header = document.createElement("div");
+    header.className = "iris-inline-access-header";
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "iris-inline-back";
+    back.textContent = "‹ Volver";
+    const heading = document.createElement("h3");
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "iris-inline-close";
+    close.setAttribute("aria-label", "Cerrar accesos rápidos");
+    close.innerHTML = ICONS_V95.close;
+    const body = document.createElement("div");
+    body.className = "iris-inline-access-body";
+    header.append(back, heading, close);
+    panel.append(header, body);
+    close.onclick = () => {
+      ui.dismiss("access");
+      document.getElementById("botShortcutsBtn")?.focus({ preventScroll: true });
+    };
+    function select(item) {
+      ui.dismiss("access");
+      chooseBotCommand(item);
+    }
+    function card(title, description, icon, tone, onClick) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `iris-inline-option tone-${tone}`;
+      const copy = document.createElement("span");
+      copy.className = "iris-inline-option-copy";
+      const name = document.createElement("strong");
+      name.textContent = title;
+      copy.append(name);
+      if (description) {
+        const detail = document.createElement("small");
+        detail.textContent = description;
+        copy.append(detail);
+      }
+      button.append(iconNode(icon, "iris-inline-option-icon"), copy, iconNode("arrow", "iris-inline-option-arrow"));
+      button.onclick = onClick;
+      return button;
+    }
+    function show(title, backAction) {
+      heading.textContent = title;
+      back.hidden = !backAction;
+      back.onclick = backAction || null;
+      body.replaceChildren();
+    }
+    function reveal() { ui.reveal(panel); }
+    function showCountries(category, parent) {
+      show(parent.label || parent.title || "Trámites", () => showCategory(category));
+      resolveCommandItems(TRAMITES_COUNTRY_COMMANDS).forEach(item => {
+        body.append(card(tramitesCountryLabel(item), "", category.icon, category.tone, () => select(item)));
+      });
+      reveal();
+    }
+    function showCategory(category) {
+      show(category.title, showCategories);
+      category.items.forEach(item => {
+        const isCountries = category.id === "tramites-informacion" && item.command === "tramites";
+        body.append(card(item.label || item.command, "", category.icon, category.tone,
+          () => isCountries ? showCountries(category, item) : select(item)));
+      });
+      reveal();
+    }
+    function showCategories() {
+      show("Accesos rápidos", null);
+      const search = document.createElement("input");
+      search.type = "search";
+      search.className = "iris-inline-search";
+      search.placeholder = "Buscar un acceso...";
+      search.setAttribute("aria-label", "Buscar un acceso rápido");
+      const results = document.createElement("div");
+      results.className = "iris-inline-results";
+      const intro = document.createElement("p");
+      intro.className = "iris-inline-intro";
+      intro.textContent = "Elegí una categoría o buscá un recurso.";
+      body.append(intro, search, results);
+      function renderResults() {
+        results.replaceChildren();
+        const fold = value => normalizedCommand(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const query = fold(search.value);
+        if (!query) {
+          categories.forEach(category => results.append(card(category.title, category.description,
+            category.icon, category.tone, () => showCategory(category))));
+          return;
+        }
+        let count = 0;
+        categories.forEach(category => category.items.forEach(item => {
+          const terms = fold([item.label, item.command, category.title, ...(Array.isArray(item.commands) ? item.commands : [])].join(" "));
+          if (!query.split(/\s+/).every(word => terms.includes(word))) return;
+          count++;
+          const isCountries = category.id === "tramites-informacion" && item.command === "tramites";
+          results.append(card(item.label || item.command, "", category.icon, category.tone,
+            () => isCountries ? showCountries(category, item) : select(item)));
+        }));
+        if (!count) {
+          const empty = document.createElement("p");
+          empty.className = "iris-inline-empty";
+          empty.textContent = "No encontramos un acceso directo.";
+          results.append(empty);
+        }
+        const ask = document.createElement("button");
+        ask.type = "button";
+        ask.className = "iris-inline-ask";
+        ask.textContent = `Preguntarle a Iris: ${search.value.trim()}`;
+        ask.onclick = () => select({ command: search.value.trim() });
+        results.append(ask);
+      }
+      search.addEventListener("input", renderResults);
+      search.addEventListener("keydown", event => {
+        if (event.key === "Enter" && search.value.trim()) {
+          event.preventDefault();
+          select({ command: search.value.trim() });
+        }
+      });
+      renderResults();
+      reveal();
+    }
+    const selected = typeof requestedCategory === "string"
+      ? categories.find(category => category.id === requestedCategory) : null;
+    if (selected) showCategory(selected);
+    else showCategories();
+  }
+
   function openBotQuickAccess(requestedCategory) {
     closeBotQuickAccess();
     if (typeof closeActionSheet === "function") closeActionSheet();
@@ -481,12 +618,12 @@
     if (!button || button.dataset.quickAccessReady === "1") return;
     button.dataset.quickAccessReady = "1";
     button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>';
-    button.onclick = openBotQuickAccess;
+    button.onclick = openInlineBotQuickAccess;
   }
 
   setupIrisHeaderPolish();
   setupBotQuickAccess();
-  window.openBotQuickAccess = openBotQuickAccess;
-  window.closeBotQuickAccess = closeBotQuickAccess;
+  window.openBotQuickAccess = openInlineBotQuickAccess;
+  window.closeBotQuickAccess = () => { closeBotQuickAccess(); window.NuIrisInline?.dismiss("access"); };
 })();
 
