@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v262-mindset-detail";
+const CACHE="nuapp-v263-iris-shortcuts";
 
 
 const CORE=[
@@ -131,7 +131,7 @@ const CORE=[
   "./bot.css?v=143-iris-layout-9",
   "./favorites.css?v=94-bot-folders",
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
-  "./bot-content.js?v=product-guides-1",
+  "./bot-content.js?v=monthly-community-1",
   "./ui-core.js?v=mindset-view-1",
   "./nu-editorial-v15.css?v=40-pexels",
   "./journey-slider-v1.js?v=1",
@@ -160,7 +160,7 @@ const CORE=[
   "./routine-replay-v1.js?v=1",
   "./iris-ai-client-escalation-v1.js?v=1",
   "./bot.js?v=156-product-guides",
-  "./bot-shortcuts-v95.js?v=product-guides-1",
+  "./bot-shortcuts-v95.js?v=quick-access-2",
   "./assets/custom/nuskin-logo-icon.svg",
   "./assets/custom/foco-live-card.png",
   "./assets/catalogos/catalogo-europa-02-2026.pdf",
