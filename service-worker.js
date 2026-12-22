@@ -1,8 +1,10 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v263-iris-shortcuts";
+const CACHE="nuapp-v264-iris-pastel";
 
 
 const CORE=[
+  "./iris-pastel-v1.css?v=1",
+  "./iris-pastel-v1.js?v=1",
   "./assets/profile-products/photos-v7/renuspa-io.webp",
   "./assets/profile-products/photos-v8/smoothing-shampoo.webp",
   "./assets/profile-products/photos-v5/ageloc-facial-kit-ar-AR.webp",
@@ -159,8 +161,8 @@ const CORE=[
   "./routine-sync.js?v=routine-replay-1",
   "./routine-replay-v1.js?v=1",
   "./iris-ai-client-escalation-v1.js?v=1",
-  "./bot.js?v=156-product-guides",
-  "./bot-shortcuts-v95.js?v=quick-access-2",
+  "./bot.js?v=157-iris-pastel",
+  "./bot-shortcuts-v95.js?v=quick-access-3",
   "./assets/custom/nuskin-logo-icon.svg",
   "./assets/custom/foco-live-card.png",
   "./assets/catalogos/catalogo-europa-02-2026.pdf",
