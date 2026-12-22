@@ -255,3 +255,23 @@
 }
 
 #app #nuDreams .nu-trip-photo-credit { color: #52616b; font-size: 11px; margin: -14px 0 20px; }
+
+/* Trip video and cover controls. */
+#app #nuDreams .nu-trip-clip { padding: 11px; }
+#app #nuDreams .nu-trip-clip-thumb { flex-basis: clamp(88px, 29vw, 128px); }
+#app #nuDreams .nu-trip-clips { margin-bottom: 16px; }
+#app #nuDreams .nu-trip-cover-edit {
+  position: absolute; z-index: 4; top: 14px; right: 14px;
+  display: grid; place-items: center; width: 40px; height: 40px;
+  padding: 0; border: 1px solid #ffffff80; border-radius: 50%;
+  color: #20354b; background: #ffffffe0; cursor: pointer;
+}
+#app #nuDreams .nu-trip-cover-edit svg { width: 20px; height: 20px; }
+#app #nuDreams .nu-trip-cover-edit:focus-visible { outline: 3px solid #e6a94b; outline-offset: 2px; }
+#app #nuDreams .nu-trip-image-credits { color: #52616b; font-size: 12px; margin: 0 0 20px; }
+#app #nuDreams .nu-trip-image-credits summary { cursor: pointer; }
+#app #nuDreams .nu-trip-image-credits a { color: inherit; text-decoration: underline; }
+@media (max-width: 350px) {
+  #app #nuDreams .nu-trip-clip { padding: 9px; }
+  #app #nuDreams .nu-trip-clip-thumb { flex-basis: clamp(76px, 27vw, 95px); }
+}
