@@ -49,6 +49,7 @@
   };
 
   let activeLayer = null;
+  let previousFocus = null;
   let activeCategory = null;
   let keydownHandler = null;
 
@@ -99,13 +100,18 @@
   function closeBotQuickAccess() {
     if (!activeLayer) return;
     const layer = activeLayer;
+    const focusTarget = previousFocus;
+    previousFocus = null;
     activeLayer = null;
     activeCategory = null;
     document.body.classList.remove("bot-quick-access-open");
     if (keydownHandler) document.removeEventListener("keydown", keydownHandler);
     keydownHandler = null;
     layer.classList.add("is-closing");
-    window.setTimeout(() => layer.remove(), 180);
+    window.setTimeout(() => {
+      layer.remove();
+      if (!activeLayer && focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
+    }, 180);
   }
 
   function chooseBotCommand(item) {
@@ -144,6 +150,7 @@
     back.hidden = true;
     list.className = "bot-quick-access-list is-categories";
     list.innerHTML = "";
+    list.scrollTop = 0;
 
     const search = document.createElement("input");
     search.type = "search";
@@ -180,7 +187,8 @@
       results.innerHTML = "";
       let count = 0;
       categories.forEach(category => category.items.forEach(item => {
-        if (!fold([item.label, item.command, category.title].join(" ")).includes(query)) return;
+        const searchable = fold([item.label, item.command, category.title, ...(Array.isArray(item.commands) ? item.commands : [])].join(" "));
+        if (!query.split(/\s+/).every(word => searchable.includes(word))) return;
         count++;
         const button = document.createElement("button");
         button.type = "button";
@@ -196,11 +204,17 @@
           : () => chooseBotCommand(item);
         results.appendChild(button);
       }));
+      const searchIris = document.createElement("button");
+      searchIris.type = "button";
+      searchIris.className = "iris-search-in-chat";
+      searchIris.textContent = `Preguntarle a Iris: ${search.value.trim()}`;
+      searchIris.onclick = () => chooseBotCommand({ command: search.value.trim() });
       if (!count) {
         const empty = document.createElement("p");
-        empty.textContent = "No encontramos accesos con esa búsqueda.";
+        empty.textContent = "No encontramos accesos directos con esa búsqueda.";
         results.appendChild(empty);
       }
+      results.appendChild(searchIris);
     });
   }
 
@@ -227,6 +241,7 @@
     back.onclick = () => renderCategoryList(sheet, categories);
     list.className = "bot-quick-access-list is-commands";
     list.innerHTML = "";
+    list.scrollTop = 0;
 
     category.items.forEach(item => {
       const button = document.createElement("button");
@@ -267,6 +282,7 @@
     back.onclick = () => renderCommandList(sheet, category, categories);
     list.className = "bot-quick-access-list is-commands";
     list.innerHTML = "";
+    list.scrollTop = 0;
 
     resolveCommandItems(TRAMITES_COUNTRY_COMMANDS).forEach(item => {
       const button = document.createElement("button");
@@ -340,6 +356,7 @@
     handle.addEventListener("pointerup", finishDrag);
     handle.addEventListener("pointercancel", finishDrag);
 
+    previousFocus = document.activeElement;
     activeLayer = layer;
     document.body.appendChild(layer);
     document.body.classList.add("bot-quick-access-open");
@@ -349,10 +366,22 @@
     if (selected) renderCommandList(sheet, selected, categories);
     else renderCategoryList(sheet, categories);
     keydownHandler = event => {
-      if (event.key === "Escape") closeBotQuickAccess();
+      if (event.key === "Escape") { closeBotQuickAccess(); return; }
+      if (event.key !== "Tab") return;
+      const focusable = [...sheet.querySelectorAll("button:not([disabled]), input:not([disabled])")]
+        .filter(element => element.getClientRects().length && !element.hidden);
+      if (!focusable.length) return;
+      if (event.shiftKey && document.activeElement === focusable[0]) {
+        event.preventDefault(); focusable.at(-1).focus();
+      } else if (!event.shiftKey && document.activeElement === focusable.at(-1)) {
+        event.preventDefault(); focusable[0].focus();
+      }
     };
     document.addEventListener("keydown", keydownHandler);
-    window.requestAnimationFrame(() => layer.classList.add("is-visible"));
+    window.requestAnimationFrame(() => {
+      layer.classList.add("is-visible");
+      sheet.querySelector(".bot-quick-access-close")?.focus({ preventScroll: true });
+    });
   }
 
   function setupIrisHeaderPolish() {
