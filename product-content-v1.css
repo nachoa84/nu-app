@@ -318,3 +318,14 @@ html body.nu-routines-tab #app #view-hoy.active:not(.day-open) .home-routine-car
   opacity: .38;
   cursor: default;
 }
+
+
+/* Guides inside Contenido */
+.nu-guide-text { white-space: pre-line; overflow-wrap: anywhere; }
+.nu-guide-document { margin: 0 0 16px; }
+.nu-guide-document h3 { margin: 18px 0 6px; font-size: 1rem; }
+.nu-guide-link { display: inline-flex; margin: 10px 8px 0 0; padding: 10px 14px; border-radius: 18px; background: #e8eff9; color: #193b66; font-weight: 600; text-decoration: none; }
+.nu-guide-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 14px; }
+.nu-guide-image { color: inherit; text-decoration: none; min-width: 0; }
+.nu-guide-image img { width: 100%; height: auto; display: block; border-radius: 12px; }
+.nu-guide-image small { display: block; padding: 5px 0; }

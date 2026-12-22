@@ -20,6 +20,8 @@
       commands: [
         "como usar boost",
         "como usar lumi spa",
+        "como usar galvanic spa",
+        "como usar collagen+",
         "como usar facial spa",
         "como usar well spa",
         "como usar face wash 180",
@@ -440,3 +442,4 @@
   window.openBotQuickAccess = openBotQuickAccess;
   window.closeBotQuickAccess = closeBotQuickAccess;
 })();
+

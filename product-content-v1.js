@@ -166,7 +166,7 @@
     whatsapp: "M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.5-4.8a8.5 8.5 0 1 1 16-4.2Z M8.4 7.4c-.7.4-1.2 1.3-.9 2.4.6 2.6 3.5 5.6 6.2 6.2 1.1.3 2-.2 2.4-.9l.4-1.2-2.7-1.4-1 1a8 8 0 0 1-3.6-3.6l1-1-1.4-2.7z"
   };
   const icon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (paths[key] || paths.arrow) + '"/></svg>';
-  let productId = "", section = "", day = 1, allDays = false, collection = null;
+  let productId = "", section = "", day = 1, allDays = false, collection = null, entryReturn = null;
   const drafts = new Map();
   const rootEl = () => document.getElementById("nuProductContent");
   const docUrl = file => "/assets/iris/fichas-tecnicas/es-ar/" + file;
@@ -247,7 +247,9 @@
         '<h2 class="npc-heading">Explorá el producto</h2><div class="npc-sections">' +
         sections.map(([id, label, sub, glyph], i) => '<button type="button" class="npc-tile npc-tone-' + (i % 4) +
           '" data-npc="section:' + id + '"><span class="npc-symbol">' + icon(glyph) + '</span><span class="npc-tile-copy"><strong>' +
-          label + '</strong><small>' + sub + '</small></span><span class="npc-arrow">' + icon("arrow") + '</span></button>').join("") + '</div>';
+          label + '</strong><small>' + sub + '</small></span><span class="npc-arrow">' + icon("arrow") + '</span></button>').join("") +
+        (window.NuProductGuides?.forProduct(productId) || []).map(g =>
+          '<button class="npc-tile npc-tone-0" type="button" data-npg="' + esc(g.id) + '" data-npg-product="' + esc(productId) + '"><span class="npc-symbol">' + icon("file") + '</span><span class="npc-tile-copy"><strong>' + esc(g.title) + '</strong><small>Guía ampliada</small></span><span class="npc-arrow">' + icon("arrow") + '</span></button>').join("") + '</div>';
 
       return;
     }
@@ -320,6 +322,13 @@
   }
   window.NuProductContent = {
     openCollection,
+    openSection(id, target = "", onBack = null) {
+      if (!products[id] || (target && !sections.some(s => s[0] === target))) return false;
+      openProduct(id);
+      entryReturn = typeof onBack === "function" ? onBack : null;
+      if (target) { section = target; render(); scrollTop(); }
+      return true;
+    },
     openContent(id, requestedDay) {
       if (products[id]) {
         openProduct(id); section = "publish"; day = requestedDay; allDays = false; render(); scrollTop(); return true;
@@ -339,7 +348,7 @@
   function scrollTop() { window.scrollTo({top:0, behavior:"auto"}); }
   function openProduct(id) {
     if (!products[id]) return;
-    collection = null; productId = id; section = ""; day = 1; allDays = false;
+    collection = null; entryReturn = null; productId = id; section = ""; day = 1; allDays = false;
     activateMainView("product-content");
     render(); scrollTop();
   }
@@ -426,7 +435,8 @@
       try { await c.onComplete(day); if (collection === c) renderCollection(); }
       catch (error) { button.disabled = false; if (status) status.textContent = error.message || "No se pudo guardar."; }
     } else if (action === "back") {
-      if (section) { section = ""; render(); scrollTop(); }
+      if (entryReturn) { const back = entryReturn; entryReturn = null; back(); }
+      else if (section) { section = ""; render(); scrollTop(); }
       else { productId = ""; activateMainView("misrutinas"); }
     } else if (action === "progress") {
       setActiveRoutineV92(productId); activateMainView("rutina");
@@ -473,5 +483,6 @@
     else if (event.detail.view !== "product-content" && collection) { collection = null; section = ""; }
   });
 })(typeof globalThis !== "undefined" ? globalThis : this);
+
 
 

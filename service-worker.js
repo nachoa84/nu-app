@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v253-market-picker";
+const CACHE="nuapp-v254-product-guides";
 
 
 const CORE=[
@@ -87,8 +87,10 @@ const CORE=[
   "./content-calendar-client-v1.js?v=1",
   "./mindset-daily-v1.js?v=2",
   "./mindset-daily-v1.css?v=2",
-  "./product-content-v1.js?v=10-content-calendar",
-  "./product-content-v1.css?v=7-content-calendar",
+  "./product-content-v1.js?v=11-product-guides",
+  "./product-guides-data-v1.js?v=1",
+  "./product-guides-v1.js?v=1",
+  "./product-content-v1.css?v=8-product-guides",
   "./notification-visual-v1.js?v=6",
   "./notification-entry-v1.js?v=3",
   "./notification-entry-v1.css?v=1",
@@ -129,7 +131,7 @@ const CORE=[
   "./bot.css?v=143-iris-layout-9",
   "./favorites.css?v=94-bot-folders",
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
-  "./bot-content.js?v=europe-home-1",
+  "./bot-content.js?v=product-guides-1",
   "./ui-core.js?v=iris-saved-1",
   "./nu-editorial-v15.css?v=40-pexels",
   "./journey-slider-v1.js?v=1",
@@ -157,8 +159,8 @@ const CORE=[
   "./routine-sync.js?v=routine-replay-1",
   "./routine-replay-v1.js?v=1",
   "./iris-ai-client-escalation-v1.js?v=1",
-  "./bot.js?v=143-keyboard-layout",
-  "./bot-shortcuts-v95.js?v=europe-home-1",
+  "./bot.js?v=156-product-guides",
+  "./bot-shortcuts-v95.js?v=product-guides-1",
   "./assets/custom/nuskin-logo-icon.svg",
   "./assets/custom/foco-live-card.png",
   "./assets/catalogos/catalogo-europa-02-2026.pdf",
@@ -674,6 +676,7 @@ self.addEventListener(
     );
   }
 );
+
 
 
 

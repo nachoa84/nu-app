@@ -938,6 +938,26 @@ function openOpportunityPreview(items, options = {}) {
 function createBotResourceCard(block) {
   if (!block) return null;
 
+  if (block.type === "content-link") {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "bot-resource-card bot-resource-document";
+    const icon = document.createElement("span");
+    icon.className = "bot-resource-icon";
+    icon.innerHTML = ICONS.folder;
+    const copy = document.createElement("span");
+    copy.className = "bot-resource-copy";
+    copy.append(
+      Object.assign(document.createElement("small"), {textContent:"CONTENIDO"}),
+      Object.assign(document.createElement("strong"), {textContent:block.title || "Abrir guía"})
+    );
+    const arrow = document.createElement("span");
+    arrow.className = "bot-resource-arrow"; arrow.innerHTML = ICONS.arrow;
+    card.append(icon, copy, arrow);
+    card.onclick = () => window.NuProductGuides?.open(block.guideId, "iris");
+    return card;
+  }
+
   if (block.type === "ficha") {
     const card = document.createElement("button");
     card.type = "button";
@@ -1231,10 +1251,17 @@ function createBotResourceCard(block) {
 }
 
 function appendBotResponseContent(wrap, message) {
-  const blocks =
+  let blocks =
     Array.isArray(message.blocks)
       ? message.blocks
       : [];
+
+  // Older conversations may contain the former copies of migrated guides.
+  // Display the current guide from Contenido when the old topic is opened.
+  const migrated = window.NuProductGuideData?.[message.topicId];
+  if (migrated && !blocks.some(block => block?.type === "content-link")) {
+    blocks = [{type:"content-link", guideId:message.topicId, title:migrated.title}];
+  }
 
   if (!blocks.length) {
     const bubble = document.createElement("div");
@@ -2099,3 +2126,4 @@ if (window.visualViewport) {
 }
 
 window.addEventListener("resize", updateBotKeyboardState);
+
