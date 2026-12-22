@@ -91,6 +91,7 @@
   }
   function setMode(next) {
     mode = next;
+    if (next !== "history") deletingId = null;
     if (!root) return;
     root.dataset.irisMode = next;
     const browsing = next === "history" || next === "discover";
@@ -125,25 +126,40 @@
     setMode("chat");
     renderBotConversation({scroll:true});
   }
+  let deletingId = null;
   function confirmDelete(id) {
-    closeMenu();
-    const item = readHistory().find(x => x.id === id);
-    if (!item) return;
-    const dialog = document.createElement("dialog");
-    dialog.className = "iris-v3-dialog";
-    dialog.setAttribute("aria-labelledby", "irisDeleteTitle");
-    dialog.innerHTML = '<div class="iris-v3-dialog-icon">' + icon("trash") + '</div><h2 id="irisDeleteTitle">¿Eliminar conversación?</h2><p>Se eliminará del historial de este dispositivo. Tus recursos guardados se conservan.</p><div class="iris-v3-dialog-actions"></div>';
-    const actions = dialog.querySelector(".iris-v3-dialog-actions");
-    actions.append(makeButton("iris-v3-secondary", "Cancelar", null, () => dialog.close()));
-    actions.append(makeButton("iris-v3-primary", "Eliminar", null, () => {
-      writeHistory(readHistory().filter(x => x.id !== id));
-      if (active === id) newChat();
-      dialog.close();
-      if (mode === "history") renderHistory();
-    }));
-    dialog.addEventListener("close", () => dialog.remove(), {once:true});
-    document.body.append(dialog); dialog.showModal();
-    actions.firstElementChild.focus();
+    if (!readHistory().some(x => x.id === id)) return;
+    deletingId = id;
+    setMode("history");
+    const cancel = $("irisDeleteCancel");
+    if (cancel) {
+      cancel.focus({preventScroll:true});
+      cancel.closest(".iris-delete-confirm")?.scrollIntoView({block:"nearest"});
+    }
+  }
+  function cancelDelete() {
+    deletingId = null;
+    renderHistory();
+  }
+  function deleteConversation(id) {
+    if (!writeHistory(readHistory().filter(x => x.id !== id))) return;
+    deletingId = null;
+    if (active === id) newChat();
+    setMode("history");
+  }
+  function deleteConfirmation(item) {
+    const box = document.createElement("section");
+    box.className = "iris-delete-confirm";
+    box.setAttribute("aria-label","Confirmar eliminación");
+    const label = document.createElement("small"); label.textContent = "Eliminar del historial";
+    const title = document.createElement("strong"); title.textContent = item.title;
+    const note = document.createElement("p"); note.textContent = "Se eliminará esta conversación de este dispositivo. Tus recursos guardados se conservan.";
+    const actions = document.createElement("div"); actions.className = "iris-delete-actions";
+    const cancel = makeButton("iris-delete-cancel","Cancelar",null,cancelDelete);
+    cancel.id = "irisDeleteCancel";
+    actions.append(cancel,makeButton("iris-delete-submit","Eliminar",null,() => deleteConversation(item.id)));
+    box.append(label,title,note,actions);
+    return box;
   }
   function ask(query) {
     if (!query || typeof botAsk !== "function") return;
@@ -204,6 +220,7 @@
       const items = readHistory().sort((a,b) => b.updatedAt-a.updatedAt).filter(x => escFold(x.title + " " + x.messages.map(m => m.text || "").join(" ")).includes(escFold(q)));
       if (!items.length) { const p = document.createElement("p"); p.className = "iris-empty"; p.textContent = q ? "No hay conversaciones que coincidan." : "Tus conversaciones aparecerán acá cuando empieces a preguntar."; list.append(p); }
       items.forEach(item => {
+        if (item.id === deletingId) { list.append(deleteConfirmation(item)); return; }
         const row = document.createElement("div"); row.className = "iris-history-row";
         const open = document.createElement("button"); open.type = "button"; open.className = "iris-history-open";
         open.innerHTML = '<span class="iris-history-icon">' + icon("chat") + '</span>';
@@ -220,24 +237,99 @@
     today.forEach(item => suggestions.append(topicCard(item,true)));
     body.append(suggestions, heading("Conversaciones recientes"),list); screen.append(body); draw();
   }
+  // Each resource remains searchable and opens its existing Iris response.
+  const discoveryGroups = [
+    {section:"Negocio", title:"Inicio y negocio", description:"Conocé la oportunidad y los primeros pasos.", ids:["oportunidad-negocio","primera-venta","plan-ganancias","loi","crear-nuevo-id","crear-oferta"]},
+    {section:"Gestiones", title:"Trámites", description:"Documentación y cobro de comisiones por país.", ids:["tramites","tramites-argentina","tramites-chile","tramites-colombia","tramites-espana","tramites-italia","tramites-mexico","tramites-peru"], variants:true},
+    {section:"Gestiones", title:"Cuenta y pedidos", description:"Gestioná tu cuenta y tus pedidos.", ids:["cambio-miembro-afiliado","cambio-cliente-miembro-colombia","verificar-datos-cuenta","cancelacion-pedidos"]},
+    {section:"Productos", title:"Cómo usar", description:"Guías de uso de productos y tecnologías.", ids:["como-usar","como-usar-lumispa","como-usar-wellspa","como-usar-galvanic-spa","como-usar-boost","como-usar-facial-spa","como-usar-face-wash-180","como-usar-collagen"], variants:true},
+    {section:"Productos", title:"Información y asesoramiento", description:"Fichas y recursos para compartir y asesorar.", ids:["fichas-tecnicas","asesorar-lumispa","box-colageno","estrategia-colageno-europa"]},
+    {section:"Herramientas", title:"Plataformas y recursos", description:"Accedé a las herramientas de Nu Skin.", ids:["info-center","stela","vera","navegar-pagina","catalogos","galeria-oficial","info-argentina","comunidad-llamadas"]}
+  ];
+  function discoverCatalog() {
+    const entries = (window.BotContent || []).filter(x => x && x.id && x.command && x.title);
+    const byId = new Map(entries.map(x => [x.id,x]));
+    const used = new Set();
+    const groups = discoveryGroups.map(g => {
+      const items = g.ids.map(id => byId.get(id)).filter(x => x && !used.has(x.id));
+      items.forEach(x => used.add(x.id));
+      return {...g, items};
+    }).filter(g => g.items.length);
+    entries.forEach(x => {
+      if (!used.has(x.id)) groups.push({section:"Otros temas",title:x.title,description:"",items:[x]});
+    });
+    return groups;
+  }
+  function matchesDiscovery(item, group, query) {
+    const words = escFold(query).trim().split(/\s+/).filter(Boolean);
+    const haystack = escFold([group.title,group.section,item.title,item.command,...(item.aliases || []),...(item.phrases || []),...(item.keywords || [])].join(" "));
+    return words.every(word => haystack.includes(word));
+  }
   function renderDiscover() {
     screen.replaceChildren();
     const body = document.createElement("div"); body.className = "iris-library-body";
-    const grid = document.createElement("div"); grid.className = "iris-discover-grid";
-    const catalog = [...curated];
-    const seen = new Set(catalog.map(x => escFold(x.query)));
-    (window.BotContent || []).forEach(item => {
-      if (!item?.command || !item.title || seen.has(escFold(item.command))) return;
-      seen.add(escFold(item.command));
-      catalog.push({title:item.title, query:item.command, description:"Consultar en Iris"});
-    });
+    const results = document.createElement("div"); results.className = "iris-discovery-results";
+    const groups = discoverCatalog();
     function draw(q = "") {
-      grid.replaceChildren();
-      const filtered = catalog.filter(x => escFold(x.title + " " + x.query).includes(escFold(q)));
-      if (!filtered.length) { const p = document.createElement("p"); p.className = "iris-empty"; p.textContent = "No encontramos temas con esa búsqueda."; grid.append(p); }
-      filtered.forEach(x => grid.append(topicCard(x)));
+      results.replaceChildren();
+      let lastSection = "", count = 0;
+      groups.forEach(group => {
+        const items = group.items.filter(item => matchesDiscovery(item,group,q));
+        if (!items.length) return;
+        count += items.length;
+        if (group.section !== lastSection) {
+          results.append(heading(group.section)); lastSection = group.section;
+        }
+        const card = document.createElement("section"); card.className = "iris-discovery-card";
+        const title = document.createElement("strong"); title.textContent = group.title;
+        const description = document.createElement("p"); description.textContent = group.description;
+        card.append(title);
+        if (group.description) card.append(description);
+        const choices = document.createElement("div"); choices.className = "iris-discovery-choices";
+        items.forEach(item => {
+          let label = item.title;
+          if (group.variants && label.startsWith(group.title + " · ")) label = label.slice(group.title.length + 3);
+          else if (group.variants && label === group.title) label = "General";
+          const button = makeButton("iris-discovery-choice",label,null,() => ask(item.command));
+          button.setAttribute("aria-label","Consultar " + item.title);
+          choices.append(button);
+        });
+        card.append(choices); results.append(card);
+      });
+      if (!count) {
+        const p = document.createElement("p"); p.className = "iris-empty";
+        p.textContent = "No encontramos temas con esa búsqueda."; results.append(p);
+      }
     }
-    body.append(searchField("Buscar temas...",draw), heading("Temas disponibles"), grid); screen.append(body); draw();
+    body.append(searchField("Buscar temas o países...",draw),results);
+    screen.append(body); draw();
+  }
+  function youtubePoster(raw) {
+    try {
+      const url = new URL(raw,location.href);
+      const host = url.hostname.toLowerCase();
+      let id = "";
+      if (host === "youtu.be") id = url.pathname.split("/")[1] || "";
+      else if (["youtube.com","www.youtube.com","m.youtube.com","www.youtube-nocookie.com","youtube-nocookie.com"].includes(host)) {
+        const parts = url.pathname.split("/");
+        id = parts[1] === "watch" ? url.searchParams.get("v") || "" :
+          ["shorts","embed","live"].includes(parts[1]) ? parts[2] || "" : "";
+      }
+      return /^[A-Za-z0-9_-]{11}$/.test(id) ? "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" : "";
+    } catch { return ""; }
+  }
+  function addPoster(visual, candidates) {
+    const sources = [...new Set(candidates.filter(Boolean))];
+    if (!sources.length) { visual.classList.add("iris-rich-placeholder"); return; }
+    const img = document.createElement("img"); img.alt = ""; img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
+    let index = 0;
+    img.onerror = () => {
+      index++;
+      if (index < sources.length) img.src = sources[index];
+      else { img.remove(); visual.classList.add("iris-rich-placeholder"); }
+    };
+    img.src = sources[0]; visual.append(img);
   }
   function videoCard(block) {
     const raw = String(block.url || "");
@@ -245,13 +337,9 @@
     if (!["https:","http:"].includes(url.protocol)) return null;
     const card = document.createElement("div"); card.className = "iris-rich-card";
     const link = document.createElement("a"); link.className = "iris-rich-link"; link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer";
-    const cover = /desde pc|computadora|desktop/i.test(block.title || "") ? covers.sale : coverFor(block.title);
+    const fallback = /desde pc|computadora|desktop/i.test(block.title || "") ? covers.loi : coverFor(block.title);
     const visual = document.createElement("span"); visual.className = "iris-rich-visual";
-    if (cover) {
-      const img = document.createElement("img"); img.src = cover; img.alt = ""; img.loading = "lazy"; visual.append(img);
-    } else {
-      visual.classList.add("iris-rich-placeholder");
-    }
+    addPoster(visual,[block.poster,youtubePoster(url.href),fallback]);
     const play = document.createElement("span"); play.className = "iris-rich-play"; play.innerHTML = icon("play");
     visual.append(play);
     const copy = document.createElement("span"); copy.className = "iris-rich-copy";
@@ -275,16 +363,40 @@
     }
     card.append(actions); return card;
   }
+  function addLocalVideoFrame(visual, src) {
+    let url;
+    try { url = new URL(src,location.href); } catch { return false; }
+    if (!src || url.origin !== location.origin || !["http:","https:"].includes(url.protocol)) return false;
+    visual.classList.add("iris-rich-placeholder");
+    const video = document.createElement("video");
+    video.muted = true; video.playsInline = true; video.preload = "metadata";
+    video.setAttribute("aria-hidden","true"); video.tabIndex = -1;
+    video.addEventListener("loadedmetadata",() => {
+      if (Number.isFinite(video.duration) && video.duration > 0.2) {
+        try { video.currentTime = Math.min(0.2,video.duration / 2); } catch {}
+      }
+    },{once:true});
+    video.addEventListener("loadeddata",() => visual.classList.remove("iris-rich-placeholder"),{once:true});
+    video.addEventListener("error",() => video.remove(),{once:true});
+    visual.append(video);
+    const load = () => { video.src = url.href; };
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); load(); }
+      });
+      observer.observe(visual);
+    } else load();
+    return true;
+  }
   function decorateMedia(card, block) {
     if (block.mediaType !== "video") return card;
     card.classList.add("iris-media-preview");
     const thumb = card.querySelector(".bot-resource-thumb");
     if (!thumb) return card;
     thumb.replaceChildren();
-    const poster = block.poster || window.NuRoutineVideoPosters?.[block.src] || coverFor(block.title);
-    if (poster) {
-      const img = document.createElement("img"); img.src = poster; img.alt = ""; img.loading = "lazy"; thumb.append(img);
-    } else thumb.classList.add("iris-rich-placeholder");
+    const poster = block.poster || window.NuRoutineVideoPosters?.[block.src];
+    if (poster) addPoster(thumb,[poster,coverFor(block.title)]);
+    else if (!addLocalVideoFrame(thumb,block.src)) addPoster(thumb,[youtubePoster(block.src),coverFor(block.title)]);
     const play = document.createElement("span"); play.className = "iris-rich-play"; play.innerHTML = icon("play"); thumb.append(play);
     return card;
   }
@@ -373,3 +485,4 @@
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",setup,{once:true}); else setup();
 })();
+

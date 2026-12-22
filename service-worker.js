@@ -1,10 +1,10 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v268-iris-experience";
+const CACHE="nuapp-v269-iris-refinements";
 
 
 const CORE=[
-  "./iris-experience-v3.css?v=1",
-  "./iris-experience-v3.js?v=1",
+  "./iris-experience-v3.css?v=2",
+  "./iris-experience-v3.js?v=2",
   "./assets/custom/iris-loi-cover-v3.webp",
   "./assets/custom/iris-sale-cover-v3.webp",
   "./assets/profile-products/photos-v7/renuspa-io.webp",
@@ -679,6 +679,7 @@ self.addEventListener(
     );
   }
 );
+
 
 
 
