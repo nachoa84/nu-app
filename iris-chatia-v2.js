@@ -8,6 +8,36 @@
     };
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
   };
+  function reveal(node) {
+    const thread = document.getElementById("botThread");
+    if (!thread || !node?.isConnected) return;
+    requestAnimationFrame(() => {
+      if (!node.isConnected) return;
+      const top = node.getBoundingClientRect().top - thread.getBoundingClientRect().top + thread.scrollTop;
+      thread.scrollTo({ top: Math.max(0, top - 8), behavior: "smooth" });
+    });
+  }
+  function dismiss(kind) {
+    document.querySelectorAll("#botThread .iris-inline-message").forEach(node => {
+      if (!kind || node.dataset.irisInline === kind) node.remove();
+    });
+  }
+  function mount(kind) {
+    const thread = document.getElementById("botThread");
+    if (!thread) return null;
+    dismiss();
+    const message = document.createElement("div");
+    message.className = "bot-message bot-message-bot iris-inline-message";
+    message.dataset.irisInline = kind;
+    const panel = document.createElement("section");
+    panel.className = "iris-inline-panel";
+    panel.setAttribute("aria-label", kind === "clear" ? "Confirmar limpieza" : "Accesos rápidos");
+    message.append(panel);
+    thread.append(message);
+    reveal(message);
+    return panel;
+  }
+  window.NuIrisInline = { mount, dismiss, reveal };
   function setup() {
     const view = document.getElementById("view-bot");
     if (!view) return;
@@ -80,49 +110,34 @@
       if (event.key === "Escape" && !menu.hidden) { closeMenu(); toggle.focus(); }
     });
 
-    const dialog = document.createElement("dialog");
-    dialog.className = "iris-clear-dialog";
-    dialog.setAttribute("aria-labelledby", "irisClearTitle");
-    dialog.setAttribute("aria-describedby", "irisClearDescription");
-    dialog.innerHTML = `<div class="iris-clear-dialog-content">
-      <div class="iris-clear-dialog-icon">${icon("trash")}</div>
-      <h2 id="irisClearTitle">¿Limpiar conversación?</h2>
-      <p id="irisClearDescription">Se borrarán los mensajes de este dispositivo. Los recursos que guardaste se conservan.</p>
-      <div class="iris-clear-dialog-actions">
-        <button type="button" class="iris-clear-cancel">Cancelar</button>
-        <button type="button" class="iris-clear-confirm">Limpiar chat</button>
-      </div></div>`;
-    document.body.append(dialog);
-    let returnFocus = null;
-    let confirmed = false;
     clear.addEventListener("click", event => {
       event.preventDefault();
       event.stopImmediatePropagation();
       closeMenu();
-      if (dialog.open || !view.querySelector(".bot-card.has-conversation")) return;
-      confirmed = false;
-      returnFocus = document.activeElement === reset ? toggle : document.activeElement;
-      dialog.showModal();
-      dialog.querySelector(".iris-clear-cancel").focus();
+      if (!view.querySelector(".bot-card.has-conversation")) return;
+      const panel = mount("clear");
+      if (!panel) return;
+      panel.classList.add("iris-inline-clear");
+      panel.innerHTML = `<div class="iris-inline-clear-heading">
+        <span class="iris-inline-clear-icon">${icon("trash")}</span>
+        <h3>¿Limpiar conversación?</h3>
+      </div>
+      <p>Se borrarán los mensajes de este dispositivo. Los recursos guardados se conservan.</p>
+      <div class="iris-inline-clear-actions">
+        <button type="button" class="iris-inline-cancel">Cancelar</button>
+        <button type="button" class="iris-inline-confirm">Limpiar chat</button>
+      </div>`;
+      panel.querySelector(".iris-inline-cancel").onclick = () => {
+        dismiss("clear");
+        clearTool.focus({ preventScroll: true });
+      };
+      panel.querySelector(".iris-inline-confirm").onclick = () => {
+        dismiss("clear");
+        if (typeof resetBotConversation === "function") resetBotConversation({ focus: false });
+        const greeting = document.querySelector("#botThread .iris-welcome h2");
+        if (greeting) { greeting.tabIndex = -1; greeting.focus({ preventScroll: true }); }
+      };
     }, true);
-    dialog.querySelector(".iris-clear-cancel").onclick = () => dialog.close();
-    dialog.querySelector(".iris-clear-confirm").onclick = () => {
-      confirmed = true;
-      if (typeof resetBotConversation === "function") resetBotConversation();
-      dialog.close();
-    };
-    dialog.addEventListener("click", event => {
-      if (event.target !== dialog) return;
-      const rect = dialog.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right ||
-          event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
-    });
-    dialog.addEventListener("close", () => {
-      if (confirmed) { input.focus({ preventScroll: true }); return; }
-      if (returnFocus?.isConnected && returnFocus.getClientRects().length) returnFocus.focus({ preventScroll: true });
-      else toggle.focus({ preventScroll: true });
-      returnFocus = null;
-    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup, { once: true });
   else setup();
