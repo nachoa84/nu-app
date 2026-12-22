@@ -1731,7 +1731,6 @@
       "comunidad",
       "zoom",
       "horarios",
-      "lunes",
       "reuniones"
     ],
     "blocks": [
@@ -1753,7 +1752,7 @@
         "sections": [
           {
             "title": "Horarios y acceso",
-            "body": "El encuentro es en VIVO en Comunidad y por Zoom:\n\nCHEQUEA TU HORARIO\n\n👉🏼 LUNES\n15 PM  🇪🇺 Madrid\n10 AM  🇦🇷 🇨🇱   Argentina/Chile\n8 AM  🇨🇴 🇵🇪  Cancún/Perú/Col\n7 AM  🇲🇽       CDMX\n\nÚnase a las reuniones de Zoom aquí:\n\nID de reunión: 811 8079 1343\n\nCódigo de acceso: COMUNIDAD\n\nEl link  siempre será el mismo"
+            "body": "A partir de enero de 2027 habrá un encuentro mensual de la comunidad. Consultá las notificaciones de Nu App para conocer la fecha, el horario y el enlace vigentes."
           }
         ]
       },
@@ -1762,7 +1761,7 @@
         "title": "Entrar al Zoom",
         "url": "https://us06web.zoom.us/j/81180791343?pwd=hYgMfglRgyTCYcWTMGGqOUNSSmG1Bd.1",
         "actionLabel": "Abrir",
-        "description": "Link permanente de la comunidad"
+        "description": "Acceso de Zoom guardado · confirmá el enlace en la notificación del encuentro"
       }
     ],
     "sourceFlow": [
