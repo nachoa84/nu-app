@@ -300,3 +300,86 @@ dialog.iris-clear-dialog::backdrop {
   .iris-clear-dialog-content { padding: 20px 16px; }
   #view-bot .iris-chat-tools button { font-size: 13px !important; padding-inline: 10px !important; }
 }
+
+/* Accesos y confirmación dentro del chat */
+#view-bot #botThread:has(.iris-inline-message) > .iris-welcome { display: none !important; }
+#view-bot .iris-inline-message { width: 100%; align-items: flex-start !important; flex: 0 0 auto; }
+#view-bot .iris-inline-panel {
+  box-sizing: border-box; width: min(100%,620px); padding: 16px;
+  border: 1px solid #eadde7; border-radius: 24px 24px 24px 7px;
+  background: rgba(255,255,255,.94); color: #24212a;
+  box-shadow: 0 4px 14px #4323380a;
+}
+#view-bot .iris-inline-access-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+}
+#view-bot .iris-inline-access-header h3,
+#view-bot .iris-inline-clear h3 {
+  margin: 0; font: 600 20px/1.25 system-ui,sans-serif; letter-spacing: -.025em; color: #24212a;
+}
+#view-bot .iris-inline-access-header h3 { flex: 1; }
+#view-bot .iris-inline-back, #view-bot .iris-inline-close {
+  border: 0; background: #f6edf3; color: #a50069; border-radius: 20px;
+  min-height: 36px; padding: 0 11px; font: 500 14px/1 system-ui,sans-serif;
+}
+#view-bot .iris-inline-back[hidden] { display: none !important; }
+#view-bot .iris-inline-close { display: grid; place-items: center; width: 36px; padding: 0; }
+#view-bot .iris-inline-close svg { width: 18px; height: 18px; }
+#view-bot .iris-inline-access-body, #view-bot .iris-inline-results {
+  display: grid; gap: 8px;
+}
+#view-bot .iris-inline-search {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px;
+  padding: 0 15px; border: 1px solid #e5d8e2; border-radius: 22px;
+  background: #fbf7fa; color: #24212a; font: 400 16px/1.3 system-ui,sans-serif;
+}
+#view-bot .iris-inline-option {
+  display: grid; grid-template-columns: 40px minmax(0,1fr) 16px; align-items: center; gap: 11px;
+  min-height: 52px; width: 100%; text-align: left; padding: 9px 10px;
+  border: 1px solid #eee4eb; border-radius: 16px; background: #fbf7fa; color: #24212a;
+  box-shadow: none; text-transform: none; letter-spacing: normal;
+}
+#view-bot .iris-inline-option-icon {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 50%; background: #f5e4ef; color: #b00072;
+}
+#view-bot .iris-inline-option-icon svg { width: 20px; height: 20px; }
+#view-bot .iris-inline-option.tone-violet .iris-inline-option-icon { background: #e3e9fb; color: #365ab2; }
+#view-bot .iris-inline-option.tone-orange .iris-inline-option-icon { background: #f9e3d9; color: #ab4c2d; }
+#view-bot .iris-inline-option.tone-cyan .iris-inline-option-icon { background: #d9eee5; color: #16745d; }
+#view-bot .iris-inline-option-copy { display: grid; gap: 3px; min-width: 0; }
+#view-bot .iris-inline-option-copy strong { font: 600 16px/1.3 system-ui,sans-serif; }
+#view-bot .iris-inline-option-copy small { font: 400 13px/1.35 system-ui,sans-serif; color: #656371; }
+#view-bot .iris-inline-option-arrow { color: #88808a; }
+#view-bot .iris-inline-option-arrow svg { width: 16px; height: 16px; }
+#view-bot .iris-inline-ask {
+  border: 0; border-radius: 18px; background: #f5e4ef; color: #a50069;
+  text-align: left; padding: 11px 14px; min-height: 44px; overflow-wrap: anywhere;
+  font: 500 15px/1.3 system-ui,sans-serif;
+}
+#view-bot .iris-inline-empty { color: #656371; font: 400 14px/1.4 system-ui,sans-serif; margin: 4px; }
+#view-bot .iris-inline-clear { border-radius: 22px; }
+#view-bot .iris-inline-clear-heading { display: flex; align-items: center; gap: 12px; }
+#view-bot .iris-inline-clear-icon {
+  display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px;
+  border-radius: 50%; background: #f5e4ef; color: #b00072;
+}
+#view-bot .iris-inline-clear-icon svg { width: 21px; height: 21px; }
+#view-bot .iris-inline-clear p { margin: 12px 0 16px; font: 400 15px/1.5 system-ui,sans-serif; color: #656371; }
+#view-bot .iris-inline-clear-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid #eee4eb;
+}
+#view-bot .iris-inline-clear-actions button {
+  min-height: 42px; padding: 0 16px; border: 0; border-radius: 22px;
+  font: 600 15px/1.2 system-ui,sans-serif;
+}
+#view-bot .iris-inline-cancel { background: #f1edf1; color: #403743; }
+#view-bot .iris-inline-confirm { background: #c60080; color: white; }
+#view-bot .iris-inline-panel button:focus-visible,
+#view-bot .iris-inline-panel input:focus-visible { outline: 2px solid #b50078; outline-offset: 2px; }
+@media (max-width: 360px) {
+  #view-bot .iris-inline-panel { padding: 12px; }
+  #view-bot .iris-inline-option { gap: 8px; }
+}
+
+#view-bot .iris-inline-intro { margin: 0 0 4px; color: #656371; font: 400 15px/1.45 system-ui,sans-serif; }
