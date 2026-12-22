@@ -52,9 +52,13 @@
     const n = Math.max(0, Math.floor(seconds));
     return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
   };
-  const waveform = () => Array.from({length: 64}, (_, i) => {
-    const envelope = 0.36 + 0.64 * Math.abs(Math.sin(i * 0.115 + 0.5));
-    const height = Math.round(4 + 24 * envelope * (0.35 + 0.65 * Math.abs(Math.sin(i * 2.37))));
+  const barCount = 96;
+  const waveform = () => Array.from({length: barCount}, (_, i) => {
+    const x = i / (barCount - 1);
+    const hill = (center, width, height) => height * Math.exp(-Math.pow((x - center) / width, 2));
+    const amplitude = 0.08 + hill(0.13, 0.085, 0.42) + hill(0.34, 0.052, 0.16)
+      + hill(0.54, 0.09, 0.51) + hill(0.88, 0.052, 0.91);
+    const height = (3 + 26 * Math.min(1, amplitude)).toFixed(1);
     return '<i style="--bar-height:' + height + 'px"></i>';
   }).join("");
   function card() {
@@ -79,7 +83,7 @@
     const seek = el.querySelector("[data-nmd-seek]");
     if (seek && document.activeElement !== seek) seek.value = String(position);
     if (seek) seek.setAttribute("aria-valuetext", format(fraction * duration()) + " de " + format(duration()));
-    el.querySelectorAll(".nmd-bars i").forEach((bar, i) => bar.classList.toggle("is-passed", i / 64 < fraction));
+    el.querySelectorAll(".nmd-bars i").forEach((bar, i) => bar.classList.toggle("is-passed", i / barCount < fraction));
     const time = el.querySelector("[data-nmd-time]");
     if (time) time.textContent = format(fraction * duration());
   }
