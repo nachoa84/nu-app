@@ -70,8 +70,7 @@
   <link rel="stylesheet" href="product-content-v1.css?v=8-product-guides" />
   <link rel="stylesheet" href="mindset-daily-v1.css?v=9" />
   <link rel="stylesheet" href="nu-products-v1.css?v=8" />
-  <link rel="stylesheet" href="iris-pastel-v1.css?v=1" />
-  <link rel="stylesheet" href="iris-chatia-v2.css?v=3" />
+  <link rel="stylesheet" href="iris-experience-v3.css?v=1" />
 </head>
 
 <body data-active-view="hoy">
@@ -214,18 +213,34 @@
       </section>
 
       <section id="view-bot" class="view">
-        <header class="app-page-header bot-page-header v15-legacy-header">
-          <button class="v15-round light" data-v15="profile" type="button" aria-label="Volver al perfil"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button><div><span class="bot-eyebrow">TU ASISTENTE</span><h1>Iris</h1><span class="bot-status"><i aria-hidden="true"></i>EN LÍNEA</span></div>
-          <div class="bot-header-actions" aria-label="Acciones de Iris"><button id="botShortcutsBtn" class="icon-button" type="button" aria-label="Abrir accesos rápidos"></button><button id="botClearBtn" class="icon-button" type="button" aria-label="Limpiar conversación"></button></div>
+        <header class="app-page-header bot-page-header">
+          <button id="irisBackBtn" class="iris-head-control" data-v15="profile" type="button" aria-label="Volver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+          </button>
+          <h1 id="irisHeaderTitle">Iris</h1>
+          <div class="iris-head-actions">
+            <button id="irisMoreBtn" class="iris-head-control" type="button" aria-label="Opciones de Iris" aria-expanded="false" aria-controls="irisOptionsMenu"></button>
+            <button id="irisHistoryNewBtn" class="iris-head-control iris-new-control" type="button" aria-label="Nueva conversación" hidden></button>
+            <div id="irisOptionsMenu" class="iris-options" hidden>
+              <button id="irisMenuHistory" type="button">Conversaciones</button>
+              <button id="irisMenuNew" type="button">Nueva conversación</button>
+              <button id="irisMenuDelete" type="button" hidden>Eliminar conversación</button>
+            </div>
+          </div>
         </header>
         <div class="bot-card">
           <div id="botThread" class="bot-thread" aria-live="polite"></div>
+          <section id="irisLibraryScreen" aria-label="Explorar Iris" hidden></section>
           <div id="botForm" class="bot-form">
-            <input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-autocomplete="none" role="textbox" name="botInput" id="botInput" placeholder="Preguntá o buscá un recurso..." />
-            <button class="primary bot-send" type="button" aria-label="Enviar"></button>
+            <button id="irisComposePlus" type="button" aria-label="Nueva conversación"></button>
+            <div class="iris-compose-field">
+              <input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Preguntale a Iris" role="textbox" name="botInput" id="botInput" placeholder="Escribí un mensaje..." />
+              <button class="primary bot-send" type="button" aria-label="Enviar"></button>
+            </div>
           </div>
         </div>
       </section>
+
     </main>
 
     <nav class="bottom-nav" aria-label="Navegación principal">
@@ -310,9 +325,8 @@
   <script src="routine-sync.js?v=routine-replay-1"></script>
   <script src="routine-replay-v1.js?v=1"></script>
   <script src="iris-ai-client-escalation-v1.js?v=1"></script>
-  <script src="iris-pastel-v1.js?v=1"></script>
-  <script src="bot.js?v=159-iris-inline"></script>
-  <script src="bot-shortcuts-v95.js?v=quick-access-5"></script>
+   <script src="iris-experience-v3.js?v=1"></script>
+  <script src="bot.js?v=160-iris-experience"></script>
   <script src="biblioteca-internacional-data.js?v=lumi-boost-1"></script>
   <script src="biblioteca-internacional-iris.js?v=content-calendar-1"></script>
   <script src="bot-sales-training-v102.js?v=102b-no-duplicate"></script>
@@ -346,7 +360,6 @@
   <script src="product-guides-v1.js?v=1"></script>
   <script src="mindset-daily-v1.js?v=8"></script>
   <script src="navigation-back-gesture-v1.js?v=2-pdf"></script>
-  <script src="iris-chatia-v2.js?v=3"></script>
 </body>
 </html>
 

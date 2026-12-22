@@ -65,6 +65,7 @@ function loadBotConversation() {
 
 function saveBotConversation(messages) {
   localStorage.setItem(BOT_THREAD_KEY, JSON.stringify(messages));
+  window.NuIrisExperience?.record(messages);
 }
 
 function botFavoriteIdentityBlock(block) {
@@ -938,6 +939,10 @@ function openOpportunityPreview(items, options = {}) {
 function createBotResourceCard(block) {
   if (!block) return null;
 
+  if (block.type === "link" && block.resourceKind === "video" && window.NuIrisExperience) {
+    return window.NuIrisExperience.videoCard(block);
+  }
+
   if (block.type === "content-link") {
     const card = document.createElement("button");
     card.type = "button";
@@ -1237,7 +1242,7 @@ function createBotResourceCard(block) {
       );
     };
 
-    return card;
+    return window.NuIrisExperience?.decorateMedia(card, block) || card;
   }
 
   return null;
@@ -1299,8 +1304,8 @@ function renderBotConversation({ scroll = false } = {}) {
     if (message.id === "greeting" && started) return;
 
     if (message.id === "greeting" && !started) {
-      if (window.NuIrisPastel) {
-        thread.appendChild(window.NuIrisPastel.welcome());
+      if (window.NuIrisExperience) {
+        thread.appendChild(window.NuIrisExperience.welcome());
       } else {
         const welcome = document.createElement("section");
         welcome.className = "bot-native-welcome";
@@ -1369,6 +1374,8 @@ function renderBotConversation({ scroll = false } = {}) {
   });
 
   card.classList.toggle("has-conversation", started);
+  window.NuIrisExperience?.rendered(started);
+  if (started) window.NuIrisExperience?.decorateThread(thread, messages);
 
   if (scroll) scrollBotToEnd("smooth");
 }
@@ -2007,6 +2014,7 @@ async function botAsk(q) {
 
   messages.push(createBotMessage("user", question));
   saveBotConversation(messages);
+  const irisSession = window.NuIrisExperience?.session();
   renderBotConversation({ scroll: true });
   showBotTyping();
 
@@ -2038,6 +2046,10 @@ async function botAsk(q) {
   }
 
   setTimeout(() => {
+    if (irisSession && !window.NuIrisExperience?.isCurrent(irisSession)) {
+      window.NuIrisExperience?.appendDetached(irisSession, createBotMessage("bot", finalResponse));
+      return;
+    }
     const nextMessages = loadBotConversation();
     nextMessages.push(
       createBotMessage(
