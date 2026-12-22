@@ -59,25 +59,24 @@
     const n = Math.max(0, Math.floor(seconds));
     return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
   };
-  const barCount = 96;
+  const barCount = 76;
   const waveform = () => Array.from({length: barCount}, (_, i) => {
     const x = i / (barCount - 1);
     const hill = (center, width, height) => height * Math.exp(-Math.pow((x - center) / width, 2));
     const amplitude = 0.08 + hill(0.13, 0.085, 0.42) + hill(0.34, 0.052, 0.16)
       + hill(0.54, 0.09, 0.51) + hill(0.88, 0.052, 0.91);
-    const height = (4 + 34 * Math.min(1, amplitude)).toFixed(1);
+    const height = (4 + 48 * Math.min(1, amplitude)).toFixed(1);
     return '<i style="--bar-height:' + height + 'px;--bar-delay:' + (i * -0.045).toFixed(3) + 's"></i>';
   }).join("");
   function card() {
     const item = reflections[currentDay];
     return '<section id="nuMindsetHome" class="nmd-card' + (playing ? ' is-playing' : '') + '" aria-label="Mindset del día">' +
       '<div class="nmd-kicker"><span class="nmd-headphones">' + headphones + '</span>Mindset del día</div>' +
-      '<span class="nmd-accent" aria-hidden="true"></span>' +
       '<div class="nmd-heading"><strong>' + item.title + '</strong></div>' +
       '<p class="nmd-description">' + summaries[currentDay] + '</p>' +
-      '<div class="nmd-wave"><div class="nmd-bars" aria-hidden="true">' + waveform() + '</div>' +
+      '<div class="nmd-wave-panel"><div class="nmd-wave"><div class="nmd-bars" aria-hidden="true">' + waveform() + '</div>' +
       '<input type="range" data-nmd-seek min="0" max="' + content().length + '" value="' + position +
-      '" aria-label="Posición del audio"></div>' +
+      '" aria-label="Posición del audio"></div></div>' +
       '<div class="nmd-timeline"><div class="nmd-track" data-nmd-track><span></span></div>' +
       '<div class="nmd-times"><span data-nmd-time>0:00</span><span>' + format(duration()) + '</span></div></div>' +
       '<div class="nmd-controls"><button type="button" class="nmd-speed" data-nmd-speed aria-label="Velocidad de reproducción ' + rateLabel() + '">' + rateLabel() + '</button>' +
