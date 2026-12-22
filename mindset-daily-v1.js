@@ -34,8 +34,15 @@
     ["Avanzar con propósito", "Recordá por qué empezaste este proyecto y qué cambió desde entonces. Elegí una decisión de hoy que esté alineada con ese motivo. Si tu objetivo cambió, actualizalo. El propósito también puede evolucionar con la experiencia.", "¿Qué decisión conecta hoy con tu propósito?"]
   ].map(([title, text, question]) => ({ title, text, question }));
 
+  const summaries = ["Una reflexión sobre sostener pequeños hábitos en días difíciles.","Una reflexión sobre dar el primer paso con confianza.","Una reflexión sobre escuchar con atención y empatía.","Una reflexión sobre aprender de las respuestas negativas.","Una reflexión sobre conectar tus metas con tu propósito.","Una reflexión sobre valorar lo que ya avanzaste.","Una reflexión sobre el liderazgo en las acciones cotidianas.","Una reflexión sobre hablarte con respeto.","Una reflexión sobre dedicar atención a lo importante.","Una reflexión sobre comunicar ideas de forma sencilla.","Una reflexión sobre reconocer cuándo necesitás apoyo.","Una reflexión sobre respetar el tiempo de aprendizaje.","Una reflexión sobre conversar con libertad y respeto.","Una reflexión sobre agradecer los pequeños gestos.","Una reflexión sobre retomar después de una pausa.","Una reflexión sobre ganar confianza con la práctica.","Una reflexión sobre acompañar respetando la autonomía.","Una reflexión sobre elegir lo que merece tu tiempo.","Una reflexión sobre avanzar cuando faltan respuestas.","Una reflexión sobre reconocer los logros de los demás.","Una reflexión sobre responder a la frustración.","Una reflexión sobre encontrar tu propia forma de medir avances.","Una reflexión sobre retomar conversaciones con respeto.","Una reflexión sobre expresar límites con claridad.","Una reflexión sobre preparar una presentación.","Una reflexión sobre incorporar descanso a tu día.","Una reflexión sobre probar ideas y aprender de ellas.","Una reflexión sobre cuidar tus relaciones.","Una reflexión sobre revisar tu semana con intención.","Una reflexión sobre conectar tus decisiones con tu propósito."];
   const icon = playing => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="' +
     (playing ? "M7 5h4v14H7z M14 5h4v14h-4z" : "M8 4l13 8-13 8z") + '"/></svg>';
+  const headphones = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H4a1 1 0 0 1-1-1zM21 14h-2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a1 1 0 0 0 1-1z"/></svg>';
+  const rates = [1, 1.25, 1.5];
+  let rateIndex = 0;
+  try { const saved = Number(localStorage.getItem("nu-mindset-rate")); if (rates.includes(saved)) rateIndex = rates.indexOf(saved); } catch {}
+  const rate = () => rates[rateIndex];
+  const rateLabel = () => String(rate()).replace(".", ",") + "×";
   const dailyIndex = () => {
     const now = new Date();
     const date = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
@@ -47,7 +54,7 @@
   const content = () => reflections[currentDay].text;
   // Duration is estimated because device speech synthesis does not expose a media clock.
   const secondsPerChar = 0.065;
-  const duration = () => Math.max(1, Math.ceil(content().length * secondsPerChar));
+  const duration = () => Math.max(1, Math.ceil(content().length * secondsPerChar / rate()));
   const format = seconds => {
     const n = Math.max(0, Math.floor(seconds));
     return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
@@ -59,19 +66,22 @@
     const amplitude = 0.08 + hill(0.13, 0.085, 0.42) + hill(0.34, 0.052, 0.16)
       + hill(0.54, 0.09, 0.51) + hill(0.88, 0.052, 0.91);
     const height = (3 + 26 * Math.min(1, amplitude)).toFixed(1);
-    return '<i style="--bar-height:' + height + 'px"></i>';
+    return '<i style="--bar-height:' + height + 'px;--bar-delay:' + (i % 12) * -0.07 + 's"></i>';
   }).join("");
   function card() {
     const item = reflections[currentDay];
-    return '<section id="nuMindsetHome" class="nmd-card" aria-label="Mindset del día">' +
-      '<div class="nmd-kicker">Mindset del día</div>' +
+    return '<section id="nuMindsetHome" class="nmd-card' + (playing ? ' is-playing' : '') + '" aria-label="Mindset del día">' +
+      '<div class="nmd-kicker"><span class="nmd-headphones">' + headphones + '</span>Mindset del día</div>' +
+      '<span class="nmd-accent" aria-hidden="true"></span>' +
       '<div class="nmd-heading"><strong>' + item.title + '</strong></div>' +
+      '<p class="nmd-description">' + summaries[currentDay] + '</p>' +
       '<div class="nmd-wave"><div class="nmd-bars" aria-hidden="true">' + waveform() + '</div>' +
       '<input type="range" data-nmd-seek min="0" max="' + content().length + '" value="' + position +
       '" aria-label="Posición del audio"></div>' +
-      '<div class="nmd-timeline"><div class="nmd-track"><span></span></div>' +
-      '<span data-nmd-time>0:00</span><span class="nmd-divider">/</span><span>' + format(duration()) + '</span></div>' +
-      '<div class="nmd-controls"><button type="button" class="nmd-play" data-nmd-play aria-label="' + (playing ? "Pausar audio" : "Escuchar audio") +
+      '<div class="nmd-timeline"><div class="nmd-track" data-nmd-track><span></span></div>' +
+      '<div class="nmd-times"><span data-nmd-time>0:00</span><span>' + format(duration()) + '</span></div></div>' +
+      '<div class="nmd-controls"><button type="button" class="nmd-speed" data-nmd-speed aria-label="Velocidad de reproducción ' + rateLabel() + '">' + rateLabel() + '</button>' +
+      '<button type="button" class="nmd-play" data-nmd-play aria-label="' + (playing ? "Pausar audio" : "Escuchar audio") +
       '" aria-pressed="' + playing + '">' + icon(playing) + '</button></div>' +
       (error ? '<p class="nmd-error" role="status">' + error + '</p>' : '') + '</section>';
   }
@@ -100,10 +110,10 @@
     if (playing && speech()) window.speechSynthesis.cancel();
     playing = false;
   }
-  function start() {
+  function start(focus = true) {
     if (!speech()) {
       error = "Este dispositivo no ofrece reproducción por voz.";
-      refresh(true); return;
+      refresh(focus); return;
     }
     if (position >= content().length) position = 0;
     playing = true;
@@ -114,7 +124,7 @@
     const voice = voices.find(v => /^es[-_]AR$/i.test(v.lang)) || voices.find(v => /^es[-_]419$/i.test(v.lang)) || voices[0];
     if (voice) utterance.voice = voice;
     utterance.lang = voice?.lang || "es-AR";
-    utterance.rate = 0.92;
+    utterance.rate = 0.92 * rate();
     startedAt = Date.now(); startPosition = offset;
     utterance.onboundary = e => {
       if (token !== run || !Number.isFinite(e.charIndex)) return;
@@ -129,10 +139,10 @@
       if (token !== run) return;
       stop(); error = "No se pudo reproducir el audio en este dispositivo."; refresh();
     };
-    refresh(true);
+    refresh(focus);
     ticker = setInterval(() => {
       if (!document.querySelector("#nuMindsetHome")) { stop(); return; }
-      position = Math.min(content().length - 1, startPosition + Math.floor((Date.now() - startedAt) / (secondsPerChar * 1000)));
+      position = Math.min(content().length - 1, startPosition + Math.floor((Date.now() - startedAt) / (secondsPerChar * 1000 / rate())));
       paint();
     }, 200);
     try { window.speechSynthesis.speak(utterance); }
@@ -142,6 +152,27 @@
     if (!e.target.closest?.("#nuMindsetHome [data-nmd-play]")) return;
     error = "";
     if (playing) { stop(); refresh(true); } else start();
+  });
+  document.addEventListener("click", e => {
+    const speed = e.target.closest?.("#nuMindsetHome [data-nmd-speed]");
+    if (speed) {
+      const wasPlaying = playing;
+      if (wasPlaying) stop();
+      rateIndex = (rateIndex + 1) % rates.length;
+      try { localStorage.setItem("nu-mindset-rate", String(rate())); } catch {}
+      if (wasPlaying) start(false); else refresh();
+      document.querySelector("#nuMindsetHome [data-nmd-speed]")?.focus({preventScroll:true});
+      return;
+    }
+    const track = e.target.closest?.("#nuMindsetHome [data-nmd-track]");
+    if (track) {
+      const rect = track.getBoundingClientRect();
+      if (!rect.width) return;
+      const wasPlaying = playing;
+      if (wasPlaying) stop();
+      position = Math.round(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * content().length);
+      if (wasPlaying) start(false); else paint();
+    }
   });
   let resumeAfterSeek = false;
   document.addEventListener("input", e => {

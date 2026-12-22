@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v256-mindset-wave";
+const CACHE="nuapp-v257-mindset-player";
 
 
 const CORE=[
@@ -85,8 +85,8 @@ const CORE=[
   "./assets/profile-products/photos-v5/us-9.webp",
 
   "./content-calendar-client-v1.js?v=1",
-  "./mindset-daily-v1.js?v=4",
-  "./mindset-daily-v1.css?v=4",
+  "./mindset-daily-v1.js?v=5",
+  "./mindset-daily-v1.css?v=5",
   "./product-content-v1.js?v=11-product-guides",
   "./product-guides-data-v1.js?v=1",
   "./product-guides-v1.js?v=1",
