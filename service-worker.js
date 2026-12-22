@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v261-mindset-position";
+const CACHE="nuapp-v262-mindset-detail";
 
 
 const CORE=[
@@ -86,7 +86,7 @@ const CORE=[
 
   "./content-calendar-client-v1.js?v=1",
   "./mindset-daily-v1.js?v=8",
-  "./mindset-daily-v1.css?v=8",
+  "./mindset-daily-v1.css?v=9",
   "./product-content-v1.js?v=11-product-guides",
   "./product-guides-data-v1.js?v=1",
   "./product-guides-v1.js?v=1",
@@ -148,7 +148,7 @@ const CORE=[
   "./nu-products-markets-v1.js?v=1",
   "./nu-products-v1.js?v=12",
   "./nu-products-v1.css?v=8",
-  "./nu-editorial-v15.js?v=53-mindset-position",
+  "./nu-editorial-v15.js?v=54-mindset-detail",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",

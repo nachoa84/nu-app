@@ -63,3 +63,13 @@
 
 #nuEditorialHome .nmd-entry > .v15-round {width:28px;height:28px;flex:none;background:transparent;box-shadow:none;color:#393c78}
 #nuEditorialHome .nmd-entry > .v15-round svg {width:17px;height:17px}
+
+/* Compact Mindset entry on Inicio */
+#nuEditorialHome .nmd-entry {min-height:62px;padding:11px 14px;gap:10px;font-size:16px}
+#nuEditorialHome .nmd-entry-icon {width:32px;height:32px;border-radius:50%;background:#dcdff3}
+#nuEditorialHome .nmd-entry .nmd-entry-icon svg {width:19px;height:19px}
+#nuEditorialHome .nmd-entry .nmd-entry-wave {width:40px;height:20px;flex:none;color:#8a7ac8}
+@media (max-width:340px) {
+  #nuEditorialHome .nmd-entry {padding:10px;gap:7px;font-size:14px}
+  #nuEditorialHome .nmd-entry .nmd-entry-wave {width:30px}
+}
