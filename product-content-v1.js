@@ -304,7 +304,7 @@
                 roundAction("copy:" + group + ":" + i, "copy", "Copiar") +
                 roundAction("share:" + group + ":" + i, "whatsapp", "WhatsApp") + '</div><small role="status" class="npc-status"></small></article>';
             }).join("") + '</section>').join("");
-      if (productId === "collagen-30") body += '<section class="npc-message"><h2>Material de apoyo</h2>' + boxResourceLinks("Precios por mercado") + boxResourceLinks("Antes y después") + '<button type="button" class="nu-guide-link" data-npg="estrategia-colageno-europa" data-npg-product="collagen-30">Estrategia Colágeno Europa</button></section>';
+      if (productId === "collagen-30") body += '<section class="npc-message"><h2>Estrategia</h2><button type="button" class="nu-guide-link" data-npg="estrategia-colageno-europa" data-npg-product="collagen-30">Estrategia Colágeno Europa</button></section>';
     } else if (section === "faq") {
       const ref = reference[productId];
       body = '<p class="npc-note">Información de la ficha archivada de ' + esc(ref.year) +
