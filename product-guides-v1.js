@@ -8,7 +8,8 @@
   };
   const destinations = {
     "galvanic-usage": ["galvanicspa-10", "faq"],
-    "collagen-usage": ["collagen-30", "faq"]
+    "collagen-usage": ["collagen-30", "faq"],
+    "box-colageno": ["collagen-30", ""]
   };
   let locationState = null;
   const root = () => document.getElementById("nuProductContent");
@@ -130,7 +131,7 @@
         container.append(article);
       }
     }
-    if (guide.productId) {
+    if (guide.productId && id !== "box-colageno") {
       container.append(el("h2", "npc-heading", "Más del producto"));
       const list = el("div", "npc-sections");
       for (const [section, label] of [["faq","Uso y preguntas frecuentes"],["advice","Asesoramiento y cierre"],["docs","Documentos"],["publish","Para publicar"]]) {
@@ -159,7 +160,7 @@
   });
   window.NuProductGuides = {
     open,
-    forProduct(id) { return Object.entries(guides).filter(([,g]) => g.productId === id).map(([key,g]) => ({id:key,title:g.title})); },
+    forProduct(id) { return Object.entries(guides).filter(([key,g]) => key !== "box-colageno" && g.productId === id).map(([key,g]) => ({id:key,title:g.title})); },
     has(id) { return id === "index" || !!guides[id] || !!destinations[id]; }
   };
 })();
