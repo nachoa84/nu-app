@@ -1373,10 +1373,10 @@ function renderBotConversation({ scroll = false } = {}) {
   if (scroll) scrollBotToEnd("smooth");
 }
 
-function resetBotConversation() {
+function resetBotConversation({ focus = true } = {}) {
   localStorage.removeItem(BOT_THREAD_KEY);
   renderBotConversation({ scroll: false });
-  document.getElementById("botInput")?.focus({ preventScroll: true });
+  if (focus) document.getElementById("botInput")?.focus({ preventScroll: true });
 }
 
 const BOT_COUNTRY_ALIASES = {
