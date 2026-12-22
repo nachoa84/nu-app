@@ -144,13 +144,51 @@ body:has(.nu-products-dialog[open]) { overflow:hidden; }
 }
 
 
-.nu-products-market {
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-  margin:0 0 14px; color:#45515d; font-size:15px;
+.nu-products-market { display:flex; margin:0 0 14px; }
+.nu-products-market-trigger {
+  display:inline-flex; align-items:center; gap:9px; min-height:42px;
+  padding:8px 15px; border:1px solid #c6d2e0; border-radius:24px;
+  background:#ffffffb8; color:#203b61; font-size:15px; font-weight:500; cursor:pointer;
 }
-.nu-products-market select {
-  font:inherit; color:#203b61; background:#ffffffb8; border:1px solid #c6d2e0;
-  border-radius:24px; padding:8px 14px; cursor:pointer; max-width:70%;
+.nu-products-market-trigger:focus-visible { outline:2px solid #395b87; outline-offset:2px; }
+.nu-products-market-trigger svg { width:18px; height:18px; flex:none; }
+.nu-market-picker {
+  position:fixed; inset:0; margin:auto; box-sizing:border-box;
+  width:min(420px, calc(100% - 32px)); max-width:none;
+  max-height:calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding:0; border:0; border-radius:26px; background:#e9edf5; color:#203047;
+  box-shadow:0 18px 60px #17263d45; overflow-y:auto;
+  font-family:Outfit, system-ui, sans-serif; overscroll-behavior:contain;
+}
+.nu-market-picker::backdrop { background:#1c273a70; }
+.nu-market-picker *, .nu-market-picker *::before, .nu-market-picker *::after { box-sizing:border-box; }
+.nu-market-picker button { font-family:inherit; cursor:pointer; }
+.nu-market-picker-content { padding:22px; }
+.nu-market-picker-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:20px; }
+.nu-market-picker-header h2 { margin:0; font-size:26px; font-weight:600; line-height:1.15; letter-spacing:-.04em; }
+.nu-market-picker-header p { margin:6px 0 0; font-size:15px; color:#526171; }
+.nu-market-picker-close {
+  display:grid; place-items:center; width:36px; height:36px; padding:8px; flex:none;
+  background:#d5dfed; color:#203b61; border:0; border-radius:50%;
+}
+.nu-market-picker-close svg, .nu-market-option-check svg { width:19px; height:19px; }
+.nu-market-picker-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.nu-market-option {
+  position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  gap:3px; min-width:0; min-height:72px; padding:12px 13px;
+  border:1px solid #c6d2e0; border-radius:16px; background:#f8f8f6; color:#203047; text-align:left;
+}
+.nu-market-option-name { font-size:16px; font-weight:600; line-height:1.2; overflow-wrap:anywhere; }
+.nu-market-option-currency { font-size:14px; color:#526171; line-height:1.2; }
+.nu-market-option[aria-pressed="true"] { background:#203b61; border-color:#203b61; color:white; padding-right:30px; }
+.nu-market-option[aria-pressed="true"] .nu-market-option-currency { color:#e1eaf6; }
+.nu-market-option-check { position:absolute; right:10px; top:11px; display:grid; place-items:center; }
+.nu-market-picker button:focus-visible { outline:2px solid #395b87; outline-offset:2px; }
+@media(max-width:350px) {
+  .nu-market-picker-content { padding:16px; }
+  .nu-market-picker-grid { gap:8px; }
+  .nu-market-option { padding:10px; }
+  .nu-market-option-name { font-size:14px; }
 }
 .nu-product-prices small { color:#526171; font-size:14px; text-align:right; }
 

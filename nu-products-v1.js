@@ -16,6 +16,8 @@
       search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm5-1.5L21 21",
       share: "M12 15V3m-5 5 5-5 5 5M5 13v7h14v-7",
       close: "m6 6 12 12M18 6 6 18",
+      chevron: "m6 9 6 6 6-6",
+      check: "m5 12 4 4L19 6",
       external: "M13 5h6v6m0-6-9 9M19 14v5H5V5h5"
     };
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[name] + '"/></svg>';
@@ -32,7 +34,7 @@
   const detailImage = image;
   const source = (p) => p[6]?.url || "https://www.nuskin.com/ar/es/product/" + p[0];
   const isKit = (p) => p[6] ? p[6].kit : p[5] >= 500;
-  let dialog, selected = null, filter = "all", query = "", listScroll = 0;
+  let dialog, marketPicker, selected = null, filter = "all", query = "", listScroll = 0;
   function profileCard() {
     return '<button type="button" class="v15-action nu-products-entry" style="--card:#f7edbf" data-nu-products="open">' + icon("bag") + '<strong>Productos</strong></button>';
   }
@@ -47,6 +49,7 @@
     });
     dialog.addEventListener("close", () => {
       selected = null;
+      if (marketPicker?.open) marketPicker.close();
       document.querySelector('[data-nu-products="open"]')?.focus({preventScroll:true});
     });
     dialog.addEventListener("click", onAction);
@@ -56,17 +59,48 @@
         renderGrid();
       }
     });
-    dialog.addEventListener("change", e => {
-      if (!e.target.matches("[data-product-market]")) return;
-      setMarket(e.target.value);
-      try { localStorage.setItem("nu-products-market", market); } catch {}
-      filter = "all"; query = ""; listScroll = 0;
-      showList();
-      dialog.querySelector("[data-product-market]")?.focus({preventScroll:true});
-    });
     dialog.addEventListener("error", e => {
       if (e.target.tagName === "IMG") { e.target.hidden = true; e.target.parentElement.classList.add("nu-product-no-image"); }
     }, true);
+  }
+  function openMarketPicker() {
+    if (!marketPicker) {
+      marketPicker = document.createElement("dialog");
+      marketPicker.className = "nu-market-picker";
+      marketPicker.setAttribute("aria-labelledby", "nu-market-picker-title");
+      marketPicker.setAttribute("aria-describedby", "nu-market-picker-description");
+      document.body.append(marketPicker);
+      marketPicker.addEventListener("click", e => {
+        if (e.target === marketPicker) { marketPicker.close(); return; }
+        const choice = e.target.closest("[data-market-choice]");
+        if (e.target.closest("[data-market-close]")) { marketPicker.close(); return; }
+        if (!choice) return;
+        const value = choice.dataset.marketChoice;
+        if (!marketOrder.includes(value) || !markets[value]) return;
+        if (value !== market) {
+          setMarket(value);
+          try { localStorage.setItem("nu-products-market", market); } catch {}
+          filter = "all"; query = ""; listScroll = 0;
+          showList();
+        }
+        marketPicker.close();
+      });
+      marketPicker.addEventListener("close", () => {
+        dialog.querySelector('[data-product-action="market"]')?.focus({preventScroll:true});
+      });
+    }
+    marketPicker.innerHTML = '<div class="nu-market-picker-content">' +
+      '<div class="nu-market-picker-header"><div><h2 id="nu-market-picker-title">Elegir mercado</h2>' +
+      '<p id="nu-market-picker-description">Seleccioná un país</p></div>' +
+      '<button type="button" class="nu-market-picker-close" data-market-close aria-label="Cerrar selector">' + icon("close") + '</button></div>' +
+      '<div class="nu-market-picker-grid">' + marketOrder.filter(m => markets[m]).map(m =>
+        '<button type="button" class="nu-market-option" data-market-choice="' + m + '" aria-pressed="' + (m === market) + '">' +
+        '<span class="nu-market-option-name">' + esc(markets[m].label) + '</span>' +
+        '<span class="nu-market-option-currency">' + esc(markets[m].currency) + '</span>' +
+        (m === market ? '<span class="nu-market-option-check">' + icon("check") + '</span>' : '') + '</button>'
+      ).join("") + '</div></div>';
+    if (!marketPicker.open) marketPicker.showModal();
+    marketPicker.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
   }
   function header(title, back) {
     return '<header class="nu-products-header"><button type="button" class="nu-products-icon" data-product-action="' + back + '" aria-label="Volver">' + icon("back") + '</button><h1>' + title + '</h1></header>';
@@ -86,9 +120,8 @@
   function showList(restore = false) {
     selected = null;
     dialog.innerHTML = '<div class="nu-products-page">' + header("Productos.", "close") +
-      '<label class="nu-products-market"><span>Mercado</span><select data-product-market aria-label="Seleccionar mercado">' +
-      marketOrder.filter(m => markets[m]).map(m => '<option value="' + m + '"' + (m === market ? ' selected' : '') + '>' + esc(markets[m].label + ' · ' + markets[m].currency) + '</option>').join("") +
-      '</select></label>' +
+      '<div class="nu-products-market"><button type="button" class="nu-products-market-trigger" data-product-action="market" aria-haspopup="dialog">' +
+      '<span>Mercado · ' + esc(markets[market]?.label || "Argentina") + '</span>' + icon("chevron") + '</button></div>' +
       '<label class="nu-products-search">' + icon("search") + '<input type="search" data-product-search placeholder="Buscar producto" aria-label="Buscar producto" value="' + esc(query) + '"></label>' +
       '<div class="nu-products-filters" aria-label="Filtrar productos">' +
       [["all","Todos"],["individual","Individuales"],["kits","Kits"]].map(([v,label]) =>
@@ -141,6 +174,7 @@
     if (!b) return;
     switch (b.dataset.productAction) {
       case "close": dialog.close(); break;
+      case "market": openMarketPicker(); break;
       case "list": showList(true); break;
       case "detail": showDetail(Number(b.dataset.index)); break;
       case "filter":
