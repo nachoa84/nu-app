@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v260-mindset-screen";
+const CACHE="nuapp-v261-mindset-position";
 
 
 const CORE=[
@@ -148,7 +148,7 @@ const CORE=[
   "./nu-products-markets-v1.js?v=1",
   "./nu-products-v1.js?v=12",
   "./nu-products-v1.css?v=8",
-  "./nu-editorial-v15.js?v=52-mindset-entry",
+  "./nu-editorial-v15.js?v=53-mindset-position",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
