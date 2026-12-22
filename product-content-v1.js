@@ -179,6 +179,31 @@
     return '<div class="npc-top">' + backButton() + '<div><span>Contenido</span><h1>' + esc(title) + '</h1></div></div>' +
       (subtitle ? '<p class="npc-sub">' + esc(subtitle) + '</p>' : "");
   }
+  // Box resources are shown in their matching product sections.
+  function boxActions(title) {
+    const blocks = globalThis.NuProductGuideData?.["box-colageno"]?.blocks || [];
+    return blocks.find(block => block.title === title)?.actions || [];
+  }
+  function boxResourceLinks(title) {
+    if (productId !== "collagen-30") return "";
+    return boxActions(title).filter(action => action.url).map(action =>
+      '<a class="nu-guide-link" href="' + esc(action.url) + '" data-document-title="' +
+      esc(action.title) + '" target="_blank" rel="noopener noreferrer">' + esc(action.title) + '</a>'
+    ).join("");
+  }
+  function boxDocuments() {
+    if (productId !== "collagen-30") return "";
+    return boxActions("Fichas técnicas y estudios").filter(action => action.url).map(action =>
+      '<div class="npc-doc"><span class="npc-symbol">' + icon("file") + '</span><div><strong>' +
+      esc(action.title) + '</strong><small>' + esc(action.description || "PDF") +
+      '</small></div><div class="npc-doc-actions">' +
+      '<a class="npc-round-action" href="' + esc(action.url) + '" data-document-title="' + esc(action.title) +
+      '" aria-label="Abrir ' + esc(action.title) + '"><span class="npc-round-icon">' + icon("external") +
+      '</span><span>Abrir</span></a><a class="npc-round-action" href="' + esc(action.url) +
+      '" download aria-label="Descargar ' + esc(action.title) + '"><span class="npc-round-icon">' +
+      icon("download") + '</span><span>Descargar</span></a></div></div>'
+    ).join("");
+  }
   function documentLinks() {
     const p = products[productId];
     const docAction = (file, label, glyph, download) => '<a class="npc-round-action" href="' + docUrl(file) +
@@ -188,7 +213,7 @@
       '<div class="npc-doc"><span class="npc-symbol">' + icon("file") + '</span><div><strong>' +
       esc(i ? "Geles faciales · ficha técnica" : p.name + " · ficha técnica") +
       '</strong><small>PDF · Argentina</small></div><div class="npc-doc-actions">' +
-      docAction(f, "Abrir", "external", false) + docAction(f, "Descargar", "download", true) + '</div></div>').join("");
+      docAction(f, "Abrir", "external", false) + docAction(f, "Descargar", "download", true) + '</div></div>').join("") + boxDocuments();
   }
   const collectionLabels = {
     es: {publish:"Para publicar", day:"Día", of:"de", content:"Contenido por día", previous:"Día anterior", next:"Día siguiente", all:"Todos los días", material:"Material", materials:"materiales", image:"Imagen", video:"Video", loading:"Cargando materiales…", empty:"No hay materiales disponibles para este día.", retry:"Reintentar", complete:"Marcar día como hecho"},
@@ -248,7 +273,7 @@
         sections.map(([id, label, sub, glyph], i) => '<button type="button" class="npc-tile npc-tone-' + (i % 4) +
           '" data-npc="section:' + id + '"><span class="npc-symbol">' + icon(glyph) + '</span><span class="npc-tile-copy"><strong>' +
           label + '</strong><small>' + sub + '</small></span><span class="npc-arrow">' + icon("arrow") + '</span></button>').join("") +
-        (window.NuProductGuides?.forProduct(productId) || []).map(g =>
+        (productId === "collagen-30" ? [] : (window.NuProductGuides?.forProduct(productId) || [])).map(g =>
           '<button class="npc-tile npc-tone-0" type="button" data-npg="' + esc(g.id) + '" data-npg-product="' + esc(productId) + '"><span class="npc-symbol">' + icon("file") + '</span><span class="npc-tile-copy"><strong>' + esc(g.title) + '</strong><small>Guía ampliada</small></span><span class="npc-arrow">' + icon("arrow") + '</span></button>').join("") + '</div>';
 
       return;
@@ -279,6 +304,7 @@
                 roundAction("copy:" + group + ":" + i, "copy", "Copiar") +
                 roundAction("share:" + group + ":" + i, "whatsapp", "WhatsApp") + '</div><small role="status" class="npc-status"></small></article>';
             }).join("") + '</section>').join("");
+      if (productId === "collagen-30") body += '<section class="npc-message"><h2>Material de apoyo</h2>' + boxResourceLinks("Precios por mercado") + boxResourceLinks("Antes y después") + '<button type="button" class="nu-guide-link" data-npg="estrategia-colageno-europa" data-npg-product="collagen-30">Estrategia Colágeno Europa</button></section>';
     } else if (section === "faq") {
       const ref = reference[productId];
       body = '<p class="npc-note">Información de la ficha archivada de ' + esc(ref.year) +
@@ -287,7 +313,8 @@
         '<h2 class="npc-heading">Preguntas frecuentes</h2>' +
         '<details class="npc-faq"><summary>¿Qué es ' + esc(p.name) + '?</summary><p>' + esc(ref.about) + '</p></details>' +
         p.questions.map((q, i) => '<details class="npc-faq"><summary>' + esc(q) + '</summary><p>' +
-          esc(ref.answers[i]) + '</p></details>').join("");
+          esc(ref.answers[i]) + '</p></details>').join("") +
+        (productId === "collagen-30" ? '<section class="npc-message"><h2>Capacitación</h2>' + boxResourceLinks("Conocé el producto") + '</section>' : "");
     } else if (section === "docs") body = '<p class="npc-note">Documentación archivada · Argentina.</p>' + documentLinks();
     el.innerHTML = header(current[1], p.name) + body;
   }
