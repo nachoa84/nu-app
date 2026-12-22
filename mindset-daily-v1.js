@@ -185,14 +185,47 @@
     if (!e.target.matches?.("#nuMindsetHome [data-nmd-seek]")) return;
     if (resumeAfterSeek) { resumeAfterSeek = false; start(); }
   });
+  let pageOpen = false;
+  function renderPage() {
+    const host = document.getElementById("nmdPlayerHost");
+    if (!host) return;
+    if (!host.querySelector("#nuMindsetHome")) host.innerHTML = card();
+    const reflection = document.getElementById("nmdReflectionText");
+    if (reflection) reflection.textContent = content();
+    paint();
+  }
+  document.addEventListener("click", e => {
+    if (e.target.closest?.("[data-nmd-open]")) {
+      if (typeof activateMainView === "function") activateMainView("mindset", { vibrate: true });
+    } else if (e.target.closest?.("[data-nmd-back]")) {
+      if (typeof activateMainView === "function") activateMainView("hoy", { vibrate: true });
+    }
+  });
   window.addEventListener("nu-main-view-change", e => {
-    if (e.detail?.view !== "hoy") { stop(); position = 0; refresh(); }
+    if (e.detail?.view === "mindset") {
+      const entering = !pageOpen;
+      pageOpen = true;
+      updateDay();
+      renderPage();
+      if (entering) {
+        window.scrollTo({ top: 0, behavior: "auto" });
+        document.getElementById("nmdPageTitle")?.focus({ preventScroll: true });
+      }
+    } else if (pageOpen) {
+      pageOpen = false;
+      stop(); position = 0; error = ""; resumeAfterSeek = false;
+      document.getElementById("nmdPlayerHost")?.replaceChildren();
+      if (e.detail?.view === "hoy") {
+        requestAnimationFrame(() => document.querySelector("[data-nmd-open]")?.focus({ preventScroll: true }));
+      }
+    }
   });
   window.addEventListener("pagehide", () => { stop(); position = 0; });
   function updateDay() {
     const next = dailyIndex();
     if (next !== currentDay) {
       stop(); position = 0; error = ""; currentDay = next; refresh();
+      if (pageOpen) renderPage();
     }
   }
   document.addEventListener("visibilitychange", () => {

@@ -38,3 +38,28 @@
 @media (prefers-reduced-motion:reduce) {
   #nuMindsetHome.is-playing .nmd-bars i {animation:none}
 }
+
+/* Home entry and dedicated Mindset screen */
+#nuEditorialHome .nmd-entry {
+  display:flex;align-items:center;gap:12px;width:100%;min-height:52px;
+  padding:10px 14px;border:1px solid #d7def0;border-radius:17px;
+  background:linear-gradient(135deg,#f4f2fc,#e6eafa);color:#393c78;
+  font:500 15px/1.25 Outfit,Poppins,sans-serif;text-align:left;cursor:pointer;
+}
+#nuEditorialHome .nmd-entry-icon {display:grid;place-items:center;width:22px;height:22px;flex:none}
+#nuEditorialHome .nmd-entry svg {width:20px;height:20px}
+#nuEditorialHome .nmd-entry strong {flex:1;font-weight:600}
+#nuEditorialHome .nmd-entry > svg {width:17px;height:17px}
+#nuEditorialHome .nmd-entry:focus-visible, #view-mindset .nmd-back:focus-visible {outline:2px solid #7160c4;outline-offset:3px}
+#view-mindset {padding:calc(20px + var(--safe-top,0px)) 16px 96px}
+#view-mindset .nmd-page-header {display:flex;align-items:center;gap:12px;margin-bottom:20px}
+#view-mindset .nmd-page-header h1 {margin:0;font:600 23px/1.2 Outfit,Poppins,sans-serif;color:#283655;outline:none}
+#view-mindset .nmd-back {display:grid;place-items:center;width:42px;height:42px;border:1px solid #d7def0;border-radius:50%;background:#f1effb;color:#393c78;cursor:pointer}
+#view-mindset .nmd-back svg {width:20px;height:20px}
+#view-mindset #nuMindsetHome {margin:0 0 22px}
+#view-mindset .nmd-reflection {padding:16px 18px;border-radius:20px;background:#f4f2fb;color:#283655}
+#view-mindset .nmd-reflection h2 {margin:0 0 8px;font:600 18px/1.3 Outfit,Poppins,sans-serif}
+#view-mindset .nmd-reflection p {margin:0;font:400 15px/1.55 Outfit,Poppins,sans-serif;color:#536280}
+
+#nuEditorialHome .nmd-entry > .v15-round {width:28px;height:28px;flex:none;background:transparent;box-shadow:none;color:#393c78}
+#nuEditorialHome .nmd-entry > .v15-round svg {width:17px;height:17px}

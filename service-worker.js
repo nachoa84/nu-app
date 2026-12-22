@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v259-mindset-lavender";
+const CACHE="nuapp-v260-mindset-screen";
 
 
 const CORE=[
@@ -85,8 +85,8 @@ const CORE=[
   "./assets/profile-products/photos-v5/us-9.webp",
 
   "./content-calendar-client-v1.js?v=1",
-  "./mindset-daily-v1.js?v=7",
-  "./mindset-daily-v1.css?v=7",
+  "./mindset-daily-v1.js?v=8",
+  "./mindset-daily-v1.css?v=8",
   "./product-content-v1.js?v=11-product-guides",
   "./product-guides-data-v1.js?v=1",
   "./product-guides-v1.js?v=1",
@@ -132,7 +132,7 @@ const CORE=[
   "./favorites.css?v=94-bot-folders",
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
   "./bot-content.js?v=product-guides-1",
-  "./ui-core.js?v=iris-saved-1",
+  "./ui-core.js?v=mindset-view-1",
   "./nu-editorial-v15.css?v=40-pexels",
   "./journey-slider-v1.js?v=1",
   "./dream-board-v1.js?v=7-pexels",
@@ -148,7 +148,7 @@ const CORE=[
   "./nu-products-markets-v1.js?v=1",
   "./nu-products-v1.js?v=12",
   "./nu-products-v1.css?v=8",
-  "./nu-editorial-v15.js?v=50-profile-products",
+  "./nu-editorial-v15.js?v=52-mindset-entry",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
