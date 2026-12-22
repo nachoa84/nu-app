@@ -492,55 +492,13 @@ window.NuProductGuideData = {
       },
       {
         "type": "document",
-        "kicker": "PRECIOS",
-        "title": "Precios por mercado",
-        "description": "Consultá flyers con precios organizados por país.",
-        "sections": [
-          {
-            "title": "Antes de compartir un precio",
-            "body": "Primero preguntale a la persona qué le gustaría mejorar y realizá un asesoramiento breve. Después compartí el flyer correspondiente a su mercado."
-          },
-          {
-            "title": "Cierre de la conversación",
-            "body": "Luego de enviar el precio, podés preguntar: “¿Qué te parece?” o “¿Te gustaría aprovechar la promoción?”."
-          }
-        ],
-        "actions": [
-          {
-            "title": "Ver precios por mercado",
-            "description": "Flyers organizados por país",
-            "url": "https://photos.app.goo.gl/dsjn9iJgwsVJMtw86"
-          }
-        ]
-      },
-      {
-        "type": "document",
-        "kicker": "TESTIMONIOS",
-        "title": "Antes y después",
-        "description": "Fotos, videos y testimonios para consultar.",
-        "sections": [
-          {
-            "title": "Cómo organizarlos",
-            "body": "Descargá únicamente los materiales que necesites y guardalos en un álbum de tu teléfono, por ejemplo “Antes y después · Collagen+”."
-          }
-        ],
-        "actions": [
-          {
-            "title": "Ver testimonios",
-            "description": "Fotos, videos y antes/después",
-            "url": "https://drive.google.com/drive/folders/1TnsiJtMO7R-yIkVvy9wIE7Qj0Zc-5hM7?usp=sharing"
-          }
-        ]
-      },
-      {
-        "type": "document",
         "kicker": "DOCUMENTACIÓN",
         "title": "Fichas técnicas y estudios",
         "description": "Documentación técnica disponible de Collagen+.",
         "sections": [
           {
             "title": "Fichas técnicas",
-            "body": "Consultá las fichas de producto correspondientes a Latinoamérica y Europa."
+            "body": "Consultá la ficha de producto disponible en Documentos."
           },
           {
             "title": "Estudios",
@@ -548,16 +506,6 @@ window.NuProductGuideData = {
           }
         ],
         "actions": [
-          {
-            "title": "Ficha técnica · Latinoamérica",
-            "description": "Información del producto",
-            "url": "/api/bot-assets/6ad525fc49b180e60b1da0b1e5b6637979ecd66f98918d060ae832ac9d3aca45.pdf"
-          },
-          {
-            "title": "Ficha técnica · Europa",
-            "description": "Información del producto en español",
-            "url": "/api/bot-assets/a2032b0a402fbb73742f1f864c791b7585c1c01ca933e33fc832a9eac20c0798.pdf"
-          },
           {
             "title": "Informe científico · Inglés",
             "description": "Documentación científica disponible",
