@@ -1173,13 +1173,6 @@ function createBotResourceCard(block) {
     thumb.className = "bot-resource-thumb bot-resource-icon";
 
     if (block.mediaType === "video") {
-      const video = document.createElement("video");
-      video.src = block.src;
-      video.muted = true;
-      video.playsInline = true;
-      video.preload = "metadata";
-      thumb.appendChild(video);
-
       const play = document.createElement("span");
       play.className = "bot-resource-play";
       play.innerHTML = ICONS.play;
@@ -1339,6 +1332,8 @@ function renderBotConversation({ scroll = false } = {}) {
       copy.type = "button";
       copy.className = "bot-message-action";
       copy.innerHTML = `${ICONS.copy}<span>Copiar</span>`;
+      copy.setAttribute("aria-label", "Copiar respuesta");
+      copy.title = "Copiar respuesta";
       copy.onclick = () =>
         copyBotResponse(
           botMessagePlainText(message),
@@ -1353,11 +1348,21 @@ function renderBotConversation({ scroll = false } = {}) {
         save.type = "button";
         save.className = `bot-message-action${saved ? " is-saved" : ""}`;
         save.innerHTML = `${saved ? ICONS.bookmarkFilled : ICONS.bookmark}<span>${saved ? "Guardado" : "Guardar"}</span>`;
+        save.setAttribute("aria-label", saved ? "Quitar de guardados" : "Guardar respuesta");
+        save.title = saved ? "Quitar de guardados" : "Guardar respuesta";
         save.onclick = () => toggleBotResponseSaved(message);
         actions.appendChild(save);
       }
 
-      wrap.appendChild(actions);
+      const bubble = wrap.querySelector(".bubble.bot");
+      if (bubble) {
+        const panel = document.createElement("div");
+        panel.className = "iris-answer-panel";
+        bubble.replaceWith(panel);
+        panel.append(bubble, actions);
+      } else {
+        wrap.appendChild(actions);
+      }
     }
 
     thread.appendChild(wrap);
