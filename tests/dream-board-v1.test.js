@@ -141,9 +141,9 @@ test("personal board keeps every photo and phrase in three balanced columns", ()
   assert.ok(Math.max(...heights) - Math.min(...heights) <= 1.9);
 });
 
-test("three templates have nine nonoverlapping rectangular photo and phrase slots", () => {
-  const ids = ["p0","p1","p2","p3","p4","p5","q0","q1","q2"].sort();
-  for (const name of ["mosaic","focus","pairs"]) {
+test("two templates have six nonoverlapping photo slots", () => {
+  const ids = ["p0","p1","p2","p3","p4","p5"].sort();
+  for (const name of ["mosaic","focus"]) {
     assert.equal(board.isTemplate(name), true);
     const layout = board.templateLayout(name);
     assert.deepEqual(layout.cells.map(c => c.id).sort(), ids);
@@ -158,7 +158,10 @@ test("three templates have nine nonoverlapping rectangular photo and phrase slot
     }
     assert.equal(occupied.size, layout.rows*layout.columns);
   }
+  assert.equal(board.isTemplate("pairs"), false);
+  assert.equal(board.normalizeTemplate("pairs"), "mosaic");
   assert.equal(board.isTemplate("__proto__"), false);
+  assert.notDeepEqual(board.templateLayout("mosaic"),board.templateLayout("focus"));
   assert.deepEqual(board.templateLayout("unknown"), board.templateLayout("mosaic"));
 });
 
@@ -169,8 +172,58 @@ test("slot assignment preserves explicit positions and keeps overflow without mi
     ...Array.from({length:5}, () => ({photo:"extra"}))
   ];
   const slots = board.assignSlots(items);
-  assert.deepEqual(slots.slice(0,5), ["p3","q2","p0","q0","p1"]);
-  assert.equal(slots.filter(s => s === "extra").length, 2);
-  assert.equal(new Set(slots.filter(s => s !== "extra")).size, 8);
+  assert.deepEqual(slots.slice(0,5), ["p3","extra","p0","extra","p1"]);
+  assert.equal(slots.filter(s => s === "extra").length, 4);
+  assert.equal(new Set(slots.filter(s => s !== "extra")).size, 6);
   assert.deepEqual(board.assignSlots([{photo:"a",slot:"extra"}]), ["p0"]);
+});
+
+
+test("phone wallpaper uses the physical portrait aspect ratio in either orientation", () => {
+  for (const [width,height,dpr] of [[393,852,3],[360,800,3],[430,932,3],[375,667,2],[720,1600,4],[800,360,3]]) {
+    const size=board.wallpaperSize({width,height},dpr,true);
+    assert.ok(size.width>=1080 && size.height<=3200);
+    assert.ok(Math.abs(size.width/size.height-Math.min(width,height)/Math.max(width,height))<.001);
+    assert.ok(size.height>size.width);
+  }
+  assert.deepEqual(board.wallpaperSize({width:393,height:852},3,true),{width:1179,height:2556});
+  assert.deepEqual(board.wallpaperSize({width:1920,height:1080},1,false),{width:1080,height:2400});
+  assert.deepEqual(board.wallpaperSize({},2,true),{width:1080,height:2400});
+});
+
+test("export keeps six positions with thin gaps for different phone screens", () => {
+  for (const [w,h] of [[1080,1920],[1179,2556],[1080,2400],[1440,3200]]) for (const template of ["mosaic","focus"]) {
+    const cells=board.templateWallLayout(template,w,h,8);
+    assert.equal(cells.length,6);
+    assert.deepEqual(cells.map(c=>c.id),["p0","p1","p2","p3","p4","p5"]);
+    for (const a of cells) {
+      assert.ok(a.w>0&&a.h>0&&a.x>=0&&a.y>=0&&a.x+a.w<=w+.001&&a.y+a.h<=h+.001);
+      for(const b of cells.filter(c=>c!==a)) assert.ok(a.x+a.w<=b.x+.001||b.x+b.w<=a.x+.001||a.y+a.h<=b.y+.001||b.y+b.h<=a.y+.001);
+    }
+    assert.ok(cells.some(c=>Math.abs(c.x+c.w-w)<.001));
+    assert.ok(cells.some(c=>Math.abs(c.y+c.h-h)<.001));
+  }
+});
+test("legacy text and excluded photos do not shift export positions", () => {
+  const items=[{photo:"photo3",slot:"p3"},{text:"Sueño anterior",slot:"q0"},{photo:"pexels",credit:{provider:"pexels"},slot:"p1"},{photo:"photo5",slot:"p5"}];
+  assert.deepEqual(board.wallpaperItems(items).map(i=>i?.photo||null),[null,null,null,"photo3",null,"photo5"]);
+  assert.equal(items[1].text,"Sueño anterior");
+  assert.equal(items[1].slot,"q0");
+});
+test("wallpaper canvas matches selected template, image positions and device size", () => {
+  const calls=[], fills=[];
+  const ctx={fillRect(...args){fills.push(args)},fillText(){},save(){},restore(){},drawImage(...args){calls.push(args)}};
+  const canvas={getContext:()=>ctx};
+  const first={naturalWidth:1200,naturalHeight:800},last={naturalWidth:800,naturalHeight:1200};
+  for (const template of ["mosaic","focus"]) {
+    calls.length=0;fills.length=0;
+    const size={width:1179,height:2556};
+    board.drawWallpaper(canvas,[first,null,null,null,null,last],{template,size,title:""});
+    assert.deepEqual([canvas.width,canvas.height],[1179,2556]);
+    assert.equal(calls.length,2);assert.equal(fills.length,5);
+    const cells=board.templateWallLayout(template,size.width,size.height,Math.round(size.width*.009));
+    assert.deepEqual(calls[0].slice(5),[cells[0].x,cells[0].y,cells[0].w,cells[0].h]);
+    assert.deepEqual(calls[1].slice(5),[cells[5].x,cells[5].y,cells[5].w,cells[5].h]);
+    for (const args of calls) assert.ok(Math.abs(args[3]/args[4]-args[7]/args[8])<.001);
+  }
 });

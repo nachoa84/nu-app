@@ -320,7 +320,7 @@
   margin: 0; font-size: 13px; line-height: 1.45; color: #52616b;
 }
 #app #nuDreams .nu-dream-template-options {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px;
 }
 #app #nuDreams .nu-dream-template-options button {
   display: grid; gap: 7px; align-content: start; min-width: 0; padding: 6px !important;
@@ -336,7 +336,7 @@
 #app #nuDreams .nu-dream-thumb {
   display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 1px;
-  aspect-ratio: 3 / 4; overflow: hidden; background: white; width: 100%;
+  aspect-ratio: var(--wall-ratio, 9 / 20); overflow: hidden; background: white; width: 100%;
 }
 #app #nuDreams .nu-dream-thumb-tile { display: block; overflow: hidden; min-width: 0; min-height: 0; }
 #app #nuDreams .nu-dream-thumb-tile.photo { background: #b4d8e6; }
@@ -367,7 +367,8 @@
 }
 #app #nuDreams .nu-dream-template-board {
   display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--rows), clamp(22px, 8vw, 62px)); gap: 3px; background: #fff;
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 3px; background: #fff;
+  width: 100%; max-width: 400px; aspect-ratio: var(--wall-ratio, 9 / 20); margin: 10px auto 0;
 }
 #app #nuDreams button.nu-dream-slot {
   position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0;
@@ -421,3 +422,12 @@
   display: block; font-size: clamp(10px, 2.8vw, 13px); line-height: 1.3;
   font-weight: 400; color: #52616b; overflow-wrap: anywhere;
 }
+
+/* Phone-shaped preview and preserved legacy items. */
+.nu-dream-wall-preview canvas { width: auto; height: auto; max-width: 100%; max-height: min(52dvh, 500px); object-fit: contain; }
+.nu-dream-wall .nu-dream-wall-size { font-size: 12px; text-align: center; color: #52616b; margin: -6px 0 12px; }
+.nu-dream-editor label[hidden] { display: none !important; }
+#app #nuDreams .nu-dream-archive { margin: 14px 0; font-size: 13px; color: #52616b; }
+#app #nuDreams .nu-dream-archive summary { cursor: pointer; }
+#app #nuDreams .nu-dream-template-options button { width: 100%; }
+#app #nuDreams .nu-dream-map-intro { text-align: center; }

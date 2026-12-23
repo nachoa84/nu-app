@@ -86,51 +86,80 @@
     }));
     return writeRecord(id, "map:" + id, snapshot);
   }
-  const templateRows = {
+  const photoSlots = ["p0","p1","p2","p3","p4","p5"];
+  // Each rectangular cell is [slot, column, row, width, height] on a 20x20 grid.
+  // Both the editable board and exported wallpaper use this same geometry.
+  const templateCells = {
     mosaic: [
-      "p0 p1 q0", "p0 p1 q0", "p2 p1 p3", "p2 q1 p3",
-      "p2 q1 p3", "p4 p5 q2", "p4 p5 q2", "p4 p5 q2"
+      ["p0",0,0,15,10],["p1",15,0,5,10],
+      ["p2",0,10,12,5],["p3",12,10,8,5],
+      ["p4",0,15,15,5],["p5",15,15,5,5]
     ],
     focus: [
-      "p0 p0 p0", "p0 p0 p0", "p0 p0 p0", "p0 p0 p0", "p0 p0 p0",
-      "q0 q0 q0", "q0 q0 q0", "p1 p2 p3", "p1 p2 p3", "p1 p2 p3",
-      "q1 p4 p5", "q1 p4 p5", "q1 p4 p5", "q2 q2 q2", "q2 q2 q2"
-    ],
-    pairs: [
-      "p0 p1", "p0 p1", "p0 p1", "q0 p2", "q0 p2", "q0 p2",
-      "p3 q1", "p3 q1", "p3 q1", "p4 p5", "p4 p5", "p4 p5", "q2 q2", "q2 q2"
+      ["p0",0,0,12,10],["p1",12,0,8,5],["p2",12,5,8,5],
+      ["p3",0,10,8,5],["p4",8,10,12,5],
+      ["p5",0,15,20,5]
     ]
   };
-  const dreamSlots = ["p0","p1","p2","p3","p4","p5","q0","q1","q2"];
-  function isDreamSlot(slot) { return dreamSlots.includes(slot); }
-  function isTemplate(id) { return Object.hasOwn(templateRows, id); }
+  // Legacy phrase IDs remain valid for stored records; they no longer occupy wallpaper slots.
+  function isDreamSlot(slot) { return photoSlots.includes(slot) || ["q0","q1","q2"].includes(slot); }
+  function isTemplate(id) { return Object.hasOwn(templateCells, id); }
+  function normalizeTemplate(id) { return isTemplate(id) ? id : "mosaic"; }
   function templateLayout(id) {
-    const rows = (isTemplate(id) ? templateRows[id] : templateRows.mosaic).map(row => row.split(" "));
-    const bounds = new Map();
-    rows.forEach((row, y) => row.forEach((slot, x) => {
-      const b = bounds.get(slot) || { id: slot, row: y, col: x, rows: 0, cols: 0 };
-      b.rows = Math.max(b.rows, y - b.row + 1);
-      b.cols = Math.max(b.cols, x - b.col + 1);
-      bounds.set(slot, b);
-    }));
-    return { columns: rows[0].length, rows: rows.length, cells: [...bounds.values()] };
+    return { columns:20, rows:20, cells:templateCells[normalizeTemplate(id)].map(
+      ([id,col,row,cols,rows]) => ({id,col,row,cols,rows})
+    ) };
   }
-  // Preserve assigned positions when importing older maps or changing templates.
+  // Leave legacy phrases and overflow photos available outside the six-slot board.
   function assignSlots(items) {
-    const used = new Set(), result = Array(items.length).fill(null);
-    const matches = (item, slot) => isDreamSlot(slot) && slot[0] === (item.photo ? "p" : "q");
+    const used = new Set(), result = Array(items.length).fill("extra");
     items.forEach((item, i) => {
-      if (matches(item, item.slot) && !used.has(item.slot)) {
+      if (item.photo && photoSlots.includes(item.slot) && !used.has(item.slot)) {
         result[i] = item.slot; used.add(item.slot);
       }
     });
     items.forEach((item, i) => {
-      if (result[i] !== null) return;
-      const slot = dreamSlots.find(s => matches(item, s) && !used.has(s));
-      result[i] = slot || "extra";
-      if (slot) used.add(slot);
+      if (!item.photo || result[i] !== "extra") return;
+      const slot = photoSlots.find(s => !used.has(s));
+      if (slot) { result[i] = slot; used.add(slot); }
     });
     return result;
+  }
+  function wallpaperItems(items) {
+    const slots = assignSlots(items);
+    const result = Array(6).fill(null);
+    items.forEach((item, i) => {
+      // Pexels imports retain their credit and are not eligible for wallpaper export.
+      if (photoSlots.includes(slots[i]) && item.photo && !item.credit) {
+        result[Number(slots[i].slice(1))] = item;
+      }
+    });
+    return result;
+  }
+  function isMobileScreen() {
+    const nav = root.navigator;
+    return Boolean(nav?.userAgentData?.mobile || /Android|iPhone|iPad|iPod/i.test(nav?.userAgent || "") ||
+      (nav?.maxTouchPoints > 0 && root.matchMedia?.("(pointer: coarse)")?.matches));
+  }
+  // Screen dimensions are CSS pixels. Use the device pixel ratio, keeping the exact
+  // portrait aspect ratio, a useful minimum resolution, and a safe canvas size.
+  function wallpaperSize(screen = root.screen, dpr = root.devicePixelRatio, mobile = isMobileScreen()) {
+    const width = Number(screen?.width), height = Number(screen?.height);
+    if (!mobile || !Number.isFinite(width) || !Number.isFinite(height) ||
+        width <= 0 || height <= 0) return {width:1080, height:2400};
+    const short = Math.min(width,height), long = Math.max(width,height);
+    if (long / short > 4 || long / short < 1.15) return {width:1080,height:2400};
+    const ratio = Number.isFinite(Number(dpr)) && Number(dpr) > 0 ? Number(dpr) : 1;
+    const scale = Math.min(3200 / long, Math.max(ratio,1080 / short));
+    return {width:Math.round(short * scale),height:Math.round(long * scale)};
+  }
+  function templateWallLayout(id, width, height, gap) {
+    const layout = templateLayout(id);
+    const cells = layout.cells.map(c => ({
+      x:c.col / layout.columns * width, y:c.row / layout.rows * height,
+      w:c.cols / layout.columns * width, h:c.rows / layout.rows * height
+    }));
+    return insetCells(cells,width,height,gap,false).map((c,i) => ({...c,id:layout.cells[i].id}));
   }
   function loadBoardSettings(id) { return readRecord(["board-settings", id], "settings:" + id); }
   function saveBoardSettings(id, template) {
@@ -284,6 +313,26 @@
     ctx.restore();
   }
 
+  function drawWallpaper(canvas, images, options) {
+    const {width:w,height:h} = options.size || wallpaperSize();
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,w,h);
+    const gap = Math.round(w * .009);
+    templateWallLayout(options.template,w,h,gap).forEach(cell => {
+      const image = images[Number(cell.id.slice(1))];
+      if (image) drawTile(ctx,image,cell.x,cell.y,cell.w,cell.h,0,"fill");
+      else { ctx.fillStyle = "#e6eaed"; ctx.fillRect(cell.x,cell.y,cell.w,cell.h); }
+    });
+    const title = String(options.title || "").trim();
+    if (title) {
+      const pad = Math.round(w * .035);
+      ctx.fillStyle = "#142336d9"; ctx.fillRect(0,h-pad*3,w,pad*3);
+      ctx.fillStyle = "#ffffff"; ctx.font = "600 " + Math.round(pad*1.1) + "px system-ui, sans-serif";
+      ctx.textBaseline = "middle"; ctx.fillText(title,pad,h-pad*1.5,w-pad*2);
+    }
+  }
+
   function draw(canvas, images, options) {
     const portrait = options.orientation !== "landscape";
     const w = portrait ? 1440 : 2560, h = portrait ? 2560 : 1440;
@@ -375,8 +424,9 @@
     container.append(grid);
   }
 
-  function open(items, { onSave = null } = {}) {
-    if (!items.length) return;
+  function open(items, { template = "mosaic", onSave = null } = {}) {
+    // The caller passes the actual six board positions, including empty/blocked slots.
+    if (!items.some(item => item?.photo && !item.credit)) return;
     const old = document.getElementById("nuDreamWallpaper");
     if (old?.open) return;
     old?.remove();
@@ -384,18 +434,12 @@
     dialog.id = "nuDreamWallpaper";
     dialog.className = "nu-dream-wall";
     dialog.setAttribute("aria-labelledby", "nuDreamWallTitle");
-    dialog.innerHTML = '<div class="nu-dream-wall-head"><div><small>Mapa de sueños</small><h2 id="nuDreamWallTitle">Mi fondo de pantalla</h2></div><button type="button" data-wall="close" aria-label="Cerrar">×</button></div>' +
+    dialog.innerHTML = '<div class="nu-dream-wall-head"><h2 id="nuDreamWallTitle">Mi fondo de pantalla</h2><button type="button" data-wall="close" aria-label="Cerrar">×</button></div>' +
       '<div class="nu-dream-wall-preview"><canvas aria-label="Vista previa del fondo"></canvas></div>' +
-      '<div class="nu-dream-layout-label">Diseño</div><div class="nu-dream-layout-options" data-wall-layout-options></div>' +
-      '<div class="nu-dream-wall-options"><label>Formato<select data-wall-input="orientation"><option value="portrait">Vertical · celular</option><option value="landscape">Horizontal · computadora</option></select></label></div>' +
-      '<details class="nu-dream-wall-list"><summary>Elegir y ordenar imágenes</summary><div data-wall-list></div></details>' +
-      '<details><summary>Ajustes del fondo</summary><div class="nu-dream-wall-options">' +
-      '<label>Color de separación<select data-wall-input="theme"><option value="white">Blanco</option><option value="dark">Oscuro</option></select></label>' +
-      '<label>Encuadre<select data-wall-input="fit"><option value="fill">Rellenar</option><option value="contain">Imagen completa</option></select></label></div>' +
-      '<label class="nu-dream-wall-label">Nombre del fondo<input data-wall-input="title" maxlength="60" value="Mis sueños"></label>' +
-      '<label class="nu-dream-show-title"><input type="checkbox" data-wall-input="showTitle"> Mostrar nombre sobre la imagen</label></details>' +
+      '<p class="nu-dream-wall-size"></p>' +
+      '<details><summary>Agregar una frase (opcional)</summary><label class="nu-dream-wall-label">Tu frase<input maxlength="60" data-wall-title placeholder="Escribí tu frase"></label></details>' +
       '<div class="nu-dream-wall-actions"><div class="nu-wall-labelled-action"><button type="button" data-wall="save" disabled></button><span>Guardar en mi mapa</span></div><div class="nu-wall-labelled-action" hidden><button type="button" data-wall="share"></button><span>Compartir</span></div><div class="nu-wall-labelled-action"><button type="button" data-wall="download" disabled></button><span>Descargar imagen</span></div></div>' +
-      '<p class="nu-dream-wall-status" role="status"></p><details><summary>Cómo ponerlo de fondo</summary><p>En iPhone, guardá la imagen desde Compartir y elegila en Ajustes → Fondo de pantalla. En Android, abrila en Fotos y elegí Establecer como fondo. En una computadora, abrí la imagen descargada y elegila como fondo del escritorio.</p></details>';
+      '<p class="nu-dream-wall-status" role="status"></p><details><summary>Cómo ponerlo de fondo</summary><p>En iPhone, guardá la imagen y elegila en Ajustes → Fondo de pantalla. En Android, abrila en Fotos y elegí Establecer como fondo. El sistema puede ajustar un poco el recorte.</p></details>';
     document.body.append(dialog);
     const canvas = dialog.querySelector("canvas");
     const status = dialog.querySelector('[role="status"]');
@@ -406,109 +450,51 @@
     actionIcon(share, "share", "Compartir");
     actionIcon(download, "download", "Descargar imagen");
     actionIcon(dialog.querySelector('[data-wall="close"]'), "close", "Cerrar");
-    const entries = items.map((item, i) => ({ photo: item.photo, text: item.text, id: i, selected: true }));
-    const options = { orientation: "portrait", theme: "white", fit: "fill", title: "Mis sueños", showTitle: false, layout: "mosaic" };
+    const entries = Array.from({length:6}, (_,i) => items[i]?.photo && !items[i].credit ? items[i].photo : null);
+    const options = { template:normalizeTemplate(template), size:wallpaperSize(), title:"" };
+    dialog.querySelector(".nu-dream-wall-size").textContent = "Formato vertical · " + options.size.width + " × " + options.size.height + " px";
     const cache = new Map();
     let generation = 0, blob = null, timer = null, closed = false;
-    function imageFor(entry) {
-      if (!cache.has(entry.id)) cache.set(entry.id, new Promise((resolve, reject) => {
+    function imageFor(photo) {
+      if (!photo) return Promise.resolve(null);
+      if (!cache.has(photo)) cache.set(photo, new Promise((resolve, reject) => {
         const image = new Image();
         image.onload = () => resolve(image);
         image.onerror = () => reject(new Error("No se pudo abrir una imagen."));
-        image.src = entry.photo;
+        image.src = photo;
       }));
-      return cache.get(entry.id);
+      return cache.get(photo);
     }
-    function filename() { return "mapa-de-suenos-" + (options.orientation === "portrait" ? "vertical" : "horizontal") + ".jpg"; }
-    function renderLayouts() {
-      const holder = dialog.querySelector("[data-wall-layout-options]");
-      for (const [style, label] of [["mosaic","Mosaico"],["grid","Cuadrícula"],["feature","Principal"]]) {
-        const button = document.createElement("button"); button.type = "button";
-        button.dataset.wallLayout = style; button.setAttribute("aria-pressed", String(style === options.layout));
-        const mini = document.createElement("span"); mini.className = "nu-dream-layout-mini"; mini.setAttribute("aria-hidden","true");
-        for (const cell of wallLayout(6, 60, 90, 1.4, style)) {
-          const tile = document.createElement("i");
-          Object.assign(tile.style, {left:cell.x/60*100+"%",top:cell.y/90*100+"%",width:cell.w/60*100+"%",height:cell.h/90*100+"%"});
-          mini.append(tile);
-        }
-        button.setAttribute("aria-label", label); button.title = label;
-        const text = document.createElement("span"); text.textContent = label;
-        button.append(mini);
-        button.addEventListener("click", () => {
-          options.layout = style;
-          holder.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.wallLayout === style)));
-          schedule();
-        });
-        const option = document.createElement("div"); option.append(button, text); holder.append(option);
-      }
-    }
-    function renderList() {
-      const list = dialog.querySelector("[data-wall-list]");
-      list.replaceChildren();
-      entries.forEach((entry, index) => {
-        const row = document.createElement("div"); row.className = "nu-dream-wall-row";
-        const label = document.createElement("label");
-        const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.checked = entry.selected;
-        checkbox.addEventListener("change", () => { entry.selected = checkbox.checked; schedule(); });
-        const thumb = document.createElement("img"); thumb.src = entry.photo; thumb.alt = "";
-        const name = document.createElement("span"); name.textContent = entry.text?.trim() || "Imagen " + (entry.id + 1);
-        label.append(checkbox, thumb, name); row.append(label);
-        for (const [delta, glyph, title] of [[-1, "↑", "Subir"], [1, "↓", "Bajar"]]) {
-          const button = document.createElement("button"); button.type = "button"; button.textContent = glyph;
-          button.setAttribute("aria-label", title + " " + name.textContent);
-          button.disabled = index + delta < 0 || index + delta >= entries.length;
-          button.addEventListener("click", () => {
-            [entries[index], entries[index + delta]] = [entries[index + delta], entries[index]];
-            renderList();
-            const buttons = dialog.querySelectorAll("[data-wall-list] .nu-dream-wall-row");
-            buttons[index + delta]?.querySelectorAll("button")[delta < 0 ? 0 : 1]?.focus();
-            schedule();
-          });
-          row.append(button);
-        }
-        list.append(row);
-      });
-    }
+    function filename() { return "mapa-de-suenos.jpg"; }
     async function render(token) {
-      const selected = entries.filter(e => e.selected);
-      if (!selected.length) {
-        canvas.hidden = true; status.textContent = "Seleccioná al menos una imagen."; return;
-      }
       try {
-        const images = await Promise.all(selected.map(imageFor));
+        const images = await Promise.all(entries.map(imageFor));
         if (closed || token !== generation) return;
         canvas.hidden = false;
-        canvas.classList.toggle("nu-dream-wall-landscape", options.orientation === "landscape");
-        draw(canvas, images, options);
+        drawWallpaper(canvas, images, options);
         canvas.toBlob(result => {
           if (closed || token !== generation) return;
           if (!result) { status.textContent = "No se pudo generar la imagen."; return; }
           blob = result; download.disabled = false; saveButton.disabled = !onSave;
-          status.textContent = onSave ? "Imagen lista para guardar." : "Guardado en el mapa no disponible en este dispositivo.";
-          const file = new File([blob], filename(), { type: "image/jpeg" });
-          share.parentElement.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+          status.textContent = entries.some(photo => !photo) ? "Los espacios sin foto quedan vacíos en el fondo." :
+            (onSave ? "Imagen lista para guardar o descargar." : "Imagen lista para descargar.");
+          try {
+            const file = new File([blob], filename(), { type: "image/jpeg" });
+            share.parentElement.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+          } catch { share.parentElement.hidden = true; }
         }, "image/jpeg", 0.92);
       } catch {
-        if (!closed && token === generation) status.textContent = "No se pudo preparar una imagen. Revisá las fotos seleccionadas.";
+        if (!closed && token === generation) status.textContent = "No se pudo preparar una imagen. Revisá las fotos.";
       }
     }
     function schedule() {
       const token = ++generation;
       blob = null; download.disabled = true; saveButton.disabled = true; share.parentElement.hidden = true;
-      actionIcon(saveButton, "save", "Guardar en mi mapa");
       saveButton.nextElementSibling.textContent = "Guardar en mi mapa";
       clearTimeout(timer); timer = setTimeout(() => render(token), 100);
     }
-    dialog.addEventListener("input", e => {
-      const key = e.target.dataset.wallInput;
-      if (key && Object.hasOwn(options, key)) { options[key] = e.target.type === "checkbox" ? e.target.checked : e.target.value; schedule(); }
-    });
-    dialog.addEventListener("change", e => {
-      const key = e.target.dataset.wallInput;
-      const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
-      if (key && Object.hasOwn(options, key) && options[key] !== value) {
-        options[key] = value; schedule();
-      }
+    dialog.querySelector("[data-wall-title]").addEventListener("input",e=>{
+      options.title=e.target.value; schedule();
     });
     dialog.addEventListener("click", async e => {
       if (e.target === dialog) {
@@ -522,7 +508,7 @@
         const currentBlob = blob, token = generation;
         saveButton.disabled = true;
         try {
-          await onSave({ blob: currentBlob, title: options.title.trim() || "Mi fondo", orientation: options.orientation });
+          await onSave({ blob: currentBlob, title: options.title.trim() || "Mi fondo", orientation: "portrait" });
           if (!closed && token === generation) {
             saveButton.nextElementSibling.textContent = "Guardado"; status.textContent = "Fondo guardado en Mis fondos guardados.";
           }
@@ -545,8 +531,8 @@
       closed = true; clearTimeout(timer); dialog.remove();
       document.querySelector('[data-v15="dreamwall"]')?.focus({ preventScroll: true });
     }, { once: true });
-    renderLayouts(); renderList(); dialog.showModal(); schedule();
+    dialog.showModal(); schedule();
   }
 
-  return { load, save, loadWallpapers, saveWallpapers, readImage, layout, wallLayout, draw, open, mountSaved, clearGallery, mosaicColumns, templateLayout, assignSlots, isTemplate, saveBoardSettings, loadBoardSettings };
+  return { load, save, loadWallpapers, saveWallpapers, readImage, layout, wallLayout, draw, open, mountSaved, clearGallery, mosaicColumns, templateLayout, templateWallLayout, wallpaperItems, wallpaperSize, drawWallpaper, assignSlots, normalizeTemplate, isTemplate, saveBoardSettings, loadBoardSettings };
 });

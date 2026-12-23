@@ -6,7 +6,7 @@ const ctx={document,window:{NuDreamBoard:{...board,saveBoardSettings:async()=>tr
  $:()=>el,checkOwner(){},renderSavedDreamWalls(){},dreamMessage(){},top:()=>'<header>Volver</header>',field:()=>'<textarea></textarea>',qualificationEntry:()=>'',go(){},
  data:{dreams:[],travel:{},fields:{}},
  dreamTemplate:'mosaic',dreamChoosing:false,dreamTemplateConfirmed:true,dreamReady:true,dreamCanSave:false,dreamStorage:'device',savedDreamWalls:[],dreamOwnerId:'one',
- dreamTemplateNames:{mosaic:'Distintos tamaños',focus:'Una foto grande',pairs:'Dos columnas'},dreamTemplateDescriptions:{mosaic:'Fotos y frases',focus:'Una foto arriba',pairs:'Dos columnas'},
+ dreamTemplateNames:{mosaic:'Mosaico',focus:'Editorial'},dreamTemplateDescriptions:{mosaic:'Dos fotos por fila',focus:'Una foto principal'},
  colors:['a','b','c'],esc:s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;')};
 const cut=(a,b)=>{const x=source.indexOf(a),y=source.indexOf(b,x);assert(x>=0&&y>x,a);return source.slice(x,y)};
 const code=cut('const dreamFeatureAssets=','const colors=')+cut('const paths=','const days=')+cut('function templatePosition(','const routePoint=')+cut('function travel(){','function profile(){')+cut('document.addEventListener("click",e=>{const b=e.target.closest("[data-v15]")','// Motion for drill-down');
@@ -25,8 +25,8 @@ click('travelback');assert.match(el.innerHTML,/spring.webp/);assert.match(el.inn
 test('board and template selection preserve personal photos',()=>{
 click('dreams');assert.match(el.innerHTML,/nu-feature-cards/);
 click('dreamboard');assert.match(el.innerHTML,/nu-dream-template-board/);
-click('dreamtemplates');assert.equal((el.innerHTML.match(/data-v15="dreamtemplate:/g)||[]).length,3);
-click('dreamtemplate:focus');assert.match(el.innerHTML,/Una foto grande/);
+click('dreamtemplates');assert.equal((el.innerHTML.match(/data-v15="dreamtemplate:/g)||[]).length,2);
+click('dreamtemplate:focus');assert.match(el.innerHTML,/Editorial/);
 ctx.data.dreams=[{photo:'data:image/jpeg;base64,AA',text:'Mi foto'}];
 click('dreams');assert.match(el.innerHTML,/data:image\/jpeg;base64,AA/);assert(!el.innerHTML.includes('plane.webp'));
 });
@@ -43,7 +43,8 @@ test('feature assets are local and included in the offline cache',()=>{
 });
 test("map actions are direct and the design chooser precedes the board",()=>{
  ctx.data.dreams=[];click('dreamboard');const html=el.innerHTML;
- assert.match(html,/data-v15="dreamphotos"/);assert.match(html,/data-v15="dreamaddquote"/);
+ assert.match(html,/data-v15="dreamphotos"/);assert.doesNotMatch(html,/data-v15="dreamaddquote"/);
+ assert.equal((html.match(/data-v15="dreamslot:p/g)||[]).length,6);
  assert(!html.includes('data-v15="dreammenu"'));
  assert(html.indexOf('nu-dream-template-bar')<html.indexOf('nu-dream-template-board'));
 });
@@ -52,11 +53,11 @@ test("a personal phrase appears in the overview without sample photos",()=>{
  assert.match(el.innerHTML,/Más tiempo en familia/);assert(!el.innerHTML.includes('plane.webp'));
  ctx.data.dreams=[];
 });
-test("a new map offers three designs before editing",()=>{
+test("a new map offers two designs before editing",()=>{
  ctx.data.dreams=[];ctx.dreamTemplateConfirmed=false;ctx.dreamChoosing=false;click('dreamboard');
- assert.equal((el.innerHTML.match(/data-v15="dreamtemplate:/g)||[]).length,3);
+ assert.equal((el.innerHTML.match(/data-v15="dreamtemplate:/g)||[]).length,2);
  assert(!el.innerHTML.includes('nu-dream-template-board'));
- click('dreamtemplate:pairs');assert.match(el.innerHTML,/nu-dream-template-board/);
+ click('dreamtemplate:mosaic');assert.match(el.innerHTML,/nu-dream-template-board/);
  assert.equal(ctx.dreamTemplateConfirmed,true);
 });
 test("compact trip previews open the selected lesson and return to the list",()=>{
@@ -69,4 +70,26 @@ test("compact trip previews open the selected lesson and return to the list",()=
   assert.equal(mounted[0].id,"WXxDOVNx0qc");
   click("travelback");assert.match(el.innerHTML,/nu-trip-clips/);assert(destroyed>=2);
  }finally{delete ctx.window.NuTripPlayer}
+});
+
+
+test("old phrases remain available outside the six photo grid",()=>{
+ ctx.data.dreams=[{text:"Sueño anterior",photo:"",slot:"q0"},{photo:"data:image/jpeg;base64,AA",slot:"p4"}];
+ click("dreamboard");
+ assert.match(el.innerHTML,/Elementos anteriores/);
+ assert.match(el.innerHTML,/Sueño anterior/);
+ assert.equal((el.innerHTML.match(/data-v15="dreamslot:p/g)||[]).length,5);
+ assert.doesNotMatch(el.innerHTML,/data-v15="dreamslot:q/);
+ ctx.data.dreams=[];
+});
+test("a full board only offers the existing design for wallpaper download",()=>{
+ ctx.data.dreams=Array.from({length:6},(_,i)=>({photo:"data:image/jpeg;base64,AA",slot:"p"+i}));
+ click("dreamboard");assert.doesNotMatch(el.innerHTML,/data-v15="dreamphotos"/);
+ assert.doesNotMatch(el.innerHTML,/data-v15="dreampexels"/);
+ assert.match(el.innerHTML,/data-v15="dreamwall"/);
+ const opened=[];ctx.dreamGeneration=1;ctx.wallCanSave=false;
+ const saved=ctx.window.NuDreamBoard.open;
+ ctx.window.NuDreamBoard.open=(items,options)=>opened.push({items,options});
+ try { click("dreamtemplate:focus");click("dreamwall");assert.equal(opened[0].options.template,"focus");assert.equal(opened[0].items.length,6); }
+ finally {ctx.window.NuDreamBoard.open=saved;ctx.data.dreams=[];}
 });
