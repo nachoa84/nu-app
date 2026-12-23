@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v271-collagen-resources";
+const CACHE="nuapp-v272-product-sections";
 
 
 const CORE=[
@@ -91,9 +91,9 @@ const CORE=[
   "./content-calendar-client-v1.js?v=1",
   "./mindset-daily-v1.js?v=8",
   "./mindset-daily-v1.css?v=9",
-  "./product-content-v1.js?v=13-collagen-resources",
+  "./product-content-v1.js?v=14-product-sections",
   "./product-guides-data-v1.js?v=2-collagen-resources",
-  "./product-guides-v1.js?v=2-box-colageno",
+  "./product-guides-v1.js?v=3-product-sections",
   "./product-content-v1.css?v=8-product-guides",
   "./notification-visual-v1.js?v=6",
   "./notification-entry-v1.js?v=3",
@@ -679,6 +679,7 @@ self.addEventListener(
     );
   }
 );
+
 
 
 
