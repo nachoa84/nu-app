@@ -92,7 +92,7 @@
       status.textContent = "Enlace copiado. Ya podés pegarlo en WhatsApp o donde quieras.";
       status.hidden = false;
     } catch {
-      window.prompt("Copiá el enlace de la ficha para compartirlo:", url);
+      window.NuDialogs.copy("Copiá el enlace de la ficha para compartirlo:", url);
     }
   }
 

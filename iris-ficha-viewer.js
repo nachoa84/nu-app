@@ -254,7 +254,7 @@
         current.noticeTimer = setTimeout(() => { current.notice.textContent = ""; }, 2500);
       }
     } catch {
-      window.prompt("Copiá el enlace para compartir:", url);
+      window.NuDialogs.copy("Copiá el enlace para compartir:", url);
     }
   }
 

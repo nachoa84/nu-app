@@ -1,8 +1,11 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v276-dream-editor-centered";
+const CACHE="nuapp-v277-unified-dialogs";
 
 
 const CORE=[
+  "./nu-dialogs-v1.js?v=1",
+  "./nu-dialogs-v1.css?v=1",
+  "./iris-ficha-viewer.js?v=nu-dialogs-1",
   "./iris-experience-v3.css?v=2",
   "./iris-experience-v3.js?v=2",
   "./assets/custom/iris-loi-cover-v3.webp",
@@ -102,7 +105,7 @@ const CORE=[
   "./assets/notifications/call-v1.png",
   "./estrategia-europa.css?v=routine-replay-1",
   "./biblioteca-internacional-data.js?v=lumi-boost-1",
-  "./biblioteca-internacional-iris.js?v=content-calendar-1",
+  "./biblioteca-internacional-iris.js?v=nu-dialogs-1",
   "./product-routine-config.js?v=5",
   "./supplements-content.js?v=7",
   "./supplements-view.js?v=content-calendar-1",
@@ -151,7 +154,7 @@ const CORE=[
   "./nu-products-markets-v1.js?v=1",
   "./nu-products-v1.js?v=12",
   "./nu-products-v1.css?v=8",
-  "./nu-editorial-v15.js?v=dream-editor-simple",
+  "./nu-editorial-v15.js?v=nu-dialogs-1",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",

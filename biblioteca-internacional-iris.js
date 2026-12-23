@@ -483,7 +483,7 @@
         if(typeof navigator.share!=="function"||!navigator.canShare?.({files:[ready]})){
           control.disabled=false;
           setShareLabel(ui(id,"Compartir no disponible","Condivisione non disponibile"));
-          control.onclick=()=>alert(ui(id,"Este navegador no permite compartir el archivo. Podés usar Descargar.","Questo browser non permette di condividere il file. Puoi usare Scarica."));
+          control.onclick=()=>window.NuDialogs.alert(ui(id,"Este navegador no permite compartir el archivo. Podés usar Descargar.","Questo browser non permette di condividere il file. Puoi usare Scarica."));
           return;
         }
         onPrepared(ready);
@@ -525,13 +525,13 @@
   }
   function sharePreparedFile(file,id){
     if(typeof navigator.share!=="function"||!navigator.canShare?.({files:[file]})){
-      alert(ui(id,"Este navegador no admite compartir este formato. Podés usar Descargar para guardar el archivo.","Questo browser non supporta la condivisione di questo formato. Puoi usare Scarica per salvare il file."));
+      window.NuDialogs.alert(ui(id,"Este navegador no admite compartir este formato. Podés usar Descargar para guardar el archivo.","Questo browser non supporta la condivisione di questo formato. Puoi usare Scarica per salvare il file."));
       return;
     }
     const showError=error=>{
       if(error?.name==="AbortError")return;
       console.warn("No se pudo compartir el material internacional",error);
-      alert(ui(id,"No se pudo abrir el menú de compartir (","Impossibile aprire il menu di condivisione (")+(error?.name||"error")+ui(id,"). El archivo no se descargó.","). Il file non è stato scaricato."));
+      window.NuDialogs.alert(ui(id,"No se pudo abrir el menú de compartir (","Impossibile aprire il menu di condivisione (")+(error?.name||"error")+ui(id,"). El archivo no se descargó.","). Il file non è stato scaricato."));
     };
     try{Promise.resolve(navigator.share({files:[file]})).catch(showError);}
     catch(error){showError(error);}
@@ -548,7 +548,7 @@
       link.href=url;link.download="nu-"+id.replace("/","-")+"-dia-"+day+"-"+(index+1)+"."+ext;
       document.body.append(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
-    }catch{alert(ui(id,"No se pudo descargar este material.","Impossibile scaricare questo materiale."));}
+    }catch{window.NuDialogs.alert(ui(id,"No se pudo descargar este material.","Impossibile scaricare questo materiale."));}
   }
   let comboStatusRequest=null;
   function refreshComboAvailability(){
