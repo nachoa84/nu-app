@@ -485,7 +485,7 @@ function openDreamEditor(index=null,slot=null){
  dialog.innerHTML='<div class="nu-dream-wall-head"><h2 id="nuDreamEditorTitle">'+(target?"Editar sueño":"Agregar frase")+'</h2><button type="button" data-close aria-label="Cerrar">×</button></div>'+
   '<form><div data-preview></div><label class="nu-dream-wall-label"><span data-label></span><textarea rows="4" placeholder="Escribí acá…"></textarea></label>'+
   '<div class="nu-dream-editor-actions"><div><button type="submit" aria-label="Guardar" title="Guardar">'+icon("check")+'</button><span>Guardar</span></div><div><button type="button" data-change aria-label="Cambiar foto" title="Cambiar foto">'+icon("image")+'</button><span>Cambiar foto</span></div>'+
-  '<div><button type="button" data-before aria-label="Mover antes" title="Mover antes">'+icon("back")+'</button><span>Antes</span></div><div><button type="button" data-after aria-label="Mover después" title="Mover después">'+icon("arrow")+'</button><span>Después</span></div><div><button type="button" data-delete aria-label="Eliminar" title="Eliminar">'+icon("trash")+'</button><span>Eliminar</span></div></div></form>';
+  '<div><button type="button" data-delete aria-label="Eliminar" title="Eliminar">'+icon("trash")+'</button><span>Eliminar</span></div></div></form>';
  const input=dialog.querySelector("textarea");
  input.value=target?.text||"";
  dialog.querySelector("[data-label]").textContent=target?.photo?"Nombre o intención (opcional)":"Tu frase";
@@ -500,13 +500,8 @@ function openDreamEditor(index=null,slot=null){
   }
  }else dialog.querySelector("[data-change]").parentElement.hidden=true;
  const valid=()=>current===data&&generation===dreamGeneration&&account()===owner&&(!target||data.dreams.includes(target));
- const before=dialog.querySelector("[data-before]"),after=dialog.querySelector("[data-after]"),remove=dialog.querySelector("[data-delete]");
- const sameType=target?data.dreams.filter(n=>Boolean(n.photo)===Boolean(target.photo)).sort((a,b)=>{
-  const rank=n=>n.slot==="extra"?99:Number(n.slot?.slice(1)??99);
-  return rank(a)-rank(b);
- }):[];
- const position=sameType.indexOf(target);
- before.parentElement.hidden=!target||position<=0;after.parentElement.hidden=!target||position>=sameType.length-1;remove.parentElement.hidden=!target;
+ const remove=dialog.querySelector("[data-delete]");
+ remove.parentElement.hidden=!target;
  dialog.querySelector("[data-close]").onclick=()=>dialog.close();
  dialog.querySelector("form").onsubmit=e=>{
   e.preventDefault();if(!valid())return;
@@ -522,15 +517,6 @@ function openDreamEditor(index=null,slot=null){
   if(!valid()||!target)return;
   target.text=input.value.trim();const i=data.dreams.indexOf(target);
   queueDreamSave(true);dialog.close();dreams();chooseDreamPhotos(i);
- };
- for(const [button,delta] of [[before,-1],[after,1]])button.onclick=()=>{
-  if(!valid()||!target)return;if(!target.photo&&!input.value.trim()){input.focus();return}
-  const other=sameType[position+delta];if(!other)return;
-  target.text=input.value.trim();
-  [target.slot,other.slot]=[other.slot,target.slot];
-  const i=data.dreams.indexOf(target),j=data.dreams.indexOf(other);
-  [data.dreams[i],data.dreams[j]]=[data.dreams[j],data.dreams[i]];
-  queueDreamSave(true);dialog.close();dreams();
  };
  remove.onclick=()=>{
   if(!valid()||!target||!confirm("¿Eliminar este elemento del mapa?"))return;
