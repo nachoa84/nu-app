@@ -431,3 +431,72 @@
 #app #nuDreams .nu-dream-archive summary { cursor: pointer; }
 #app #nuDreams .nu-dream-template-options button { width: 100%; }
 #app #nuDreams .nu-dream-map-intro { text-align: center; }
+
+/* Compact personal-map editor. The export canvas still uses the full device
+   resolution. Scope sizing to Mis sueños, never to the success-trip screens. */
+html body #app main > #view-suenos.nu-editorial-view.active:has(#nuDreams > [data-dream-board-map]) {
+  padding-top: clamp(16px, 3.2dvh, 28px) !important;
+}
+#app #nuDreams:has(> [data-dream-board-map]) > .v15-top {
+  margin-bottom: 8px !important;
+}
+#app #nuDreams > .v15-top[data-dream-board-map] h1 {
+  margin: 0 !important;
+  font-size: clamp(27px, 7vw, 32px) !important;
+}
+#app #nuDreams:has(> [data-dream-board-map]) .nu-dream-template-bar {
+  padding: 0;
+  margin: 0 0 4px;
+  border-bottom: 0;
+}
+#app #nuDreams:has(> [data-dream-board-map]) .nu-dream-template-bar strong {
+  margin-left: 0;
+}
+#app #nuDreams .nu-dream-map .nu-dream-map-intro {
+  margin: 0 0 8px;
+}
+#app #nuDreams .nu-dream-map .nu-dream-map-intro p {
+  font-size: 12px;
+  line-height: 1.3;
+}
+#app #nuDreams .nu-dream-map .nu-dream-template-board {
+  /* JS refines the height budget using the actual navigation and action positions.
+     This fallback also works before layout is measured and without JavaScript. */
+  --dream-fit-fallback: clamp(220px, min(48dvh, calc(100dvh - 368px - var(--safe-top, 0px) - var(--safe-bottom, 0px))), 460px);
+  width: min(100%, 248px, calc(var(--dream-fit-height, var(--dream-fit-fallback)) * var(--wall-aspect, .45)));
+  max-width: 100%;
+  aspect-ratio: var(--wall-ratio, 9 / 20);
+  margin: 0 auto;
+  gap: 2px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 5px 16px #28435912;
+}
+#app #nuDreams .nu-dream-template-board .nu-dream-slot.empty {
+  border: 0 !important;
+  background: #dde8ef !important;
+  color: #657e91 !important;
+}
+#app #nuDreams .nu-dream-template-board .nu-dream-slot.empty svg {
+  width: 18px;
+  height: 18px;
+  opacity: .85;
+}
+#app #nuDreams .nu-dream-map .nu-dream-board-actions {
+  justify-content: center;
+  align-items: start;
+  gap: 20px;
+  margin: 10px 0 6px;
+}
+#app #nuDreams .nu-dream-board-actions button:disabled {
+  opacity: .43;
+  cursor: not-allowed;
+}
+#app #nuDreams:has(> [data-dream-board-map]) #nuDreamStorage {
+  text-align: center;
+  margin: 5px 0 8px;
+}
+#app #nuDreams:has(> [data-dream-board-map]) #nuDreamMessage {
+  text-align: center;
+  margin: 6px 0;
+}

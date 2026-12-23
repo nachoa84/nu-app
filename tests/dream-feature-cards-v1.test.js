@@ -93,3 +93,65 @@ test("a full board only offers the existing design for wallpaper download",()=>{
  try { click("dreamtemplate:focus");click("dreamwall");assert.equal(opened[0].options.template,"focus");assert.equal(opened[0].items.length,6); }
  finally {ctx.window.NuDreamBoard.open=saved;ctx.data.dreams=[];}
 });
+
+test("the editor only loads photos from the phone, without loading the Pexels picker",()=>{
+ ctx.data.dreams=[];ctx.dreamTemplateConfirmed=true;
+ click("dreamboard");
+ assert.doesNotMatch(el.innerHTML,/Buscar en Pexels|dreampexels/);
+ assert.match(el.innerHTML,/data-v15="dreamwall"[^>]* disabled/);
+ const chosen=[];
+ ctx.chooseDreamPhotos=(...args)=>chosen.push(args);
+ try {
+  click("dreamslot:p2");click("dreamphotos");
+  assert.deepEqual(chosen,[[null,"p2"],[]]);
+ }finally{delete ctx.chooseDreamPhotos}
+ assert.doesNotMatch(source,/NuPexelsPicker\.open|openDreamPhotoPicker/);
+ const html=fs.readFileSync(root+"index.html","utf8");
+ const sw=fs.readFileSync(root+"service-worker.js","utf8");
+ assert.doesNotMatch(html,/dream-pexels-picker-v1\.js/);
+ assert.doesNotMatch(sw,/dream-pexels-picker-v1\.js/);
+});
+
+test("previously imported photos retain their credit and remain editable",()=>{
+ ctx.data.dreams=[{photo:"data:image/jpeg;base64,AA",slot:"p0",credit:{provider:"pexels",creator:"Ana",landing:"https://www.pexels.com/photo/example/"}}];
+ click("dreamboard");
+ assert.match(el.innerHTML,/Ana \/ Pexels/);
+ assert.match(el.innerHTML,/data-v15="dreamedit:0"/);
+ assert.doesNotMatch(el.innerHTML,/Buscar en Pexels/);
+ assert.match(el.innerHTML,/data-v15="dreamwall"[^>]* disabled/);
+ ctx.data.dreams=[];
+});
+
+test("changing templates shows only the chooser, not a second tall board",()=>{
+ click("dreamboard");assert.match(el.innerHTML,/nu-dream-template-board/);
+ click("dreamtemplates");
+ assert.equal((el.innerHTML.match(/data-v15="dreamtemplate:/g)||[]).length,2);
+ assert.doesNotMatch(el.innerHTML,/nu-dream-template-board/);
+ click("dreamtemplate:focus");
+ assert.match(el.innerHTML,/nu-dream-template-board/);
+ assert.doesNotMatch(el.innerHTML,/nu-dream-template-options/);
+});
+
+test("compact preview budgets space for its controls and floating navigation",()=>{
+ const originalGet=document.getElementById, originalQuery=document.querySelector;
+ const samples=[{vh:844,nav:760,top:210,after:75,expected:438},
+   {vh:667,nav:580,top:200,after:66,expected:288},
+   {vh:720,nav:636,top:170,after:65,expected:374}];
+ const css=fs.readFileSync(root+"dream-board-v1.css","utf8");
+ assert.match(css,/calc\(var\(--dream-fit-height, var\(--dream-fit-fallback\)\) \* var\(--wall-aspect, \.45\)\)/);
+ for(const t of samples){
+  const applied={};
+  const tile={getBoundingClientRect:()=>({width:140,top:t.top,bottom:t.top+300}),style:{setProperty:(k,v)=>applied[k]=v}};
+  const controls={getBoundingClientRect:()=>({bottom:t.top+300+t.after})};
+  document.getElementById=()=>({classList:{contains:()=>true},querySelector:sel=>sel.includes("template-board")?tile:controls});
+  document.querySelector=()=>({getBoundingClientRect:()=>({top:t.nav})});
+  ctx.window.innerHeight=t.vh;ctx.window.scrollY=0;
+  try{
+   vm.runInContext("fitDreamPreview()",ctx);
+   assert.equal(applied["--dream-fit-height"],t.expected+"px");
+   assert.ok(t.top+t.expected+t.after+26<=t.nav);
+  }finally{
+   document.getElementById=originalGet;document.querySelector=originalQuery;
+  }
+ }
+});
