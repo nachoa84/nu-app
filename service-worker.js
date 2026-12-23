@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v275-dream-editor-simple";
+const CACHE="nuapp-v276-dream-editor-centered";
 
 
 const CORE=[
@@ -141,7 +141,7 @@ const CORE=[
   "./journey-slider-v1.js?v=1",
   "./dream-board-v1.js?v=wallpaper-6-photos",
   "./dream-board-v1.css?v=compact-dream-preview",
-  "./dream-feature-cards-v1.css?v=5-punta-cana",
+  "./dream-feature-cards-v1.css?v=dream-editor-centered",
   "./assets/dream-features/punta-cana.jpg",
   "./assets/dream-features/plane.webp",
   "./assets/dream-features/car.webp",

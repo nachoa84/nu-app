@@ -275,3 +275,72 @@
   #app #nuDreams .nu-trip-clip { padding: 9px; }
   #app #nuDreams .nu-trip-clip-thumb { flex-basis: clamp(76px, 27vw, 95px); }
 }
+
+/* Personal dream editor: match the app's editorial typography and center actions. */
+dialog.nu-dream-editor {
+  font-family: "Outfit", system-ui, sans-serif;
+  color: #253d55;
+  background: #f8f8f5;
+  border: 1px solid #ffffff;
+  border-radius: 24px;
+  padding: clamp(18px, 5vw, 26px);
+}
+dialog.nu-dream-editor :is(button, input, textarea) {
+  font-family: inherit;
+}
+dialog.nu-dream-editor .nu-dream-wall-head h2 {
+  font-family: inherit;
+  font-size: clamp(22px, 5.5vw, 27px);
+  font-weight: 500;
+  letter-spacing: -.035em;
+}
+dialog.nu-dream-editor .nu-dream-wall-head button[data-close] {
+  width: 40px !important;
+  height: 40px !important;
+  border-color: #d5e0e7 !important;
+  background: #fff !important;
+}
+dialog.nu-dream-editor [data-preview] img {
+  border-radius: 12px;
+  max-height: 34dvh;
+}
+dialog.nu-dream-editor .nu-dream-editor-actions {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(12px, 5vw, 24px);
+  margin: 20px auto 0;
+}
+dialog.nu-dream-editor .nu-dream-editor-actions > div {
+  flex: 0 1 76px;
+  min-width: 0;
+  color: #52687a;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+dialog.nu-dream-editor .nu-dream-editor-actions button {
+  width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  background: #edf3f7 !important;
+  border: 1px solid #d6e3eb !important;
+  color: #31536c !important;
+  box-shadow: 0 3px 10px #29485d12 !important;
+}
+dialog.nu-dream-editor .nu-dream-editor-actions button[type="submit"] {
+  background: #29455e !important;
+  border-color: #29455e !important;
+  color: #fff !important;
+}
+dialog.nu-dream-editor .nu-dream-editor-actions button[data-delete] {
+  background: #f7eeeb !important;
+  border-color: #ead7d0 !important;
+  color: #916456 !important;
+}
+dialog.nu-dream-editor .nu-dream-editor-actions button:focus-visible,
+dialog.nu-dream-editor .nu-dream-wall-head button:focus-visible {
+  outline: 3px solid #c89145;
+  outline-offset: 3px;
+}
