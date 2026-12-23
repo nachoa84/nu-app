@@ -209,11 +209,20 @@
     const docAction = (file, label, glyph, download) => '<a class="npc-round-action" href="' + docUrl(file) +
       (download ? '" download' : '" target="_blank" rel="noopener"') + ' aria-label="' + esc(label) +
       '"><span class="npc-round-icon">' + icon(glyph) + '</span><span>' + esc(label) + '</span></a>';
-    return [p.doc, p.extraDoc].filter(Boolean).map((f, i) =>
+    const primary = [p.doc, p.extraDoc].filter(Boolean).map((f, i) =>
       '<div class="npc-doc"><span class="npc-symbol">' + icon("file") + '</span><div><strong>' +
       esc(i ? "Geles faciales · ficha técnica" : p.name + " · ficha técnica") +
       '</strong><small>PDF · Argentina</small></div><div class="npc-doc-actions">' +
       docAction(f, "Abrir", "external", false) + docAction(f, "Descargar", "download", true) + '</div></div>').join("") + boxDocuments();
+    if (productId !== "galvanicspa-10") return primary;
+    const faq = Object.values(days()).flatMap(day => day.blocks || []).find(block =>
+      block.resourceKind === "document" && block.label === "Preguntas frecuentes.pdf" && block.url);
+    if (!faq) return primary;
+    return primary + '<div class="npc-doc"><span class="npc-symbol">' + icon("file") +
+      '</span><div><strong>Galvanic Spa · Preguntas frecuentes</strong><small>PDF archivado</small></div>' +
+      '<div class="npc-doc-actions"><a class="npc-round-action" href="' + esc(faq.url) +
+      '" data-document-title="Galvanic Spa · Preguntas frecuentes">Abrir</a>' +
+      '<a class="npc-round-action" href="' + esc(faq.url) + '" download>Descargar</a></div></div>';
   }
   const collectionLabels = {
     es: {publish:"Para publicar", day:"Día", of:"de", content:"Contenido por día", previous:"Día anterior", next:"Día siguiente", all:"Todos los días", material:"Material", materials:"materiales", image:"Imagen", video:"Video", loading:"Cargando materiales…", empty:"No hay materiales disponibles para este día.", retry:"Reintentar", complete:"Marcar día como hecho"},
@@ -273,8 +282,7 @@
         sections.map(([id, label, sub, glyph], i) => '<button type="button" class="npc-tile npc-tone-' + (i % 4) +
           '" data-npc="section:' + id + '"><span class="npc-symbol">' + icon(glyph) + '</span><span class="npc-tile-copy"><strong>' +
           label + '</strong><small>' + sub + '</small></span><span class="npc-arrow">' + icon("arrow") + '</span></button>').join("") +
-        (productId === "collagen-30" ? [] : (window.NuProductGuides?.forProduct(productId) || [])).map(g =>
-          '<button class="npc-tile npc-tone-0" type="button" data-npg="' + esc(g.id) + '" data-npg-product="' + esc(productId) + '"><span class="npc-symbol">' + icon("file") + '</span><span class="npc-tile-copy"><strong>' + esc(g.title) + '</strong><small>Guía ampliada</small></span><span class="npc-arrow">' + icon("arrow") + '</span></button>').join("") + '</div>';
+        '</div>';
 
       return;
     }
@@ -293,6 +301,8 @@
           (m.mediaType === "video" ? '<span class="npc-play">' + icon("play") + '</span>' : '') +
           '<small>Material ' + (i + 1) + ' · ' + (m.mediaType === "video" ? "Video" : "Imagen") + '</small></button>';
       }).join("") + '</div>' : '<p class="npc-empty">No hay materiales para publicar identificados en este día.</p>';
+    } else if (section === "advice" && productId === "lumispa-10") {
+      body = '<p class="npc-note">Guía archivada. Confirmá las promociones y la información del producto antes de compartir.</p><div data-npc-guide-resources></div>';
     } else if (section === "advice") {
       body = '<p class="npc-note">Adaptá cada mensaje a la conversación antes de compartirlo.</p>' +
         [["advice", "Cómo asesorar", p.advice, p.messages], ["close", "Cerrar la venta", p.close, p.closeMessages]]
@@ -314,9 +324,12 @@
         '<details class="npc-faq"><summary>¿Qué es ' + esc(p.name) + '?</summary><p>' + esc(ref.about) + '</p></details>' +
         p.questions.map((q, i) => '<details class="npc-faq"><summary>' + esc(q) + '</summary><p>' +
           esc(ref.answers[i]) + '</p></details>').join("") +
-        (productId === "collagen-30" ? '<section class="npc-message"><h2>Capacitación</h2>' + boxResourceLinks("Conocé el producto") + '</section>' : "");
+        (productId === "collagen-30" ? '<section class="npc-message"><h2>Capacitación</h2>' + boxResourceLinks("Conocé el producto") + '</section>' : "") +
+        (["lumispa-10", "wellspa-10"].includes(productId) ? '<p class="npc-note">Material de uso archivado. Verificá las indicaciones con el manual del modelo.</p><div data-npc-guide-resources></div>' : "");
     } else if (section === "docs") body = '<p class="npc-note">Documentación archivada · Argentina.</p>' + documentLinks();
     el.innerHTML = header(current[1], p.name) + body;
+    const resources = el.querySelector("[data-npc-guide-resources]");
+    if (resources) window.NuProductGuides?.mountSection(productId, section, resources);
   }
   // Media-only collections share the product gallery and day selector.
   function openCollection(config) {
@@ -510,6 +523,7 @@
     else if (event.detail.view !== "product-content" && collection) { collection = null; section = ""; }
   });
 })(typeof globalThis !== "undefined" ? globalThis : this);
+
 
 
 
