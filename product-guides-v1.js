@@ -9,8 +9,17 @@
   const destinations = {
     "galvanic-usage": ["galvanicspa-10", "faq"],
     "collagen-usage": ["collagen-30", "faq"],
+    "como-usar-lumispa": ["lumispa-10", "faq"],
+    "asesorar-lumispa": ["lumispa-10", "advice"],
+    "como-usar-wellspa": ["wellspa-10", "faq"],
     "box-colageno": ["collagen-30", ""]
   };
+  const sectionGuides = {
+    "lumispa-10:faq": "como-usar-lumispa",
+    "lumispa-10:advice": "asesorar-lumispa",
+    "wellspa-10:faq": "como-usar-wellspa"
+  };
+  const messageDrafts = new Map();
   let locationState = null;
   const root = () => document.getElementById("nuProductContent");
   const el = (tag, cls, text) => {
@@ -81,20 +90,42 @@
       container.append(productList);
       return;
     }
-    for (const block of guide.blocks) {
+    renderBlocks(container, id);
+  }
+  function renderBlocks(container, id, editable = false) {
+    const guide = guides[id];
+    if (!container || !guide) return;
+    for (const [blockIndex, block] of guide.blocks.entries()) {
       if (block.type === "text") {
+        if (editable) continue;
         const intro = el("p", "npc-note nu-guide-text", block.content);
         container.append(intro);
       } else if (block.type === "document") {
         const article = el("article", "npc-message nu-guide-document");
         if (block.title) article.append(el("h2", "", block.title));
         if (block.description) article.append(el("p", "nu-guide-text", block.description));
-        for (const section of block.sections || []) {
+        for (const [sectionIndex, section] of (block.sections || []).entries()) {
           if (section.category) article.append(el("small", "npc-note", section.category));
           if (section.title) article.append(el("h3", "", section.title));
-          if (section.body) article.append(el("p", "nu-guide-text", section.body));
+          const isMessage = editable && /mensaje sugerido|preguntas de cierre/i.test(section.title || "");
+          if (isMessage && section.body) {
+            const key = id + ":" + blockIndex + ":" + sectionIndex;
+            const input = el("textarea", "nu-guide-text");
+            input.rows = 5; input.setAttribute("aria-label", section.title);
+            input.value = messageDrafts.get(key) ?? section.body;
+            input.oninput = () => messageDrafts.set(key, input.value);
+            article.append(input);
+            const copy = el("button", "nu-guide-link", "Copiar mensaje"); copy.type = "button";
+            copy.onclick = async () => {
+              try { await navigator.clipboard.writeText(input.value); copy.textContent = "Copiado"; }
+              catch (_) { copy.textContent = "No se pudo copiar"; }
+            };
+            const share = el("button", "nu-guide-link", "WhatsApp"); share.type = "button";
+            share.onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(input.value), "_blank", "noopener,noreferrer");
+            article.append(copy, share);
+          } else if (section.body) article.append(el("p", "nu-guide-text", section.body));
           if (section.note) article.append(el("p", "nu-guide-text npc-note", section.note));
-          if (section.copyable && section.body) {
+          if (!isMessage && section.copyable && section.body) {
             const copy = el("button", "nu-guide-link", "Copiar respuesta"); copy.type = "button";
             copy.onclick = async () => {
               try { await navigator.clipboard.writeText(section.copyText || section.body); copy.textContent = "Copiado"; }
@@ -131,18 +162,12 @@
         container.append(article);
       }
     }
-    if (guide.productId && id !== "box-colageno") {
-      container.append(el("h2", "npc-heading", "Más del producto"));
-      const list = el("div", "npc-sections");
-      for (const [section, label] of [["faq","Uso y preguntas frecuentes"],["advice","Asesoramiento y cierre"],["docs","Documentos"],["publish","Para publicar"]]) {
-        list.append(tile(label, products[guide.productId], () => openProduct(guide.productId, section)));
-      }
-      container.append(list);
-    }
   }
   function open(id, origin = "iris", productId = null) {
     if (destinations[id]) {
-      const back = origin === "iris" ? () => activateMainView("bot") : () => open("index", "content");
+      const back = origin === "iris" ? () => activateMainView("bot") :
+        origin === "product" && productId ? () => window.NuProductContent?.openSection(productId, "") :
+        () => open("index", "content");
       return !!window.NuProductContent?.openSection(...destinations[id], back);
     }
     if (id !== "index" && !guides[id]) return false;
@@ -160,7 +185,14 @@
   });
   window.NuProductGuides = {
     open,
-    forProduct(id) { return Object.entries(guides).filter(([key,g]) => key !== "box-colageno" && g.productId === id).map(([key,g]) => ({id:key,title:g.title})); },
+    mountSection(productId, section, container) {
+      const id = sectionGuides[productId + ":" + section];
+      if (!id || !container) return false;
+      renderBlocks(container, id, section === "advice");
+      return true;
+    },
+    forProduct(id) { return Object.entries(guides).filter(([key,g]) => !destinations[key] && g.productId === id).map(([key,g]) => ({id:key,title:g.title})); },
     has(id) { return id === "index" || !!guides[id] || !!destinations[id]; }
   };
 })();
+
