@@ -382,10 +382,10 @@
     for(let y=0;y<height;y++)for(let x=0;x<width;x++){
       const i=y*width+x,dx=(x+.5)/width*900-450,dy=(y+.5)/height*1600-790;
       const u=dx*cos-dy*sin,v=dx*sin+dy*cos;
-      const distance=Math.hypot(u/440,v/205);
+      const distance=Math.hypot(u/420,v/165);
       const t=Math.max(0,Math.min(1,(distance-.48)/.72));
       const fade=1-t*t*(3-2*t);
-      const alpha=(hasPhoto ? .10+.48*Math.pow(light[i]/255,1.45) : .18)*fade;
+      const alpha=(hasPhoto ? .06+.32*Math.pow(light[i]/255,1.45) : 0)*fade;
       out.data[i*4]=19;out.data[i*4+1]=31;out.data[i*4+2]=39;out.data[i*4+3]=Math.round(255*alpha);
     }
     ctx.putImageData(out,0,0);return mask;
@@ -422,10 +422,14 @@
         '<text x="0" y="0" fill="url(#nuVisionYear)" stroke="' + visionColors.outline + '" stroke-width="5" paint-order="stroke fill">' + value + '</text></g>';
     };
     return '<svg class="nu-vision-art" viewBox="0 0 900 1600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Todo funciona a mi favor, 11:11, ' + year + ', 444">' +
-      '<defs><linearGradient id="nuVisionYear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e1f4df"/><stop offset=".52" stop-color="#bfe5ba"/><stop offset="1" stop-color="#a2d1a3"/></linearGradient><filter id="nuVisionShadow" x="-15%" y="-30%" width="130%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/><feOffset in="blur" dy="2" result="offset"/><feFlood flood-color="#10232d" flood-opacity=".55" result="color"/><feComposite in="color" in2="offset" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><image class="nu-vision-contrast" x="0" y="0" width="900" height="1600" preserveAspectRatio="none" pointer-events="none"/>' + rays +
+      '<defs><linearGradient id="nuVisionYear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e1f4df"/><stop offset=".52" stop-color="#bfe5ba"/><stop offset="1" stop-color="#a2d1a3"/></linearGradient></defs><image class="nu-vision-contrast" x="0" y="0" width="900" height="1600" preserveAspectRatio="none" pointer-events="none"/>' + rays +
       '<g transform="translate(555 435) rotate(18)"><rect x="-118" y="-54" width="236" height="108" fill="' + visionColors.plaque + '"/><text x="0" y="3" font-family="Georgia, serif" font-size="84" fill="#fff" text-anchor="middle" dominant-baseline="central">11:11</text></g>' +
-      '<g transform="translate(450 790) rotate(-15)" filter="url(#nuVisionShadow)">' +
-      visionLettering.map((d,i) => '<path transform="translate(' + (i ? 36 : 0) + ' ' + (i ? 48 : -38) + ')" d="' + d + '" style="fill:#fff;stroke:#fff;stroke-width:.5;stroke-linejoin:round"/>').join("") + '</g>' +
+      '<g transform="translate(450 790) rotate(-15)">' +
+      visionLettering.map((d,i) => {
+        const transform='translate(' + (i ? 36 : 0) + ' ' + (i ? 48 : -38) + ')';
+        return '<g transform="' + transform + '"><path d="' + d + '" style="fill:none;stroke:#263b47;stroke-opacity:.32;stroke-width:6;stroke-linejoin:round"/>' +
+          '<path d="' + d + '" style="fill:#fff;stroke:#fff;stroke-width:3.5;stroke-linejoin:round"/></g>';
+      }).join("") + '</g>' +
       '<g transform="translate(625 1220) rotate(8)" font-family="NuVisionRound, sans-serif" font-weight="700" font-size="103" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">' + Array.from(year,yearText).join("") + '</g>' +
       '<g transform="translate(290 1465) rotate(24)"><text x="0" y="0" font-family="Georgia, serif" font-style="italic" font-size="96" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="#263b3b" stroke-opacity=".4" stroke-width="2" paint-order="stroke fill">444</text></g></svg>';
   }
@@ -442,11 +446,12 @@
       ctx.fillStyle="#fff"; ctx.font="84px Georgia, serif"; ctx.fillText("11:11",0,3);
     });
     group(450,790,-15,() => {
-      ctx.fillStyle="#fff"; ctx.strokeStyle="#fff"; ctx.lineWidth=.5; ctx.lineJoin="round";
-      ctx.shadowColor="rgba(16,35,45,.55)"; ctx.shadowBlur=w*3/900; ctx.shadowOffsetY=w*2/900;
+      ctx.fillStyle="#fff"; ctx.lineJoin="round";
       visionLettering.forEach((d,i) => {
         ctx.save(); ctx.translate(i ? 36 : 0,i ? 48 : -38);
-        const path=new Path2D(d); ctx.fill(path); ctx.stroke(path); ctx.restore();
+        const path=new Path2D(d);
+        ctx.strokeStyle="rgba(38,59,71,.32)"; ctx.lineWidth=6; ctx.stroke(path);
+        ctx.strokeStyle="#fff"; ctx.lineWidth=3.5; ctx.fill(path); ctx.stroke(path); ctx.restore();
       });
     });
     group(625,1220,8,() => {
