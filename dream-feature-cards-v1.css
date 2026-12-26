@@ -344,3 +344,6 @@ dialog.nu-dream-editor .nu-dream-wall-head button:focus-visible {
   outline: 3px solid #c89145;
   outline-offset: 3px;
 }
+
+#app #nuDreams .nu-trip-region { margin-bottom: 14px; }
+#app #nuDreams .nu-trip-region .v15-qual-entry-copy { min-width: 0; }
