@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v279-dream-default-covers";
+const CACHE="nuapp-v280-dream-travel-photos";
 
 
 const CORE=[
@@ -150,14 +150,14 @@ const CORE=[
   "./assets/dream-features/car.webp",
   "./assets/dream-features/family.webp",
   "./assets/dream-features/spring.webp",
-  "./assets/dream-features/default-coast-villa.webp",
-  "./assets/dream-features/default-sunlit-home.webp",
-  "./assets/dream-features/default-family-hills.webp",
+  "./assets/dream-features/default-paris.webp",
+  "./assets/dream-features/default-flight.webp",
+  "./assets/dream-features/default-santorini.webp",
   "./nu-trip-player-v1.js?v=1",
   "./nu-products-markets-v1.js?v=2-us-price-guide",
   "./nu-products-v1.js?v=13-us-price-guide",
   "./nu-products-v1.css?v=8",
-  "./nu-editorial-v15.js?v=64-dream-default-covers",
+  "./nu-editorial-v15.js?v=65-dream-travel-photos",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
