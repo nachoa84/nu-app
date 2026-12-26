@@ -779,9 +779,10 @@ function travelEurope(){
  const video=tripVideos.far;
  $("nuDreams").innerHTML=top("Viaje de Éxito","travel")+'<h1>Viaje de Éxito Europa.</h1>'+
   '<section class="nu-trip-clips" aria-label="Video del viaje"><h2>Video del viaje.</h2>'+
-  '<article class="nu-trip-clip"><div class="nu-trip-clip-thumb"><img src="https://i.ytimg.com/vi/'+video.id+'/mqdefault.jpg" alt=""></div>'+
-  '<div class="nu-trip-clip-copy"><strong>'+esc(video.title)+'</strong><small>Video oficial · '+esc(video.channel)+'</small></div>'+
-  round("travelplay:far","play","Reproducir "+video.title,true)+'</article></section>'+
+  '<button type="button" class="nu-trip-europe-cover" data-v15="travelplay:far" aria-label="Reproducir '+esc(video.title)+'">'+
+  '<img src="https://i.ytimg.com/vi/'+video.id+'/hqdefault.jpg" alt="" loading="eager">'+
+  '<span class="nu-trip-cover-play" aria-hidden="true">'+icon("play")+'</span></button>'+
+  '<div class="nu-trip-cover-caption"><strong>'+esc(video.title)+'</strong><small>Video oficial · '+esc(video.channel)+'</small></div></section>'+
   '<article class="v15-qual-entry"><span class="v15-qual-entry-copy"><strong>Cómo calificar.</strong><small>Requisitos Europa y África · 2026</small></span>'+round("travel:europequal","arrow","Abrir requisitos de Europa",true)+'</article>'+
   '<article class="v15-write" style="--card:'+colors[2]+'"><h2>Visualizalo.</h2>'+field("europeTravelGoal","¿Qué significa para vos ganar este viaje?")+'</article>'+
   '<article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("europeTravelAction","¿Qué podés hacer hoy?")+'</article>';
