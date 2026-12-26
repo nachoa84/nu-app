@@ -664,8 +664,8 @@ function travelMedia(){
   '<div class="nu-trip-clip-copy"><strong>Viaje de Éxito '+region+'</strong><small>'+destination+'</small></div>'+
   round("travelplay:"+id,"play","Reproducir video de "+region,true)+'</article>';
  return '<section class="nu-trip-clips" aria-label="Videos del viaje"><h2>Videos del viaje.</h2>'+
-  card("spring","LATAM","Punta Cana · Primavera 2027",dreamFeatureAssets+"spring.webp")+
-  card("far","Europa","Shanghái · 2026","https://i.ytimg.com/vi/"+tripVideos.far.id+"/hqdefault.jpg")+'</section>';
+  card("spring","LATAM","Punta Cana 2027",dreamFeatureAssets+"spring.webp")+
+  card("far","Europa","Shanghái 2026","https://i.ytimg.com/vi/"+tripVideos.far.id+"/hqdefault.jpg")+'</section>';
 }
 function travelWatch(id){
  if(!Object.hasOwn(tripVideos,id))return;
