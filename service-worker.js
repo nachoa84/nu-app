@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v285-hand-lettering";
+const CACHE="nuapp-v286-fine-lettering";
 
 
 const CORE=[
@@ -142,8 +142,8 @@ const CORE=[
   "./ui-core.js?v=mindset-view-1",
   "./nu-editorial-v15.css?v=40-pexels",
   "./journey-slider-v1.js?v=1",
-  "./dream-board-v1.js?v=hand-lettering-11",
-  "./dream-board-v1.css?v=hand-lettering-11",
+  "./dream-board-v1.js?v=fine-lettering-12",
+  "./dream-board-v1.css?v=fine-lettering-12",
   "./assets/vision-fonts/fredoka-bold.ttf",
   "./dream-feature-cards-v1.css?v=dream-editor-centered",
   "./assets/dream-features/punta-cana.jpg",

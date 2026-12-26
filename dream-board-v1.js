@@ -327,7 +327,7 @@
   function visionRays() {
     let seed = 41;
     const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-    const colors = ["#69c9bd","#e6c681","#fff1d1"];
+    const colors = ["#69c9bd","#ffffff","#ffffff"];
     return Array.from({length:48}, (_,i) => {
       const angle = i * Math.PI * 2 / 48 + (random() - .5) * .075;
       const start = 105 + random() * 130, end = start + 28 + random() * 108;
@@ -356,7 +356,7 @@
       '<defs><linearGradient id="nuVisionYear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1e7fa"/><stop offset=".52" stop-color="#d8c2ec"/><stop offset="1" stop-color="#c1a7df"/></linearGradient></defs>' + rays +
       '<g transform="translate(555 435) rotate(18)"><rect x="-118" y="-54" width="236" height="108" fill="' + visionColors.plaque + '"/><text x="0" y="3" font-family="Georgia, serif" font-size="84" fill="#fff" text-anchor="middle" dominant-baseline="central">11:11</text></g>' +
       '<g transform="translate(450 790) rotate(-15)">' +
-      visionLettering.map((d,i) => '<path transform="translate(' + (i ? 36 : 0) + ' ' + (i ? 48 : -38) + ')" d="' + d + '" style="fill:#fff;stroke:#fff;stroke-width:3.2;stroke-linejoin:round"/>').join("") + '</g>' +
+      visionLettering.map((d,i) => '<path transform="translate(' + (i ? 36 : 0) + ' ' + (i ? 48 : -38) + ')" d="' + d + '" style="fill:#fff;stroke:#fff;stroke-width:1;stroke-linejoin:round"/>').join("") + '</g>' +
       '<g transform="translate(625 1220) rotate(8)" font-family="NuVisionRound, sans-serif" font-weight="700" font-size="103" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">' + Array.from(year,yearText).join("") + '</g>' +
       '<g transform="translate(290 1465) rotate(24)"><text x="0" y="0" font-family="Georgia, serif" font-style="italic" font-size="96" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="#263b3b" stroke-opacity=".4" stroke-width="2" paint-order="stroke fill">444</text></g></svg>';
   }
@@ -373,7 +373,7 @@
       ctx.fillStyle="#fff"; ctx.font="84px Georgia, serif"; ctx.fillText("11:11",0,3);
     });
     group(450,790,-15,() => {
-      ctx.fillStyle="#fff"; ctx.strokeStyle="#fff"; ctx.lineWidth=3.2; ctx.lineJoin="round";
+      ctx.fillStyle="#fff"; ctx.strokeStyle="#fff"; ctx.lineWidth=1; ctx.lineJoin="round";
       visionLettering.forEach((d,i) => {
         ctx.save(); ctx.translate(i ? 36 : 0,i ? 48 : -38);
         const path=new Path2D(d); ctx.fill(path); ctx.stroke(path); ctx.restore();
