@@ -660,16 +660,17 @@ function dreamEditor(){
 }
 
 function travelMedia(){
- const card=(id,region,destination,poster)=>'<article class="nu-trip-clip"><div class="nu-trip-clip-thumb"><img src="'+esc(poster)+'" alt=""></div>'+
+ const card=(id,region,destination,poster)=>'<article class="nu-trip-clip"><div class="nu-trip-clip-thumb" data-trip-poster="'+id+'"><img src="'+esc(poster)+'" alt=""></div>'+
   '<div class="nu-trip-clip-copy"><strong>Viaje de Éxito '+region+'</strong><small>'+destination+'</small></div>'+
   round("travelplay:"+id,"play","Reproducir video de "+region,true)+'</article>';
  return '<section class="nu-trip-clips" aria-label="Videos del viaje"><h2>Videos del viaje.</h2>'+
   card("spring","LATAM","Punta Cana 2027",dreamFeatureAssets+"spring.webp")+
-  card("far","Europa","Shanghái 2026","https://i.ytimg.com/vi/"+tripVideos.far.id+"/hqdefault.jpg")+'</section>';
+  card("far","Europa","Shanghái 2026","https://i.ytimg.com/vi/"+tripVideos.far.id+"/mqdefault.jpg")+'</section>';
 }
 function travelWatch(id){
  if(!Object.hasOwn(tripVideos,id))return;
  const video=tripVideos[id],title=video.title;
+ const destination=id==="far"?"Shanghái 2026":"Punta Cana 2027";
  const poster=id==="far"?"https://i.ytimg.com/vi/"+video.id+"/mqdefault.jpg":dreamFeatureAssets+"spring.webp";
  window.NuTripPlayer?.destroy();
  travelPlaying=id;dreamSection="tripwatch";
@@ -678,7 +679,7 @@ function travelWatch(id){
  $("nuDreams").innerHTML='<section class="nu-trip-lesson" aria-label="Reproductor de '+esc(title)+'">'+
   '<header class="nu-trip-lesson-top">'+round("travelback","back","Volver al Viaje de Éxito",true)+'<span>VIDEO DEL VIAJE</span><i aria-hidden="true"></i></header>'+
   '<div class="nu-trip-lesson-stage">'+stage+'</div>'+
-  '<div class="nu-trip-lesson-copy"><small>VIAJE DE ÉXITO</small><h1>'+esc(title)+'</h1><p>Video oficial · '+esc(video.channel)+'</p>'+
+  '<div class="nu-trip-lesson-copy"><small>VIAJE DE ÉXITO '+(id==="far"?"EUROPA":"LATAM")+'</small><h1>'+esc(destination)+'</h1><p>Video oficial · '+esc(video.channel)+'</p>'+
   '<a class="nu-trip-external" href="https://www.youtube.com/watch?v='+video.id+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir en YouTube" title="Abrir en YouTube">'+icon("arrow")+'</a></div></section>';
  const host=$("nuDreams")?.querySelector?.("[data-trip-player]");
  if(host&&window.NuTripPlayer)window.NuTripPlayer.mount(host,{id:video.id,title:title+" · "+video.channel});
