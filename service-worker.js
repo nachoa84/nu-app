@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v277-unified-dialogs";
+const CACHE="nuapp-v278-us-price-guide";
 
 
 const CORE=[
@@ -151,8 +151,8 @@ const CORE=[
   "./assets/dream-features/family.webp",
   "./assets/dream-features/spring.webp",
   "./nu-trip-player-v1.js?v=1",
-  "./nu-products-markets-v1.js?v=1",
-  "./nu-products-v1.js?v=12",
+  "./nu-products-markets-v1.js?v=2-us-price-guide",
+  "./nu-products-v1.js?v=13-us-price-guide",
   "./nu-products-v1.css?v=8",
   "./nu-editorial-v15.js?v=nu-dialogs-1",
   "./routine-content.js?v=103a-unified-app-store",
