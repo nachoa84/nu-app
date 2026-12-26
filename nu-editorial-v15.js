@@ -582,7 +582,7 @@ function dreamTile(index,cell=null){
 function dreamOverview(){
  const root=$("nuDreams");
  const personal=data.dreams.filter(n=>n.photo||n.text?.trim()).slice(0,3);
- const examples=["plane","car","family"];
+ const examples=["default-coast-villa","default-sunlit-home","default-family-hills"];
  const tiles=Array.from({length:3},(_,i)=>{
   if(personal[i]&&!personal[i].photo)return '<span class="nu-feature-quote">'+esc(personal[i].text)+'</span>';
   const src=personal.length?(personal[i]?.photo||""):dreamFeatureAssets+examples[i]+".webp";
