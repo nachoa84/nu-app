@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v280-dream-travel-photos";
+const CACHE="nuapp-v281-vision-board";
 
 
 const CORE=[
@@ -142,8 +142,8 @@ const CORE=[
   "./ui-core.js?v=mindset-view-1",
   "./nu-editorial-v15.css?v=40-pexels",
   "./journey-slider-v1.js?v=1",
-  "./dream-board-v1.js?v=wallpaper-6-photos",
-  "./dream-board-v1.css?v=compact-dream-preview",
+  "./dream-board-v1.js?v=vision-board-7",
+  "./dream-board-v1.css?v=vision-board-7",
   "./dream-feature-cards-v1.css?v=dream-editor-centered",
   "./assets/dream-features/punta-cana.jpg",
   "./assets/dream-features/plane.webp",
@@ -157,7 +157,7 @@ const CORE=[
   "./nu-products-markets-v1.js?v=2-us-price-guide",
   "./nu-products-v1.js?v=13-us-price-guide",
   "./nu-products-v1.css?v=8",
-  "./nu-editorial-v15.js?v=65-dream-travel-photos",
+  "./nu-editorial-v15.js?v=66-vision-board",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",

@@ -86,10 +86,16 @@
     }));
     return writeRecord(id, "map:" + id, snapshot);
   }
-  const photoSlots = ["p0","p1","p2","p3","p4","p5"];
+  const photoSlots = Array.from({length:12}, (_,i) => "p"+i);
   // Each rectangular cell is [slot, column, row, width, height] on a 20x20 grid.
   // Both the editable board and exported wallpaper use this same geometry.
   const templateCells = {
+    vision: [
+      ["p0",0,0,7,5],["p1",7,0,6,4],["p2",13,0,7,5],
+      ["p3",0,5,7,5],["p4",7,4,6,6],["p5",13,5,7,4],
+      ["p6",13,9,7,6],["p7",0,10,7,5],["p8",7,10,6,5],
+      ["p9",0,15,7,5],["p10",7,15,6,5],["p11",13,15,7,5]
+    ],
     mosaic: [
       ["p0",0,0,15,10],["p1",15,0,5,10],
       ["p2",0,10,12,5],["p3",12,10,8,5],
@@ -104,33 +110,34 @@
   // Legacy phrase IDs remain valid for stored records; they no longer occupy wallpaper slots.
   function isDreamSlot(slot) { return photoSlots.includes(slot) || ["q0","q1","q2"].includes(slot); }
   function isTemplate(id) { return Object.hasOwn(templateCells, id); }
-  function normalizeTemplate(id) { return isTemplate(id) ? id : "mosaic"; }
+  function normalizeTemplate(id) { return isTemplate(id) ? id : "vision"; }
   function templateLayout(id) {
     return { columns:20, rows:20, cells:templateCells[normalizeTemplate(id)].map(
       ([id,col,row,cols,rows]) => ({id,col,row,cols,rows})
     ) };
   }
   // Leave legacy phrases and overflow photos available outside the six-slot board.
-  function assignSlots(items) {
+  function assignSlots(items, template = "vision") {
+    const available = templateLayout(template).cells.map(cell => cell.id);
     const used = new Set(), result = Array(items.length).fill("extra");
     items.forEach((item, i) => {
-      if (item.photo && photoSlots.includes(item.slot) && !used.has(item.slot)) {
+      if (item.photo && available.includes(item.slot) && !used.has(item.slot)) {
         result[i] = item.slot; used.add(item.slot);
       }
     });
     items.forEach((item, i) => {
       if (!item.photo || result[i] !== "extra") return;
-      const slot = photoSlots.find(s => !used.has(s));
+      const slot = available.find(s => !used.has(s));
       if (slot) { result[i] = slot; used.add(slot); }
     });
     return result;
   }
-  function wallpaperItems(items) {
-    const slots = assignSlots(items);
-    const result = Array(6).fill(null);
+  function wallpaperItems(items, template = "vision") {
+    const slots = assignSlots(items, template);
+    const result = Array(templateLayout(template).cells.length).fill(null);
     items.forEach((item, i) => {
       // Pexels imports retain their credit and are not eligible for wallpaper export.
-      if (photoSlots.includes(slots[i]) && item.photo && !item.credit) {
+      if (slots[i] !== "extra" && item.photo && !item.credit) {
         result[Number(slots[i].slice(1))] = item;
       }
     });
@@ -313,6 +320,28 @@
     ctx.restore();
   }
 
+  function visionYear() { return Math.max(2027, new Date().getFullYear()); }
+  function visionMarks() {
+    return [
+      {text:"11:11", x:.58, y:.255, size:.075},
+      {text:"Todo funciona", x:.5, y:.465, size:.085},
+      {text:"a mi favor", x:.5, y:.525, size:.085},
+      {text:String(visionYear()), x:.73, y:.74, size:.095},
+      {text:"444", x:.30, y:.89, size:.08}
+    ];
+  }
+  function drawVisionMarks(ctx,w,h) {
+    ctx.save();
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    visionMarks().forEach(mark => {
+      const size = Math.round(w * mark.size);
+      ctx.font="italic 600 " + size + "px Georgia, serif";
+      ctx.shadowColor="rgba(0,0,0,.8)"; ctx.shadowBlur=w*.009;
+      ctx.shadowOffsetY=w*.002; ctx.fillStyle="#fff";
+      ctx.fillText(mark.text,w*mark.x,h*mark.y,w*.92);
+    });
+    ctx.restore();
+  }
   function drawWallpaper(canvas, images, options) {
     const {width:w,height:h} = options.size || wallpaperSize();
     canvas.width = w; canvas.height = h;
@@ -324,6 +353,7 @@
       if (image) drawTile(ctx,image,cell.x,cell.y,cell.w,cell.h,0,"fill");
       else { ctx.fillStyle = "#e6eaed"; ctx.fillRect(cell.x,cell.y,cell.w,cell.h); }
     });
+    drawVisionMarks(ctx,w,h);
     const title = String(options.title || "").trim();
     if (title) {
       const pad = Math.round(w * .035);
@@ -424,7 +454,7 @@
     container.append(grid);
   }
 
-  function open(items, { template = "mosaic", onSave = null } = {}) {
+  function open(items, { template = "vision", onSave = null } = {}) {
     // The caller passes the actual six board positions, including empty/blocked slots.
     if (!items.some(item => item?.photo && !item.credit)) return;
     const old = document.getElementById("nuDreamWallpaper");
@@ -450,7 +480,7 @@
     actionIcon(share, "share", "Compartir");
     actionIcon(download, "download", "Descargar imagen");
     actionIcon(dialog.querySelector('[data-wall="close"]'), "close", "Cerrar");
-    const entries = Array.from({length:6}, (_,i) => items[i]?.photo && !items[i].credit ? items[i].photo : null);
+    const entries = Array.from({length:templateLayout(template).cells.length}, (_,i) => items[i]?.photo && !items[i].credit ? items[i].photo : null);
     const options = { template:normalizeTemplate(template), size:wallpaperSize(), title:"" };
     dialog.querySelector(".nu-dream-wall-size").textContent = "Formato vertical · " + options.size.width + " × " + options.size.height + " px";
     const cache = new Map();
@@ -534,5 +564,5 @@
     dialog.showModal(); schedule();
   }
 
-  return { load, save, loadWallpapers, saveWallpapers, readImage, layout, wallLayout, draw, open, mountSaved, clearGallery, mosaicColumns, templateLayout, templateWallLayout, wallpaperItems, wallpaperSize, drawWallpaper, assignSlots, normalizeTemplate, isTemplate, saveBoardSettings, loadBoardSettings };
+  return { visionMarks, load, save, loadWallpapers, saveWallpapers, readImage, layout, wallLayout, draw, open, mountSaved, clearGallery, mosaicColumns, templateLayout, templateWallLayout, wallpaperItems, wallpaperSize, drawWallpaper, assignSlots, normalizeTemplate, isTemplate, saveBoardSettings, loadBoardSettings };
 });

@@ -38,9 +38,10 @@ const fresh=()=>({fields:{},contacts:[],dreams:[],published:{},travel:{points:{i
 let data=fresh(),owner=null,day=0,step=0,returnTo="home",tip=0,completed=0,pendingContentDay=-1, guidedTask=null;
 let dreamReady=false,dreamCanSave=false,dreamStorage="loading",dreamOwnerId=null,dreamGeneration=0,dreamTimer=null,dreamDirty=false,dreamRevision=0,dreamImporting=false;
 let savedDreamWalls=[],wallReady=false,wallCanSave=false,wallBusy=false;
-let dreamTemplate="mosaic",dreamChoosing=false,dreamTemplateConfirmed=false;
-const dreamTemplateNames={mosaic:"Mosaico",focus:"Editorial"};
+let dreamTemplate="vision",dreamChoosing=false,dreamTemplateConfirmed=true;
+const dreamTemplateNames={vision:"Vision board",mosaic:"Mosaico",focus:"Editorial"};
 const dreamTemplateDescriptions={
+ vision:"Doce fotos con frase, año, 11:11 y 444.",
  mosaic:"Dos fotos por fila, de distintos tamaños.",
  focus:"Una foto principal y cinco complementarias."
 };
@@ -49,7 +50,7 @@ function assignDreamSlots(){
  data.dreams.forEach((item,i)=>{item.slot=slots[i]});
 }
 function freeDreamPhotoSlots(){
- return 6-window.NuDreamBoard.assignSlots(data.dreams).filter(slot=>slot.startsWith("p")).length;
+ return window.NuDreamBoard.templateLayout(dreamTemplate).cells.length-window.NuDreamBoard.assignSlots(data.dreams,dreamTemplate).filter(slot=>slot.startsWith("p")).length;
 }
 function renderSavedDreamWalls(){
  const container=$("nuSavedDreamWalls");if(!container)return;
@@ -126,7 +127,7 @@ function updateDreamStorage(){
 }
 function loadDreams(){
  dreamReady=false;dreamCanSave=false;dreamStorage="loading";dreamDirty=false;dreamImporting=false;
- dreamTemplate="mosaic";dreamChoosing=false;dreamTemplateConfirmed=false;
+ dreamTemplate="vision";dreamChoosing=false;dreamTemplateConfirmed=true;
  const generation=++dreamGeneration;
  try{dreamOwnerId=getRoutineProfile()?.userId?String(getRoutineProfile().userId):null}catch{dreamOwnerId=null}
  loadSavedDreamWalls(generation);
@@ -151,7 +152,7 @@ function dreamMessage(message){
 }
 function chooseDreamPhotos(index=null,slot=null){
  if(!dreamReady||dreamImporting||!window.NuDreamBoard)return;
- if(index===null&&freeDreamPhotoSlots()<=0){dreamMessage("Ya agregaste seis fotos. Tocá una para cambiarla.");return}
+ if(index===null&&freeDreamPhotoSlots()<=0){dreamMessage("Ya agregaste todas las fotos. Tocá una para cambiarla.");return}
  const input=document.createElement("input");input.type="file";input.accept="image/*";input.multiple=index===null&&!slot;
  const current=data,generation=dreamGeneration,target=index===null?null:data.dreams[index];
  input.hidden=true;document.body.append(input);input.addEventListener("cancel",()=>input.remove(),{once:true});
@@ -178,7 +179,7 @@ function chooseDreamPhotos(index=null,slot=null){
   if(current!==data||generation!==dreamGeneration)return;
   dreamImporting=false;flushDreams();refreshDreamMap();
   dreamMessage(failed?("Imágenes agregadas: "+added+". No se pudieron abrir: "+failed+". Probá con JPG o PNG."):(added===1?"Imagen agregada.":"Imágenes agregadas."));
-  if(skipped)dreamMessage("Agregaste hasta seis fotos. Tocá una para cambiarla.");
+  if(skipped)dreamMessage("Alcanzaste el máximo de fotos. Tocá una para cambiarla.");
  };
  input.click();
 }
@@ -548,7 +549,7 @@ function templateThumbnail(id){
 function templateChooser(){
  const firstChoice=!dreamTemplateConfirmed&&!data.dreams.length;
  if(!dreamChoosing&&!firstChoice)return '<div class="nu-dream-template-bar"><span><strong>'+dreamTemplateNames[dreamTemplate]+'</strong></span>'+round("dreamtemplates","layers","Cambiar diseño",true)+'</div>';
- return '<section class="nu-dream-chooser" aria-label="Elegir plantilla"><div class="nu-dream-chooser-head"><div><h2>Elegí cómo ver tu mapa</h2><p>Elegí una distribución de seis fotos.</p></div>'+
+ return '<section class="nu-dream-chooser" aria-label="Elegir plantilla"><div class="nu-dream-chooser-head"><div><h2>Elegí cómo ver tu mapa</h2><p>Elegí la distribución de tu mapa.</p></div>'+
   (firstChoice?"":round("dreamtemplatesclose","back","Cerrar diseños",true))+'</div>'+
   '<div class="nu-dream-template-options">'+Object.entries(dreamTemplateNames).map(([id,name])=>
    '<div class="nu-dream-option"><button type="button" data-v15="dreamtemplate:'+id+'" aria-label="'+name+'" title="'+name+'" aria-pressed="'+String(dreamTemplate===id)+'">'+templateThumbnail(id)+'</button><strong>'+name+'</strong><small>'+dreamTemplateDescriptions[id]+'</small></div>'
@@ -570,9 +571,9 @@ function dreamTile(index,cell=null){
  const photo=slot?slot[0]==="p":Boolean(item?.photo);
  const label=item?.text?.trim()||(photo?"Foto del sueño":"Frase");
  const position=cell?templatePosition(cell):"";
- const tone=Number(slot?.[1]||0)%3;
+ const tone=Number(slot?.slice(1)||0)%3;
  if(!item){
-  return '<button type="button" class="nu-dream-slot empty '+(photo?"photo":"quote")+' tone-'+tone+'" style="'+position+'" data-v15="dreamslot:'+slot+'" aria-label="Agregar '+(photo?"foto":"frase")+' '+(Number(slot[1])+1)+'">'+
+  return '<button type="button" class="nu-dream-slot empty '+(photo?"photo":"quote")+' tone-'+tone+'" style="'+position+'" data-v15="dreamslot:'+slot+'" aria-label="Agregar '+(photo?"foto":"frase")+' '+(Number(slot.slice(1))+1)+'">'+
    icon(photo?"plus":"spark")+'</button>';
  }
  return '<button type="button" class="nu-dream-slot '+(photo?"photo":"quote")+' tone-'+tone+'" style="'+position+'" data-v15="dreamedit:'+index+'" aria-label="Editar '+esc(label)+'">'+
@@ -634,17 +635,18 @@ function dreamEditor(){
  const root=$("nuDreams"),hasPexels=data.dreams.some(n=>n.credit?.provider==="pexels");
  const layout=window.NuDreamBoard?.templateLayout(dreamTemplate);
  const size=window.NuDreamBoard?.wallpaperSize()||{width:1080,height:2400};
- const photos=window.NuDreamBoard?.wallpaperItems(data.dreams).filter(Boolean).length||0;
+ const photos=window.NuDreamBoard?.wallpaperItems(data.dreams,dreamTemplate).filter(Boolean).length||0;
  let board="";
  if(!dreamReady)board='<p role="status">Cargando tu mapa…</p>';
  else if(layout&&!dreamChoosing&&(dreamTemplateConfirmed||data.dreams.length)){
-  const slots=window.NuDreamBoard.assignSlots(data.dreams);
+  const slots=window.NuDreamBoard.assignSlots(data.dreams,dreamTemplate);
   const indices=new Map(slots.map((slot,i)=>[slot,i]).filter(([slot])=>slot!=="extra"));
   const extra=slots.map((slot,i)=>slot==="extra"?i:-1).filter(i=>i>=0);
   board='<section class="nu-dream-map" data-dream-board-map><div class="nu-dream-map-intro"><p>Tocá un espacio para agregar o cambiar una foto.</p></div>'+
-   '<div class="nu-dream-template-board" style="--cols:'+layout.columns+';--rows:'+layout.rows+';--wall-ratio:'+size.width+' / '+size.height+';--wall-aspect:'+(size.width/size.height)+'">'+layout.cells.map(cell=>dreamTile(indices.get(cell.id)??null,cell)).join("")+'</div>'+
+   '<div class="nu-dream-template-board" style="--cols:'+layout.columns+';--rows:'+layout.rows+';--wall-ratio:'+size.width+' / '+size.height+';--wall-aspect:'+(size.width/size.height)+'">'+layout.cells.map(cell=>dreamTile(indices.get(cell.id)??null,cell)).join("")+
+    '<div class="nu-vision-marks" role="img" aria-label="Todo funciona a mi favor, 11:11, '+String(Math.max(2027,new Date().getFullYear()))+', 444">'+window.NuDreamBoard.visionMarks().map(mark=>'<span aria-hidden="true" style="left:'+(mark.x*100)+'%;top:'+(mark.y*100)+'%;font-size:'+(mark.size*100)+'cqw">'+esc(mark.text)+'</span>').join("")+'</div></div>'+
    '<div class="nu-dream-board-actions">'+
-   (indices.size<6?'<div class="nu-feature-labelled">'+round("dreamphotos","image","Agregar fotos",true)+'<span>Agregar fotos</span></div>':"")+
+   (indices.size<layout.cells.length?'<div class="nu-feature-labelled">'+round("dreamphotos","image","Agregar fotos",true)+'<span>Agregar fotos</span></div>':"")+
    '<div class="nu-feature-labelled"><button type="button" class="v15-round light" data-v15="dreamwall" aria-label="Crear fondo" title="Crear fondo"'+(photos?'':' disabled')+'>'+icon("layers")+'</button><span>Crear fondo</span></div></div>'+
    (extra.length?'<details class="nu-dream-archive"><summary>Elementos anteriores</summary><div class="nu-dream-extra">'+extra.map(i=>dreamTile(i)).join("")+'</div></details>':"")+
    dreamPexelsCredits()+
@@ -824,10 +826,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-v15]
  completed=loadProgress();data.published=loadPublished();guidedTask=null;home();profile();syncJourneyProgress();toast("Volviste a tu avance guardado.");
  }else if(a==="dreams"){dreamSection="overview";travelPlaying="";go("suenos");dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamboard"){dreamSection="board";dreamChoosing=false;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travel"){travelPlaying="";if(v==="europequal")qualification("europe");else travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travelplay"){travelWatch(v)}else if(a==="travelback"){travelBack()}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="dreamtemplates"){dreamChoosing=true;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamtemplatesclose"){dreamChoosing=false;dreams()}else if(a==="dreamtemplate"){selectDreamTemplate(v)}else if(a==="dreamslot"){
  if(!dreamReady)return;
- if(/^p[0-5]$/.test(v))chooseDreamPhotos(null,v);
+ if(/^p(?:[0-9]|1[01])$/.test(v))chooseDreamPhotos(null,v);
 }else if(a==="dreamedit"){openDreamEditor(Number(v))}else if(a==="dreamphotos"){chooseDreamPhotos()}else if(a==="dreamwall"){
  const generation=dreamGeneration;
- if(dreamReady)window.NuDreamBoard?.open(window.NuDreamBoard.wallpaperItems(data.dreams),{template:dreamTemplate,onSave:wallCanSave?wall=>saveDreamWall(wall,generation):null})
+ if(dreamReady)window.NuDreamBoard?.open(window.NuDreamBoard.wallpaperItems(data.dreams,dreamTemplate),{template:dreamTemplate,onSave:wallCanSave?wall=>saveDreamWall(wall,generation):null})
 }else if(a==="adddream"){if(!dreamReady)return;data.dreams.push({text:"",photo:""});queueDreamSave(true);dreams()}else if(a==="deletedream"){const target=data.dreams[Number(v)],generation=dreamGeneration;if(target&&await window.NuDialogs.confirm("¿Eliminar este sueño?")&&generation===dreamGeneration&&data.dreams.includes(target)){data.dreams.splice(data.dreams.indexOf(target),1);queueDreamSave(true);dreams()}}else if(a==="addcontact"){const n=$("v15Name")?.value.trim();if(n){data.contacts.push(n);tool("contacts")}}else if(a==="remove"){data.contacts.splice(Number(v),1);tool("contacts")}else if(a==="tip"){tip++;tool("contacts")}else if(a==="next"||a==="prev"){step=Math.max(0,Math.min(2,step+(a==="next"?1:-1)));tool("goal")}else if(a==="wa"){const text=data.fields[v]||"";if(text.trim())window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener,noreferrer")}else if(names[a]){if(b.closest("#nuEditorialHome")){guidedTask=null;returnTo="home";openLesson(a)}else if(b.closest("#nuProfile")){guidedTask=null;returnTo="profile";openLesson(a)}else tool(a)}});
 // Motion for drill-down screens within a tab. Never replay on input edits,
 // progress confirmation, photo upload, or dialog actions.
