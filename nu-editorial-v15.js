@@ -539,9 +539,9 @@ function templatePosition(cell){
 }
 function templateThumbnail(id){
  const layout=window.NuDreamBoard.templateLayout(id);
- const size=window.NuDreamBoard.wallpaperSize();
- return '<span class="nu-dream-thumb" aria-hidden="true" style="--cols:'+layout.columns+';--rows:'+layout.rows+';--wall-ratio:'+size.width+' / '+size.height+'">'+layout.cells.map(cell=>{
-  const photo=cell.id[0]==="p",tone=Number(cell.id[1])%3;
+ const size=window.NuDreamBoard.boardSize(id);
+ return '<span class="nu-dream-thumb" data-vision-layout="'+String(id==="vision")+'" aria-hidden="true" style="--cols:'+layout.columns+';--rows:'+layout.rows+';--wall-ratio:'+size.width+' / '+size.height+'">'+layout.cells.map(cell=>{
+  const photo=cell.id[0]==="p",tone=Number(cell.id.slice(1))%3;
   const art=photo?'<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><circle cx="'+(tone===1?68:28)+'" cy="28" r="13"/><path d="M0 83 35 43 61 70 79 51 100 72V100H0Z"/></svg>':'<i></i><i></i><i></i>';
   return '<span class="nu-dream-thumb-tile '+(photo?"photo":"quote")+' tone-'+tone+'" style="'+templatePosition(cell)+'">'+art+'</span>';
  }).join("")+'</span>';
@@ -634,7 +634,7 @@ function dreamEditor(){
  checkOwner();
  const root=$("nuDreams"),hasPexels=data.dreams.some(n=>n.credit?.provider==="pexels");
  const layout=window.NuDreamBoard?.templateLayout(dreamTemplate);
- const size=window.NuDreamBoard?.wallpaperSize()||{width:1080,height:2400};
+ const size=window.NuDreamBoard?.boardSize(dreamTemplate)||{width:1080,height:1920};
  const photos=window.NuDreamBoard?.wallpaperItems(data.dreams,dreamTemplate).filter(Boolean).length||0;
  let board="";
  if(!dreamReady)board='<p role="status">Cargando tu mapa…</p>';
@@ -643,8 +643,8 @@ function dreamEditor(){
   const indices=new Map(slots.map((slot,i)=>[slot,i]).filter(([slot])=>slot!=="extra"));
   const extra=slots.map((slot,i)=>slot==="extra"?i:-1).filter(i=>i>=0);
   board='<section class="nu-dream-map" data-dream-board-map><div class="nu-dream-map-intro"><p>Tocá un espacio para agregar o cambiar una foto.</p></div>'+
-   '<div class="nu-dream-template-board" style="--cols:'+layout.columns+';--rows:'+layout.rows+';--wall-ratio:'+size.width+' / '+size.height+';--wall-aspect:'+(size.width/size.height)+'">'+layout.cells.map(cell=>dreamTile(indices.get(cell.id)??null,cell)).join("")+
-    '<div class="nu-vision-marks" role="img" aria-label="Todo funciona a mi favor, 11:11, '+String(Math.max(2027,new Date().getFullYear()))+', 444">'+window.NuDreamBoard.visionMarks().map(mark=>'<span aria-hidden="true" style="left:'+(mark.x*100)+'%;top:'+(mark.y*100)+'%;font-size:'+(mark.size*100)+'cqw">'+esc(mark.text)+'</span>').join("")+'</div></div>'+
+   '<div class="nu-dream-template-board" data-vision-layout="'+String(dreamTemplate==="vision")+'" style="--cols:'+layout.columns+';--rows:'+layout.rows+';--wall-ratio:'+size.width+' / '+size.height+';--wall-aspect:'+(size.width/size.height)+'">'+layout.cells.map(cell=>dreamTile(indices.get(cell.id)??null,cell)).join("")+
+    window.NuDreamBoard.visionArtwork()+'</div>'+
    '<div class="nu-dream-board-actions">'+
    (indices.size<layout.cells.length?'<div class="nu-feature-labelled">'+round("dreamphotos","image","Agregar fotos",true)+'<span>Agregar fotos</span></div>':"")+
    '<div class="nu-feature-labelled"><button type="button" class="v15-round light" data-v15="dreamwall" aria-label="Crear fondo" title="Crear fondo"'+(photos?'':' disabled')+'>'+icon("layers")+'</button><span>Crear fondo</span></div></div>'+

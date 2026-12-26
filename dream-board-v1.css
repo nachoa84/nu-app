@@ -501,26 +501,37 @@ html body #app main > #view-suenos.nu-editorial-view.active:has(#nuDreams > [dat
   margin: 6px 0;
 }
 
-/* Text printed on the board and on the exported image. */
+
+@font-face {
+  font-family: NuVisionScript;
+  src: url("./assets/vision-fonts/caveat-bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: NuVisionRound;
+  src: url("./assets/vision-fonts/fredoka-bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 #app #nuDreams .nu-dream-template-board {
   position: relative;
-  container-type: inline-size;
 }
-#app #nuDreams .nu-vision-marks {
+#app #nuDreams .nu-dream-template-board[data-vision-layout="true"],
+#app #nuDreams .nu-dream-thumb[data-vision-layout="true"] {
+  gap: 0;
+}
+#app #nuDreams .nu-dream-template-board[data-vision-layout="true"] .nu-dream-slot {
+  border: 1px solid #ffffff70 !important;
+}
+#app #nuDreams .nu-vision-art {
   position: absolute;
   inset: 0;
-  pointer-events: none;
+  width: 100%;
+  height: 100%;
   z-index: 2;
+  pointer-events: none;
   overflow: hidden;
-}
-#app #nuDreams .nu-vision-marks span {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  color: #fff;
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  text-shadow: 0 1px 3px #000c, 0 0 3px #0009;
 }

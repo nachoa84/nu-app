@@ -91,10 +91,10 @@
   // Both the editable board and exported wallpaper use this same geometry.
   const templateCells = {
     vision: [
-      ["p0",0,0,7,5],["p1",7,0,6,4],["p2",13,0,7,5],
-      ["p3",0,5,7,5],["p4",7,4,6,6],["p5",13,5,7,4],
-      ["p6",13,9,7,6],["p7",0,10,7,5],["p8",7,10,6,5],
-      ["p9",0,15,7,5],["p10",7,15,6,5],["p11",13,15,7,5]
+      ["p0",0,0,1,35],["p1",1,0,1,45],["p2",2,0,1,35],
+      ["p3",0,35,1,45],["p4",1,45,1,35],["p5",2,35,1,45],
+      ["p6",0,80,1,36],["p7",1,80,1,46],["p8",2,80,1,35],
+      ["p9",0,116,1,44],["p10",1,126,1,34],["p11",2,115,1,45]
     ],
     mosaic: [
       ["p0",0,0,15,10],["p1",15,0,5,10],
@@ -112,7 +112,8 @@
   function isTemplate(id) { return Object.hasOwn(templateCells, id); }
   function normalizeTemplate(id) { return isTemplate(id) ? id : "vision"; }
   function templateLayout(id) {
-    return { columns:20, rows:20, cells:templateCells[normalizeTemplate(id)].map(
+    id = normalizeTemplate(id);
+    return { columns:id === "vision" ? 3 : 20, rows:id === "vision" ? 160 : 20, cells:templateCells[normalizeTemplate(id)].map(
       ([id,col,row,cols,rows]) => ({id,col,row,cols,rows})
     ) };
   }
@@ -150,6 +151,7 @@
   }
   // Screen dimensions are CSS pixels. Use the device pixel ratio, keeping the exact
   // portrait aspect ratio, a useful minimum resolution, and a safe canvas size.
+  function boardSize(template) { return template === "vision" ? {width:1080,height:1920} : wallpaperSize(); }
   function wallpaperSize(screen = root.screen, dpr = root.devicePixelRatio, mobile = isMobileScreen()) {
     const width = Number(screen?.width), height = Number(screen?.height);
     if (!mobile || !Number.isFinite(width) || !Number.isFinite(height) ||
@@ -321,39 +323,94 @@
   }
 
   function visionYear() { return Math.max(2027, new Date().getFullYear()); }
-  function visionMarks() {
-    return [
-      {text:"11:11", x:.58, y:.255, size:.075},
-      {text:"Todo funciona", x:.5, y:.465, size:.085},
-      {text:"a mi favor", x:.5, y:.525, size:.085},
-      {text:String(visionYear()), x:.73, y:.74, size:.095},
-      {text:"444", x:.30, y:.89, size:.08}
-    ];
+  // Coordinates follow the 900 × 1600 reference. The same artwork is used in the editor and export.
+  function visionRays() {
+    let seed = 41;
+    const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const colors = ["#69c9bd","#e6c681","#fff1d1"];
+    return Array.from({length:48}, (_,i) => {
+      const angle = i * Math.PI * 2 / 48 + (random() - .5) * .075;
+      const start = 105 + random() * 130, end = start + 28 + random() * 108;
+      const dx = Math.cos(angle), dy = Math.sin(angle) * 1.08;
+      const width = 2 + random() * 6.5, px = -Math.sin(angle), py = Math.cos(angle);
+      const point = (r,offset) => [450 + dx*r + px*offset,790 + dy*r + py*offset];
+      return {color:colors[i%colors.length], opacity:.78,
+        points:[point(start,0),point(start+(end-start)*.3,width),
+          point(end-4,width*.46),point(end,0),point(start+(end-start)*.46,-width*.62)]};
+    });
   }
-  function drawVisionMarks(ctx,w,h) {
-    ctx.save();
-    ctx.textAlign="center"; ctx.textBaseline="middle";
-    visionMarks().forEach(mark => {
-      const size = Math.round(w * mark.size);
-      ctx.font="italic 600 " + size + "px Georgia, serif";
-      ctx.shadowColor="rgba(0,0,0,.8)"; ctx.shadowBlur=w*.009;
-      ctx.shadowOffsetY=w*.002; ctx.fillStyle="#fff";
-      ctx.fillText(mark.text,w*mark.x,h*mark.y,w*.92);
+  const visionColors = {plaque:"#287e83", gold:"#efc77b", outline:"#a4672c", depth:"#72441e"};
+  function visionArtwork() {
+    const rays = visionRays().map(r => '<polygon points="' + r.points.map(p=>p.map(n=>n.toFixed(1)).join(",")).join(" ") + '" fill="' + r.color + '" opacity="' + r.opacity + '"/>').join("");
+    const year = String(visionYear()).padStart(4,"0"), first = year.slice(0,2), last = year.slice(2);
+    const yearText = (value,y) => '<text x="5" y="' + (y+6) + '" fill="' + visionColors.depth + '" stroke="' + visionColors.depth + '" stroke-width="7">' + value + '</text>' +
+      '<text x="0" y="' + y + '" fill="url(#nuVisionGold)" stroke="' + visionColors.outline + '" stroke-width="5" paint-order="stroke fill">' + value + '</text>';
+    return '<svg class="nu-vision-art" viewBox="0 0 900 1600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Todo funciona a mi favor, 11:11, ' + year + ', 444">' +
+      '<defs><linearGradient id="nuVisionGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1bd"/><stop offset=".52" stop-color="#efc77b"/><stop offset="1" stop-color="#d39746"/></linearGradient></defs>' + rays +
+      '<g transform="translate(555 435) rotate(18)"><rect x="-118" y="-54" width="236" height="108" fill="' + visionColors.plaque + '"/><text x="0" y="3" font-family="Georgia, serif" font-size="84" fill="#fff" text-anchor="middle" dominant-baseline="central">11:11</text></g>' +
+      '<g transform="translate(450 790) rotate(-12)" font-family="NuVisionScript, cursive" font-weight="700" font-size="116" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="#263b3b" stroke-opacity=".36" stroke-width="2" paint-order="stroke fill">' +
+      '<text x="0" y="-31" textLength="665" lengthAdjust="spacingAndGlyphs">Todo funciona</text><text x="0" y="66" textLength="485" lengthAdjust="spacingAndGlyphs">a mi favor</text></g>' +
+      '<g transform="translate(625 1220) rotate(8)" font-family="NuVisionRound, sans-serif" font-weight="700" font-size="103" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">' + yearText(first,-46) + yearText(last,46) + '</g>' +
+      '<g transform="translate(290 1465) rotate(24)"><text x="0" y="0" font-family="Georgia, serif" font-style="italic" font-size="96" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="#263b3b" stroke-opacity=".4" stroke-width="2" paint-order="stroke fill">444</text></g></svg>';
+  }
+  function drawVisionArt(ctx,w,h) {
+    ctx.save(); ctx.scale(w/900,h/1600);
+    for (const ray of visionRays()) {
+      ctx.beginPath(); ray.points.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.closePath(); ctx.fillStyle=ray.color; ctx.globalAlpha=ray.opacity; ctx.fill();
+    }
+    ctx.globalAlpha=1; ctx.textAlign="center"; ctx.textBaseline="middle";
+    const group = (x,y,angle,fn) => { ctx.save(); ctx.translate(x,y); ctx.rotate(angle*Math.PI/180); fn(); ctx.restore(); };
+    group(555,435,18,() => {
+      ctx.fillStyle=visionColors.plaque; ctx.fillRect(-118,-54,236,108);
+      ctx.fillStyle="#fff"; ctx.font="84px Georgia, serif"; ctx.fillText("11:11",0,3);
+    });
+    group(450,790,-12,() => {
+      ctx.font="700 116px NuVisionScript, cursive"; ctx.fillStyle="#fff";
+      ctx.strokeStyle="rgba(38,59,59,.36)"; ctx.lineWidth=2;
+      for (const [text,y,width] of [["Todo funciona",-31,665],["a mi favor",66,485]]) {
+        const measured=ctx.measureText(text).width || width;
+        ctx.save(); ctx.scale(width/measured,1); ctx.strokeText(text,0,y); ctx.fillText(text,0,y); ctx.restore();
+      }
+    });
+    group(625,1220,8,() => {
+      ctx.font="700 103px NuVisionRound, sans-serif"; ctx.lineJoin="round";
+      const year=String(visionYear()).padStart(4,"0");
+      const gradient=ctx.createLinearGradient(-50,-100,50,100);
+      gradient.addColorStop(0,"#fff1bd"); gradient.addColorStop(.52,visionColors.gold); gradient.addColorStop(1,"#d39746");
+      for (const [text,y] of [[year.slice(0,2),-46],[year.slice(2),46]]) {
+        ctx.lineWidth=7; ctx.strokeStyle=visionColors.depth; ctx.fillStyle=visionColors.depth;
+        ctx.strokeText(text,5,y+6); ctx.fillText(text,5,y+6);
+        ctx.lineWidth=5; ctx.strokeStyle=visionColors.outline; ctx.strokeText(text,0,y);
+        ctx.fillStyle=gradient; ctx.fillText(text,0,y);
+      }
+    });
+    group(290,1465,24,() => {
+      ctx.font="italic 96px Georgia, serif"; ctx.fillStyle="#fff";
+      ctx.strokeStyle="rgba(38,59,59,.4)"; ctx.lineWidth=2;
+      ctx.strokeText("444",0,0); ctx.fillText("444",0,0);
     });
     ctx.restore();
+  }
+  async function loadVisionFonts() {
+    if (!root.document?.fonts) return;
+    await Promise.all([
+      root.document.fonts.load("700 116px NuVisionScript","Todo funciona a mi favor"),
+      root.document.fonts.load("700 103px NuVisionRound","0123456789")
+    ]);
   }
   function drawWallpaper(canvas, images, options) {
     const {width:w,height:h} = options.size || wallpaperSize();
     canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,w,h);
-    const gap = Math.round(w * .009);
+    const gap = options.template === "vision" ? 0 : Math.round(w * .009);
     templateWallLayout(options.template,w,h,gap).forEach(cell => {
       const image = images[Number(cell.id.slice(1))];
       if (image) drawTile(ctx,image,cell.x,cell.y,cell.w,cell.h,0,"fill");
       else { ctx.fillStyle = "#e6eaed"; ctx.fillRect(cell.x,cell.y,cell.w,cell.h); }
     });
-    drawVisionMarks(ctx,w,h);
+    drawVisionArt(ctx,w,h);
     const title = String(options.title || "").trim();
     if (title) {
       const pad = Math.round(w * .035);
@@ -481,7 +538,7 @@
     actionIcon(download, "download", "Descargar imagen");
     actionIcon(dialog.querySelector('[data-wall="close"]'), "close", "Cerrar");
     const entries = Array.from({length:templateLayout(template).cells.length}, (_,i) => items[i]?.photo && !items[i].credit ? items[i].photo : null);
-    const options = { template:normalizeTemplate(template), size:wallpaperSize(), title:"" };
+    const options = { template:normalizeTemplate(template), size:boardSize(template), title:"" };
     dialog.querySelector(".nu-dream-wall-size").textContent = "Formato vertical · " + options.size.width + " × " + options.size.height + " px";
     const cache = new Map();
     let generation = 0, blob = null, timer = null, closed = false;
@@ -498,7 +555,7 @@
     function filename() { return "mapa-de-suenos.jpg"; }
     async function render(token) {
       try {
-        const images = await Promise.all(entries.map(imageFor));
+        const [images] = await Promise.all([Promise.all(entries.map(imageFor)), loadVisionFonts()]);
         if (closed || token !== generation) return;
         canvas.hidden = false;
         drawWallpaper(canvas, images, options);
@@ -564,5 +621,5 @@
     dialog.showModal(); schedule();
   }
 
-  return { visionMarks, load, save, loadWallpapers, saveWallpapers, readImage, layout, wallLayout, draw, open, mountSaved, clearGallery, mosaicColumns, templateLayout, templateWallLayout, wallpaperItems, wallpaperSize, drawWallpaper, assignSlots, normalizeTemplate, isTemplate, saveBoardSettings, loadBoardSettings };
+  return { visionArtwork, boardSize, load, save, loadWallpapers, saveWallpapers, readImage, layout, wallLayout, draw, open, mountSaved, clearGallery, mosaicColumns, templateLayout, templateWallLayout, wallpaperItems, wallpaperSize, drawWallpaper, assignSlots, normalizeTemplate, isTemplate, saveBoardSettings, loadBoardSettings };
 });
