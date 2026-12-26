@@ -528,3 +528,9 @@ html body #app main > #view-suenos.nu-editorial-view.active:has(#nuDreams > [dat
   pointer-events: none;
   overflow: hidden;
 }
+
+/* Give the vision board room to be inspected, even on short screens. */
+#app #nuDreams .nu-dream-map .nu-dream-template-board[data-vision-layout="true"] {
+  width: min(100%, 320px);
+  max-width: 100%;
+}
