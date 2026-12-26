@@ -146,7 +146,8 @@
       '<section class="nu-product-prices" aria-label="Precios"><h2>Precios · ' + esc(markets[market]?.currency || "ARS") + '</h2>' +
       '<div><span>Precio público</span><strong>' + money(p[3]) + '</strong></div>' +
       '<div class="nu-member-price"><span>Precio miembro</span>' +
-      (p[4] == null ? '<small>Consultar en Nu Skin</small>' : '<strong>' + money(p[4]) + '</strong>') + '</div></section>' +
+      (p[4] == null ? '<small>Consultar en Nu Skin</small>' : '<strong>' + money(p[4]) + '</strong>') + '</div>' +
+      (p[6]?.priceAsOf ? '<p class="nu-product-price-date">Precios de referencia al 5 de agosto de 2025. Consultá la vigencia en Nu Skin.</p>' : '') + '</section>' +
       '<div class="nu-product-actions">' +
       '<button type="button" class="nu-product-share" data-product-action="share" aria-label="Compartir producto" title="Compartir">' + icon("share") + '</button>' +
       '<a class="nu-product-source" href="' + source(p) + '" target="_blank" rel="noopener noreferrer">Ver producto en Nu Skin ' + icon("external") + '</a></div>' +
@@ -159,7 +160,8 @@
     if (!p) return;
     const currency = markets[market]?.currency || "ARS";
     const text = p[1] + "\nPrecio público: " + money(p[3]) + " " + currency +
-      (p[4] == null ? "" : "\nPrecio miembro: " + money(p[4]) + " " + currency) + "\n" + source(p);
+      (p[4] == null ? "" : "\nPrecio miembro: " + money(p[4]) + " " + currency) +
+      (p[6]?.priceAsOf ? "\nPrecios de referencia al 5 de agosto de 2025." : "") + "\n" + source(p);
     const status = dialog.querySelector(".nu-product-share-status");
     try {
       if (navigator.share) { await navigator.share({title:p[1], text}); return; }
