@@ -367,3 +367,7 @@ dialog.nu-dream-editor .nu-dream-wall-head button:focus-visible {
 #app #nuDreams .nu-trip-cover-caption { display: grid; gap: 3px; padding: 2px 2px 0; }
 #app #nuDreams .nu-trip-cover-caption strong { color: #26394d; font-size: 16px; }
 #app #nuDreams .nu-trip-cover-caption small { color: #526887; font-size: 12px; }
+
+#app #nuDreams .nu-trip-qual-region { margin: 0 0 14px; }
+#app #nuDreams .nu-trip-qual-body { padding: 12px; display: grid; gap: 12px; }
+#app #nuDreams .nu-trip-qual-body .v15-qualification { margin: 0; min-width: 0; }
