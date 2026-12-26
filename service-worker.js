@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v287-mint-lettering";
+const CACHE="nuapp-v288-adaptive-vision";
 
 
 const CORE=[
@@ -142,8 +142,8 @@ const CORE=[
   "./ui-core.js?v=mindset-view-1",
   "./nu-editorial-v15.css?v=40-pexels",
   "./journey-slider-v1.js?v=1",
-  "./dream-board-v1.js?v=mint-lettering-13",
-  "./dream-board-v1.css?v=mint-lettering-13",
+  "./dream-board-v1.js?v=adaptive-vision-14",
+  "./dream-board-v1.css?v=adaptive-vision-14",
   "./assets/vision-fonts/fredoka-bold.ttf",
   "./dream-feature-cards-v1.css?v=dream-editor-centered",
   "./assets/dream-features/punta-cana.jpg",
@@ -158,7 +158,7 @@ const CORE=[
   "./nu-products-markets-v1.js?v=2-us-price-guide",
   "./nu-products-v1.js?v=13-us-price-guide",
   "./nu-products-v1.css?v=8",
-  "./nu-editorial-v15.js?v=68-single-vision",
+  "./nu-editorial-v15.js?v=69-adaptive-vision",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",

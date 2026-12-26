@@ -565,10 +565,10 @@ function dreamTile(index,cell=null){
  const position=cell?templatePosition(cell):"";
  const tone=Number(slot?.slice(1)||0)%3;
  if(!item){
-  return '<button type="button" class="nu-dream-slot empty '+(photo?"photo":"quote")+' tone-'+tone+'" style="'+position+'" data-v15="dreamslot:'+slot+'" aria-label="Agregar '+(photo?"foto":"frase")+' '+(Number(slot.slice(1))+1)+'">'+
+  return '<button type="button" class="nu-dream-slot empty '+(photo?"photo":"quote")+' tone-'+tone+'" style="'+position+'" data-vision-slot="'+(slot||"")+'" data-v15="dreamslot:'+slot+'" aria-label="Agregar '+(photo?"foto":"frase")+' '+(Number(slot.slice(1))+1)+'">'+
    icon(photo?"plus":"spark")+'</button>';
  }
- return '<button type="button" class="nu-dream-slot '+(photo?"photo":"quote")+' tone-'+tone+'" style="'+position+'" data-v15="dreamedit:'+index+'" aria-label="Editar '+esc(label)+'">'+
+ return '<button type="button" class="nu-dream-slot '+(photo?"photo":"quote")+' tone-'+tone+'" style="'+position+'" data-vision-slot="'+(slot||"")+'" data-v15="dreamedit:'+index+'" aria-label="Editar '+esc(label)+'">'+
   (photo?'<img src="'+esc(item.photo)+'" alt="">':'<span>'+esc(label)+'</span>')+'</button>';
 }
 // The sample photos are presentation only. Personal photos remain in IndexedDB.
@@ -649,6 +649,7 @@ function dreamEditor(){
   +(dreamReady?templateChooser():"")+board+
   '<small id="nuDreamStorage" class="v15-dream-board-storage" role="status">'+(dreamStorage==="device"?"Guardado en este dispositivo.":"El mapa está disponible durante esta sesión.")+'</small>'+
   '<p id="nuDreamMessage" role="status"></p><section class="nu-dream-saved" id="nuSavedDreamWalls" aria-label="Mis fondos guardados"></section>';
+ window.NuDreamBoard?.mountVisionContrast(root.querySelector(".nu-dream-template-board"));
  renderSavedDreamWalls();
  window.requestAnimationFrame?.(fitDreamPreview);
 }
