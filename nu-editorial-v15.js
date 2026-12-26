@@ -660,15 +660,12 @@ function dreamEditor(){
 }
 
 function travelMedia(){
- const latam=tripVideos.spring,europe=tripVideos.far;
+ const card=(id,region,destination,poster)=>'<article class="nu-trip-clip"><div class="nu-trip-clip-thumb"><img src="'+esc(poster)+'" alt=""></div>'+
+  '<div class="nu-trip-clip-copy"><strong>Viaje de Éxito '+region+'</strong><small>'+destination+'</small></div>'+
+  round("travelplay:"+id,"play","Reproducir video de "+region,true)+'</article>';
  return '<section class="nu-trip-clips" aria-label="Videos del viaje"><h2>Videos del viaje.</h2>'+
-  '<article class="nu-trip-clip"><div class="nu-trip-clip-thumb"><img src="'+dreamFeatureAssets+'spring.webp" alt=""></div>'+
-  '<div class="nu-trip-clip-copy"><strong>'+esc(latam.title)+'</strong><small>LATAM · Video oficial</small></div>'+
-  round("travelplay:spring","play","Reproducir "+esc(latam.title),true)+'</article>'+
-  '<button type="button" class="nu-trip-europe-cover" data-v15="travelplay:far" aria-label="Reproducir '+esc(europe.title)+'">'+
-  '<img src="https://i.ytimg.com/vi/'+europe.id+'/hqdefault.jpg" alt="" loading="lazy">'+
-  '<span class="nu-trip-cover-play" aria-hidden="true">'+icon("play")+'</span></button>'+
-  '<div class="nu-trip-cover-caption"><strong>'+esc(europe.title)+'</strong><small>Europa · Video oficial · '+esc(europe.channel)+'</small></div></section>';
+  card("spring","LATAM","Punta Cana · Primavera 2027",dreamFeatureAssets+"spring.webp")+
+  card("far","Europa","Shanghái · 2026","https://i.ytimg.com/vi/"+tripVideos.far.id+"/hqdefault.jpg")+'</section>';
 }
 function travelWatch(id){
  if(!Object.hasOwn(tripVideos,id))return;
