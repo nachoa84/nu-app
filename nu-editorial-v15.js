@@ -546,15 +546,7 @@ function templateThumbnail(id){
   return '<span class="nu-dream-thumb-tile '+(photo?"photo":"quote")+' tone-'+tone+'" style="'+templatePosition(cell)+'">'+art+'</span>';
  }).join("")+'</span>';
 }
-function templateChooser(){
- const firstChoice=!dreamTemplateConfirmed&&!data.dreams.length;
- if(!dreamChoosing&&!firstChoice)return '<div class="nu-dream-template-bar"><span><strong>'+dreamTemplateNames[dreamTemplate]+'</strong></span>'+round("dreamtemplates","layers","Cambiar diseño",true)+'</div>';
- return '<section class="nu-dream-chooser" aria-label="Elegir plantilla"><div class="nu-dream-chooser-head"><div><h2>Elegí cómo ver tu mapa</h2><p>Elegí la distribución de tu mapa.</p></div>'+
-  (firstChoice?"":round("dreamtemplatesclose","back","Cerrar diseños",true))+'</div>'+
-  '<div class="nu-dream-template-options">'+Object.entries(dreamTemplateNames).map(([id,name])=>
-   '<div class="nu-dream-option"><button type="button" data-v15="dreamtemplate:'+id+'" aria-label="'+name+'" title="'+name+'" aria-pressed="'+String(dreamTemplate===id)+'">'+templateThumbnail(id)+'</button><strong>'+name+'</strong><small>'+dreamTemplateDescriptions[id]+'</small></div>'
-  ).join("")+'</div></section>';
-}
+function templateChooser(){return ""}
 function selectDreamTemplate(id){
  if(!dreamReady||!window.NuDreamBoard.isTemplate(id))return;
  dreamTemplate=id;dreamChoosing=false;dreamTemplateConfirmed=true;dreams();

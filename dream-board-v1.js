@@ -109,8 +109,8 @@
   };
   // Legacy phrase IDs remain valid for stored records; they no longer occupy wallpaper slots.
   function isDreamSlot(slot) { return photoSlots.includes(slot) || ["q0","q1","q2"].includes(slot); }
-  function isTemplate(id) { return Object.hasOwn(templateCells, id); }
-  function normalizeTemplate(id) { return isTemplate(id) ? id : "vision"; }
+  function isTemplate(id) { return id === "vision"; }
+  function normalizeTemplate(id) { return "vision"; }
   function templateLayout(id) {
     id = normalizeTemplate(id);
     return { columns:id === "vision" ? 3 : 20, rows:id === "vision" ? 160 : 20, cells:templateCells[normalizeTemplate(id)].map(
@@ -151,7 +151,7 @@
   }
   // Screen dimensions are CSS pixels. Use the device pixel ratio, keeping the exact
   // portrait aspect ratio, a useful minimum resolution, and a safe canvas size.
-  function boardSize(template) { return template === "vision" ? {width:1080,height:1920} : wallpaperSize(); }
+  function boardSize(template) { return {width:1080,height:1920}; }
   function wallpaperSize(screen = root.screen, dpr = root.devicePixelRatio, mobile = isMobileScreen()) {
     const width = Number(screen?.width), height = Number(screen?.height);
     if (!mobile || !Number.isFinite(width) || !Number.isFinite(height) ||
@@ -339,18 +339,23 @@
           point(end-4,width*.46),point(end,0),point(start+(end-start)*.46,-width*.62)]};
     });
   }
-  const visionColors = {plaque:"#287e83", gold:"#efc77b", outline:"#a4672c", depth:"#72441e"};
+  const visionColors = {plaque:"#287e83", light:"#dce4ff", middle:"#a3b3ff", end:"#7689e8", outline:"#5363b2", depth:"#394581"};
+  const yearPositions = [[-34,-49,-7],[27,-43,6],[-27,40,5],[34,50,-5]];
   function visionArtwork() {
     const rays = visionRays().map(r => '<polygon points="' + r.points.map(p=>p.map(n=>n.toFixed(1)).join(",")).join(" ") + '" fill="' + r.color + '" opacity="' + r.opacity + '"/>').join("");
-    const year = String(visionYear()).padStart(4,"0"), first = year.slice(0,2), last = year.slice(2);
-    const yearText = (value,y) => '<text x="5" y="' + (y+6) + '" fill="' + visionColors.depth + '" stroke="' + visionColors.depth + '" stroke-width="7">' + value + '</text>' +
-      '<text x="0" y="' + y + '" fill="url(#nuVisionGold)" stroke="' + visionColors.outline + '" stroke-width="5" paint-order="stroke fill">' + value + '</text>';
+    const year = String(visionYear()).padStart(4,"0");
+    const yearText = (value, i) => {
+      const [x,y,angle] = yearPositions[i];
+      return '<g transform="translate(' + x + ' ' + y + ') rotate(' + angle + ')">' +
+        '<text x="4" y="5" fill="' + visionColors.depth + '" stroke="' + visionColors.depth + '" stroke-width="7">' + value + '</text>' +
+        '<text x="0" y="0" fill="url(#nuVisionYear)" stroke="' + visionColors.outline + '" stroke-width="5" paint-order="stroke fill">' + value + '</text></g>';
+    };
     return '<svg class="nu-vision-art" viewBox="0 0 900 1600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Todo funciona a mi favor, 11:11, ' + year + ', 444">' +
-      '<defs><linearGradient id="nuVisionGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1bd"/><stop offset=".52" stop-color="#efc77b"/><stop offset="1" stop-color="#d39746"/></linearGradient></defs>' + rays +
+      '<defs><linearGradient id="nuVisionYear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dce4ff"/><stop offset=".52" stop-color="#a3b3ff"/><stop offset="1" stop-color="#7689e8"/></linearGradient></defs>' + rays +
       '<g transform="translate(555 435) rotate(18)"><rect x="-118" y="-54" width="236" height="108" fill="' + visionColors.plaque + '"/><text x="0" y="3" font-family="Georgia, serif" font-size="84" fill="#fff" text-anchor="middle" dominant-baseline="central">11:11</text></g>' +
-      '<g transform="translate(450 790) rotate(-12)" font-family="NuVisionScript, cursive" font-weight="700" font-size="116" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="#263b3b" stroke-opacity=".36" stroke-width="2" paint-order="stroke fill">' +
+      '<g transform="translate(450 790) rotate(-12)" font-family="NuVisionScript, cursive" font-weight="400" font-size="116" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="#263b3b" stroke-opacity=".36" stroke-width="2" paint-order="stroke fill">' +
       '<text x="0" y="-31" textLength="665" lengthAdjust="spacingAndGlyphs">Todo funciona</text><text x="0" y="66" textLength="485" lengthAdjust="spacingAndGlyphs">a mi favor</text></g>' +
-      '<g transform="translate(625 1220) rotate(8)" font-family="NuVisionRound, sans-serif" font-weight="700" font-size="103" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">' + yearText(first,-46) + yearText(last,46) + '</g>' +
+      '<g transform="translate(625 1220) rotate(8)" font-family="NuVisionRound, sans-serif" font-weight="700" font-size="103" text-anchor="middle" dominant-baseline="central" stroke-linejoin="round">' + Array.from(year,yearText).join("") + '</g>' +
       '<g transform="translate(290 1465) rotate(24)"><text x="0" y="0" font-family="Georgia, serif" font-style="italic" font-size="96" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="#263b3b" stroke-opacity=".4" stroke-width="2" paint-order="stroke fill">444</text></g></svg>';
   }
   function drawVisionArt(ctx,w,h) {
@@ -366,7 +371,7 @@
       ctx.fillStyle="#fff"; ctx.font="84px Georgia, serif"; ctx.fillText("11:11",0,3);
     });
     group(450,790,-12,() => {
-      ctx.font="700 116px NuVisionScript, cursive"; ctx.fillStyle="#fff";
+      ctx.font="400 116px NuVisionScript, cursive"; ctx.fillStyle="#fff";
       ctx.strokeStyle="rgba(38,59,59,.36)"; ctx.lineWidth=2;
       for (const [text,y,width] of [["Todo funciona",-31,665],["a mi favor",66,485]]) {
         const measured=ctx.measureText(text).width || width;
@@ -377,13 +382,16 @@
       ctx.font="700 103px NuVisionRound, sans-serif"; ctx.lineJoin="round";
       const year=String(visionYear()).padStart(4,"0");
       const gradient=ctx.createLinearGradient(-50,-100,50,100);
-      gradient.addColorStop(0,"#fff1bd"); gradient.addColorStop(.52,visionColors.gold); gradient.addColorStop(1,"#d39746");
-      for (const [text,y] of [[year.slice(0,2),-46],[year.slice(2),46]]) {
-        ctx.lineWidth=7; ctx.strokeStyle=visionColors.depth; ctx.fillStyle=visionColors.depth;
-        ctx.strokeText(text,5,y+6); ctx.fillText(text,5,y+6);
-        ctx.lineWidth=5; ctx.strokeStyle=visionColors.outline; ctx.strokeText(text,0,y);
-        ctx.fillStyle=gradient; ctx.fillText(text,0,y);
-      }
+      gradient.addColorStop(0,visionColors.light); gradient.addColorStop(.52,visionColors.middle); gradient.addColorStop(1,visionColors.end);
+      Array.from(year).forEach((digit,i) => {
+        const [x,y,angle]=yearPositions[i];
+        group(x,y,angle,() => {
+          ctx.lineWidth=7; ctx.strokeStyle=visionColors.depth; ctx.fillStyle=visionColors.depth;
+          ctx.strokeText(digit,4,5); ctx.fillText(digit,4,5);
+          ctx.lineWidth=5; ctx.strokeStyle=visionColors.outline; ctx.strokeText(digit,0,0);
+          ctx.fillStyle=gradient; ctx.fillText(digit,0,0);
+        });
+      });
     });
     group(290,1465,24,() => {
       ctx.font="italic 96px Georgia, serif"; ctx.fillStyle="#fff";
@@ -395,7 +403,7 @@
   async function loadVisionFonts() {
     if (!root.document?.fonts) return;
     await Promise.all([
-      root.document.fonts.load("700 116px NuVisionScript","Todo funciona a mi favor"),
+      root.document.fonts.load("400 116px NuVisionScript","Todo funciona a mi favor"),
       root.document.fonts.load("700 103px NuVisionRound","0123456789")
     ]);
   }
