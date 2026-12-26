@@ -7,7 +7,8 @@ const skool="https://www.skool.com/nu-comunidad-5204";
 const tiktokClassroom=skool; // Replace with the confirmed TikTok classroom link when supplied.
 const dreamFeatureAssets="./assets/dream-features/";
 const tripVideos={
- spring:{id:"WXxDOVNx0qc",title:"Punta Cana · Primavera 2027",channel:"Nu Skin North America"}
+ spring:{id:"WXxDOVNx0qc",title:"Punta Cana · Primavera 2027",channel:"Nu Skin North America"},
+ far:{id:"i7HTyT1rw2Q",title:"We Go Far · Shanghái 2026",channel:"Nu Skin Europe and Africa Opportunity"}
 };
 let dreamSection="overview",travelPlaying="";
 const colors=["#f4d0c7","#dce9f4","#f7edbf","#dbe9df","#e6def5","#eedcc1"];
@@ -666,11 +667,12 @@ function travelMedia(){
   round("travelplay:spring","play","Reproducir "+esc(video.title),true)+'</article></section>';
 }
 function travelWatch(id){
- if(id!=="spring")return;
- const video=tripVideos.spring,title=video.title;
+ if(!Object.hasOwn(tripVideos,id))return;
+ const video=tripVideos[id],title=video.title;
+ const poster=id==="far"?"https://i.ytimg.com/vi/"+video.id+"/mqdefault.jpg":dreamFeatureAssets+"spring.webp";
  window.NuTripPlayer?.destroy();
  travelPlaying=id;dreamSection="tripwatch";
- const stage=window.NuTripPlayer?'<div class="nu-trip-player" data-trip-player style="--trip-poster:url('+dreamFeatureAssets+'spring.webp)"></div>':
+ const stage=window.NuTripPlayer?'<div class="nu-trip-player" data-trip-player style="--trip-poster:url('+poster+')"></div>':
   '<iframe class="nu-trip-native" src="https://www.youtube-nocookie.com/embed/'+video.id+'?autoplay=1&amp;playsinline=1" title="'+esc(title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
  $("nuDreams").innerHTML='<section class="nu-trip-lesson" aria-label="Reproductor de '+esc(title)+'">'+
   '<header class="nu-trip-lesson-top">'+round("travelback","back","Volver al Viaje de Éxito",true)+'<span>VIDEO DEL VIAJE</span><i aria-hidden="true"></i></header>'+
@@ -682,7 +684,7 @@ function travelWatch(id){
  window.scrollTo?.({top:0,behavior:"auto"});
 }
 function travelBack(){
- const id=travelPlaying;travel();
+ const id=travelPlaying;if(id==="far")travelEurope();else travelLatam();
  const button=$("nuDreams")?.querySelector?.('[data-v15="travelplay:'+id+'"]');
  button?.focus?.({preventScroll:true});button?.scrollIntoView?.({block:"nearest"});
 }
@@ -715,7 +717,7 @@ function renderFlight(previous=null,message="",saved=true,scrollTop=0){
  window.NuTripPlayer?.destroy();
  dreamSection="travel";
  const root=$("nuDreams");
- root.innerHTML=top("Nu Skin","travel")+'<h1>Cada vez más cerca.</h1>'+pointsCard(previous)+travelQualification();
+ root.innerHTML=top("Viaje de Éxito LATAM","travel:latam")+'<h1>Cada vez más cerca.</h1>'+pointsCard(previous)+travelQualification();
  window.scrollTo?.({top:scrollTop,behavior:"auto"});
  const msg=$("v15PointsMessage"),storage=$("v15PointsStorage");
  if(msg&&message)msg.textContent=message;
@@ -764,9 +766,42 @@ function travelQualification(){
  '<div class="v15-qual-official"><p>La meta de puntos, los requisitos de título y las condiciones para asistir deben consultarse en el programa oficial de cada cuenta. Calificar no está garantizado.</p><div class="nu-feature-labelled"><a href="https://www.nuskin.com/es_AR/office/Office-Library/business_materials.html" target="_blank" rel="noopener noreferrer" aria-label="Consultar Nu Skin" title="Consultar Nu Skin">'+icon("arrow")+'</a><span>Consultar Nu Skin</span></div><small>Oficina virtual → Recursos → Programas → Viajes de Éxito. Resumen revisado el 18/12/2026; no sustituye el reglamento.</small></div></section>';
 }
 
+
 function travel(){
+ window.NuTripPlayer?.destroy();travelPlaying="";dreamSection="trips";
+ const entry=(id,title,subtitle)=>'<article class="v15-qual-entry nu-trip-region"><span class="v15-qual-entry-copy"><strong>'+title+'</strong><small>'+subtitle+'</small></span>'+round("travel:"+id,"arrow","Abrir "+title,true)+'</article>';
+ $("nuDreams").innerHTML=top("Mapa de sueños","dreams")+'<h1>Viaje de Éxito.</h1>'+
+  entry("latam","Viaje de Éxito LATAM","Punta Cana · Primavera 2027")+
+  entry("europe","Viaje de Éxito Europa","Europa y África · We Go Far");
+}
+function travelEurope(){
+ window.NuTripPlayer?.destroy();travelPlaying="";dreamSection="europe";
+ const video=tripVideos.far;
+ $("nuDreams").innerHTML=top("Viaje de Éxito","travel")+'<h1>Viaje de Éxito Europa.</h1>'+
+  '<section class="nu-trip-clips" aria-label="Video del viaje"><h2>Video del viaje.</h2>'+
+  '<article class="nu-trip-clip"><div class="nu-trip-clip-thumb"><img src="https://i.ytimg.com/vi/'+video.id+'/mqdefault.jpg" alt=""></div>'+
+  '<div class="nu-trip-clip-copy"><strong>'+esc(video.title)+'</strong><small>Video oficial · '+esc(video.channel)+'</small></div>'+
+  round("travelplay:far","play","Reproducir "+video.title,true)+'</article></section>'+
+  '<article class="v15-qual-entry"><span class="v15-qual-entry-copy"><strong>Cómo calificar.</strong><small>Requisitos Europa y África · 2026</small></span>'+round("travel:europequal","arrow","Abrir requisitos de Europa",true)+'</article>'+
+  '<article class="v15-write" style="--card:'+colors[2]+'"><h2>Visualizalo.</h2>'+field("europeTravelGoal","¿Qué significa para vos ganar este viaje?")+'</article>'+
+  '<article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("europeTravelAction","¿Qué podés hacer hoy?")+'</article>';
+}
+function travelEuropeQualification(){
+ window.NuTripPlayer?.destroy();dreamSection="europequal";
+ $("nuDreams").innerHTML=top("Viaje de Éxito Europa","travel:europe")+'<h1>Cómo calificar.</h1>'+
+ '<section class="v15-qualification" aria-label="Requisitos We Go Far Europa y África">'+
+ '<article class="v15-qual-intro"><span class="v15-qual-eyebrow">Europa y África · 2026</span><h3>We Go Far · Shanghái.</h3><p>Período publicado del 1 de julio de 2025 al 31 de julio de 2026. La calificación de esta edición ya cerró.</p></article>'+
+ '<details class="v15-qual-part" style="--qual-color:#e3e9df"><summary><span>Título base y objetivo</span><span class="v15-qual-chevron" aria-hidden="true">'+icon("arrow")+'</span></summary><div class="v15-qual-rows"><p>El título base depende del historial de viajes y títulos de la cuenta. Para la vía Rubí a Diamante Azul se requiere cobrar un título superior al base, como mínimo Rubí.</p></div></details>'+
+ '<details class="v15-qual-part" style="--qual-color:#dce6e8"><summary><span>Meses y volumen</span><span class="v15-qual-chevron" aria-hidden="true">'+icon("arrow")+'</span></summary><div class="v15-qual-rows"><p>Seis meses con el título objetivo, incluidos junio de 2026. En esos meses se requieren 3.000 GSV, incluidos 250 DCSV o volumen L1 según el plan aplicable, y los equipos de liderazgo exigidos para el título.</p></div></details>'+
+ '<details class="v15-qual-part" style="--qual-color:#f0e1ce"><summary><span>Vía Team Elite</span><span class="v15-qual-chevron" aria-hidden="true">'+icon("arrow")+'</span></summary><div class="v15-qual-rows"><p>La vía Team Elite tiene condiciones propias. Incluye seis equipos de liderazgo calificados, volumen mensual y una condición adicional de crecimiento o afiliados calificados. Consultá los términos para el detalle.</p></div></details>'+
+ '<div class="v15-qual-official"><p>Aplican requisitos de residencia, registro y elegibilidad del mercado. La aprobación depende de Nu Skin.</p>'+
+ '<a href="https://www.nuskin.com/content/dam/eu-library/office/inspire/incentive-trips/we-go-far-success-trip-2026-t-en.pdf" target="_blank" rel="noopener noreferrer">Términos oficiales 2026</a>'+
+ '<p><a href="https://www.nuskin.com/content/dam/eu-library/office/inspire/incentive-trips/we-go-far-success-trip-2026-ppt-en.pdf" target="_blank" rel="noopener noreferrer">Presentación oficial de calificación</a></p></div></section>';
+}
+
+function travelLatam(){
  window.NuTripPlayer?.destroy();travelPlaying="";dreamSection="travel";
- $("nuDreams").innerHTML=top("Mapa de sueños","dreams")+'<h1>Mi Viaje de Éxito.</h1>'+travelMedia()+qualificationEntry()+'<article class="v15-write" style="--card:'+colors[2]+'"><h2>Visualizalo.</h2>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article><article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>';
+ $("nuDreams").innerHTML=top("Viaje de Éxito","travel")+'<h1>Mi Viaje de Éxito.</h1>'+travelMedia()+qualificationEntry()+'<article class="v15-write" style="--card:'+colors[2]+'"><h2>Visualizalo.</h2>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article><article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>';
 }
 const nuCommunityInstagramUrl = "https://www.instagram.com/nu.comunidad/";
 function communityInstagramCard(){
@@ -790,7 +825,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-v15]
  if(key!==journeyDemoKey())return;
  try{localStorage.removeItem(key)}catch{toast("No se pudo salir de la prueba.");return}
  completed=loadProgress();data.published=loadPublished();guidedTask=null;home();profile();syncJourneyProgress();toast("Volviste a tu avance guardado.");
- }else if(a==="dreams"){dreamSection="overview";travelPlaying="";go("suenos");dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamboard"){dreamSection="board";dreamChoosing=false;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travel"){travelPlaying="";travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travelplay"){travelWatch(v)}else if(a==="travelback"){travelBack()}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="dreamtemplates"){dreamChoosing=true;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamtemplatesclose"){dreamChoosing=false;dreams()}else if(a==="dreamtemplate"){selectDreamTemplate(v)}else if(a==="dreamslot"){
+ }else if(a==="dreams"){dreamSection="overview";travelPlaying="";go("suenos");dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamboard"){dreamSection="board";dreamChoosing=false;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travel"){travelPlaying="";if(v==="latam")travelLatam();else if(v==="europe")travelEurope();else if(v==="europequal")travelEuropeQualification();else travel();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="travelplay"){travelWatch(v)}else if(a==="travelback"){travelBack()}else if(a==="qualification"){qualification()}else if(a==="pointspanel"){openPointsPanel()}else if(a==="pointsclose"){$("v15PointsDialog")?.close()}else if(a==="pointspreset"){const t=$("v15NewPoints");if(t){t.value=v;t.removeAttribute("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+v)))}}else if(["pointsundo","pointsreset"].includes(a)){pointsAction(a)}else if(a==="legacy"){openGuideView()}else if(a==="iris"){go("bot")}else if(a==="favorites"){go("favoritos")}else if(a==="photo"){photo(v)}else if(a==="dreamtemplates"){dreamChoosing=true;dreams();window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="dreamtemplatesclose"){dreamChoosing=false;dreams()}else if(a==="dreamtemplate"){selectDreamTemplate(v)}else if(a==="dreamslot"){
  if(!dreamReady)return;
  if(/^p[0-5]$/.test(v))chooseDreamPhotos(null,v);
 }else if(a==="dreamedit"){openDreamEditor(Number(v))}else if(a==="dreamphotos"){chooseDreamPhotos()}else if(a==="dreamwall"){
