@@ -347,3 +347,23 @@ dialog.nu-dream-editor .nu-dream-wall-head button:focus-visible {
 
 #app #nuDreams .nu-trip-region { margin-bottom: 14px; }
 #app #nuDreams .nu-trip-region .v15-qual-entry-copy { min-width: 0; }
+
+#app #nuDreams button.nu-trip-europe-cover {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 9;
+  overflow: hidden; padding: 0 !important; margin: 0 !important;
+  border: 0 !important; border-radius: 18px !important;
+  background: #344e6d; cursor: pointer; box-shadow: 0 4px 14px #364e7326;
+}
+#app #nuDreams .nu-trip-europe-cover img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+}
+#app #nuDreams .nu-trip-cover-play {
+  position: absolute; inset: 0; margin: auto; display: grid; place-items: center;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: #f7f9fce8; color: #26394d;
+}
+#app #nuDreams .nu-trip-cover-play svg { width: 23px; height: 23px; }
+#app #nuDreams .nu-trip-europe-cover:focus-visible { outline: 3px solid #e6a94b; outline-offset: 3px; }
+#app #nuDreams .nu-trip-cover-caption { display: grid; gap: 3px; padding: 2px 2px 0; }
+#app #nuDreams .nu-trip-cover-caption strong { color: #26394d; font-size: 16px; }
+#app #nuDreams .nu-trip-cover-caption small { color: #526887; font-size: 12px; }
