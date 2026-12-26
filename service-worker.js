@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v288-adaptive-vision";
+const CACHE="nuapp-v289-profile-crop";
 
 
 const CORE=[
@@ -188,8 +188,9 @@ const CORE=[
   "./routine-progress-sync-v1.js?v=1-durable-progress-sync",
   "./backend-client.js?v=profile-local-photo-v1",
   "./push-client.js?v=62-content-calendar",
-  "./onboarding.js?v=logo-v1",
+  "./onboarding.js?v=profile-crop-v1",
   "./onboarding.css?v=editorial-photo-v7",
+  "./profile-photo-crop-v1.css?v=1",
   "./guide.css?v=119a-completion-lock",
   "./native-visual-v117.css?v=117-native-visual-polish",
   "./guide-content.js?v=61c-guide-prototype",

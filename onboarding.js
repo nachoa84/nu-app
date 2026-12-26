@@ -424,6 +424,60 @@
   function photoUrl(value) {
     return typeof value==="string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value) && value.length<250000 ? value : "";
   }
+  // Crop locally so the preview and the saved profile show the same frame.
+  function adjustProfilePhoto(image, parent) {
+    return new Promise(resolve => {
+      const editor=document.createElement("div");
+      editor.className="nu-photo-editor";
+      editor.setAttribute("role","dialog");
+      editor.setAttribute("aria-modal","true");
+      editor.setAttribute("aria-label","Ajustar foto de perfil");
+      editor.innerHTML='<div class="nu-photo-editor-panel"><header><button class="nu-photo-back" type="button" aria-label="Volver">&#8592;</button><h2>Ajustar foto</h2><span></span></header><div class="nu-photo-stage" tabindex="0" aria-label="Mové la foto con el dedo o las flechas del teclado"><img alt="" draggable="false"><div class="nu-photo-mask"></div></div><p>Mové la foto para encuadrarla</p><div class="nu-photo-zoom"><button type="button" data-zoom="-1" aria-label="Alejar">−</button><input type="range" min="1" max="3" step="0.01" value="1" aria-label="Acercar o alejar la foto"><button type="button" data-zoom="1" aria-label="Acercar">+</button></div><button class="nu-photo-save" type="button">Guardar foto</button><button class="nu-photo-cancel" type="button">Cancelar</button></div>';
+      parent.appendChild(editor);
+      const stage=editor.querySelector(".nu-photo-stage"),preview=stage.querySelector("img"),slider=editor.querySelector("input"),save=editor.querySelector(".nu-photo-save");
+      preview.src=image.src;
+      let x=0,y=0,zoom=1,active=null,done=false;
+      const dimensions=()=>{
+        const size=stage.clientWidth, circle=size*.76;
+        const scale=circle/Math.min(image.naturalWidth,image.naturalHeight)*zoom;
+        return {size,circle,scale,w:image.naturalWidth*scale,h:image.naturalHeight*scale};
+      };
+      function paint(){
+        const d=dimensions();
+        x=Math.max(-(d.w-d.circle)/2,Math.min((d.w-d.circle)/2,x));
+        y=Math.max(-(d.h-d.circle)/2,Math.min((d.h-d.circle)/2,y));
+        preview.style.width=d.w+"px";preview.style.height=d.h+"px";
+        preview.style.left=(d.size/2+x-d.w/2)+"px";preview.style.top=(d.size/2+y-d.h/2)+"px";
+        slider.value=String(zoom);
+      }
+      function close(value){if(done)return;done=true;window.removeEventListener("resize",paint);editor.remove();resolve(value)}
+      // A drag from the left edge belongs to the cropper, not app navigation.
+      stage.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});
+      stage.addEventListener("pointerdown",e=>{if(active!==null)return;active=e.pointerId;stage.setPointerCapture(e.pointerId);stage.dataset.dragging="true";stage.dataset.x=e.clientX;stage.dataset.y=e.clientY});
+      stage.addEventListener("pointermove",e=>{if(active!==e.pointerId)return;x+=e.clientX-Number(stage.dataset.x);y+=e.clientY-Number(stage.dataset.y);stage.dataset.x=e.clientX;stage.dataset.y=e.clientY;paint()});
+      function stop(e){if(active!==e.pointerId)return;active=null;delete stage.dataset.dragging}
+      stage.addEventListener("pointerup",stop);stage.addEventListener("pointercancel",stop);stage.addEventListener("lostpointercapture",stop);
+      stage.addEventListener("keydown",e=>{const move={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(!move)return;e.preventDefault();x+=move[0];y+=move[1];paint()});
+      slider.addEventListener("input",()=>{zoom=Number(slider.value);paint()});
+      editor.querySelectorAll("[data-zoom]").forEach(button=>button.addEventListener("click",()=>{zoom=Math.max(1,Math.min(3,zoom+Number(button.dataset.zoom)*.1));paint()}));
+      editor.querySelector(".nu-photo-back").onclick=()=>close(null);
+      editor.querySelector(".nu-photo-cancel").onclick=()=>close(null);
+      editor.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close(null)}});
+      save.onclick=()=>{
+        try{
+          const d=dimensions(),side=d.circle/d.scale;
+          const sx=(image.naturalWidth-side)/2-x/d.scale,sy=(image.naturalHeight-side)/2-y/d.scale;
+          const canvas=document.createElement("canvas");canvas.width=320;canvas.height=320;
+          const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,320,320);
+          ctx.drawImage(image,sx,sy,side,side,0,0,320,320);
+          const result=canvas.toDataURL("image/jpeg",.78);
+          if(!photoUrl(result))throw Error("Invalid photo");
+          close(result);
+        }catch{save.textContent="No se pudo guardar. Intentá de nuevo"}
+      };
+      window.addEventListener("resize",paint);paint();
+    });
+  }
   function clearEntryQuery() {
     const q=new URLSearchParams(window.location.search);
     q.delete("onboarding");q.delete("newuser");
@@ -525,6 +579,7 @@
       if($("nuEntryRemovePhoto"))$("nuEntryRemovePhoto").onclick=()=>{if(!state.busy&&!changing){state.photo="";render()}};
       if($("nuEntryFile"))$("nuEntryFile").onchange=async e=>{
         const file=e.target.files?.[0];if(!file)return;
+        e.target.value=""; // Allow choosing the same file again after cancelling.
         const err=$("nuEntryError"),finish=$("nuEntryFinish");
         if(!file.type.startsWith("image/")||file.size>20*1024*1024){err.textContent="Elegí una imagen de hasta 20 MB.";return}
         state.busy=true;finish.disabled=true;err.textContent="Preparando foto…";
@@ -532,13 +587,13 @@
         try{
           url=URL.createObjectURL(file);
           const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url});
-          const side=Math.min(image.naturalWidth,image.naturalHeight);
-          if(!side)throw Error("Invalid image");
-          const canvas=document.createElement("canvas");canvas.width=320;canvas.height=320;
-          const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,320,320);
-          ctx.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,320,320);
-          const result=photoUrl(canvas.toDataURL("image/jpeg",.78));if(!result)throw Error("Invalid photo");
-          if(!overlay.isConnected||state.step!==3)return;state.photo=result;state.busy=false;render();
+          if(!image.naturalWidth||!image.naturalHeight)throw Error("Invalid image");
+          if(!overlay.isConnected||state.step!==3)return;
+          const result=await adjustProfilePhoto(image,overlay);
+          if(!overlay.isConnected||state.step!==3)return;
+          state.busy=false;
+          if(result){state.photo=photoUrl(result);if(!state.photo)throw Error("Invalid photo");render()}
+          else{finish.disabled=false;err.textContent=""}
         }catch{if(overlay.isConnected&&state.step===3){err.textContent="No pudimos leer esa imagen. Probá con otra foto.";finish.disabled=false}}
         finally{state.busy=false;if(url)URL.revokeObjectURL(url)}
       };

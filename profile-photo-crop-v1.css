@@ -1,0 +1,16 @@
+#onboardingOverlay .nu-photo-editor{position:fixed;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;background:#f8f5f1;color:#102044;font-family:Outfit,system-ui,sans-serif}
+#onboardingOverlay .nu-photo-editor-panel{box-sizing:border-box;min-height:100%;max-width:480px;margin:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 24px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch}
+#onboardingOverlay .nu-photo-editor header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-bottom:24px}
+#onboardingOverlay .nu-photo-editor h2{margin:0;text-align:center;font-size:25px;font-weight:600;letter-spacing:-.035em;color:#102044}
+#onboardingOverlay .nu-photo-back{border:0;background:transparent;color:#102044;font-size:29px;cursor:pointer}
+#onboardingOverlay .nu-photo-stage{position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:19px;background:#e7e2da;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#onboardingOverlay .nu-photo-stage[data-dragging]{cursor:grabbing}
+#onboardingOverlay .nu-photo-stage img{position:absolute;max-width:none!important;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#onboardingOverlay .nu-photo-mask{box-sizing:border-box;position:absolute;left:12%;top:12%;width:76%;height:76%;border:2px solid white;border-radius:50%;box-shadow:0 0 0 100vmax rgba(10,16,29,.55);pointer-events:none}
+#onboardingOverlay .nu-photo-editor p{margin:22px 0;color:#102044;font-size:15px;text-align:center}
+#onboardingOverlay .nu-photo-zoom{display:flex;align-items:center;gap:16px;margin:0 0 28px}
+#onboardingOverlay .nu-photo-zoom button{width:42px;height:42px;border:0;border-radius:50%;background:#eee7df;color:#102044;font-size:25px;line-height:1;cursor:pointer;flex:none}
+#onboardingOverlay .nu-photo-zoom input{width:100%;min-width:0;accent-color:#df9824;cursor:pointer}
+#onboardingOverlay .nu-photo-save{min-height:56px;border:0;border-radius:32px;background:#102044;color:white;font-size:16px;font-weight:600;cursor:pointer}
+#onboardingOverlay .nu-photo-cancel{min-height:46px;border:0;background:transparent;color:#102044;font-size:15px;cursor:pointer}
+@media(max-height:700px){#onboardingOverlay .nu-photo-editor-panel{max-width:360px}#onboardingOverlay .nu-photo-editor header{margin-bottom:14px}#onboardingOverlay .nu-photo-editor p{margin:12px 0}#onboardingOverlay .nu-photo-zoom{margin-bottom:15px}}
