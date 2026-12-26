@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v291-reference-lettering";
+const CACHE="nuapp-v292-mindset-audio";
 
 
 const CORE=[
@@ -92,7 +92,7 @@ const CORE=[
   "./assets/profile-products/photos-v5/us-9.webp",
 
   "./content-calendar-client-v1.js?v=1",
-  "./mindset-daily-v1.js?v=8",
+  "./mindset-daily-v1.js?v=9",
   "./mindset-daily-v1.css?v=9",
   "./product-content-v1.js?v=14-product-sections",
   "./product-guides-data-v1.js?v=2-collagen-resources",
