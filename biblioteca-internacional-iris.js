@@ -590,11 +590,13 @@
     if(document.body.dataset.activeView!=="europa")return;
     showGroups();
   };
-  window.openLumiBoostStrategy=async()=>{
-    activateMainView("europa");
-    try{await window.NuRoutineReplayV1?.refresh();}catch(error){console.warn(error);}
-    if(document.body.dataset.activeView!=="europa")return;
+  window.openLumiBoostStrategy=()=>{
+    // The current collection opens its own view. Only the legacy renderer
+    // needs the Europa container, and it replaces its contents immediately.
+    if(!window.NuProductContent)activateMainView("europa");
     showDays("lumispa-boost/ar");
+    // Refresh in the background so a slow request never shows another screen.
+    window.NuRoutineReplayV1?.refresh().catch(error=>console.warn(error));
   };
   // Enlaces de conversaciones anteriores siguen llegando al nuevo destino.
   window.openInternationalLibrary=window.openEuropeStrategy;
