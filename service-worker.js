@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v295-lumiboost-direct";
+const CACHE="nuapp-v296-international-share-only";
 
 
 const CORE=[
@@ -105,7 +105,7 @@ const CORE=[
   "./assets/notifications/call-v1.png",
   "./estrategia-europa.css?v=routine-replay-1",
   "./biblioteca-internacional-data.js?v=lumi-boost-1",
-  "./biblioteca-internacional-iris.js?v=lumiboost-direct-1",
+  "./biblioteca-internacional-iris.js?v=international-share-only-1",
   "./product-routine-config.js?v=5",
   "./supplements-content.js?v=7",
   "./supplements-view.js?v=content-calendar-1",

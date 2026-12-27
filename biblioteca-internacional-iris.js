@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   // Estrategia Europa: la biblioteca existente ahora vive en Inicio.
-  // Conserva catálogo, orden, visor, descargas y preparación de archivos para compartir.
+  // Conserva catálogo, orden, visor y preparación de archivos para compartir.
   const groups=[
     {market:"es",name:"España",items:[["collagen/es","Colágeno · España"],["lumispa-collagen/es","LumiSpa + Colágeno · España"]]},
     {market:"pt",name:"Portugal",items:[["collagen/pt","Colagénio · Portugal"]]},
@@ -60,14 +60,13 @@
     "No se pudo cargar el video. Probá nuevamente.":"Não foi possível carregar o vídeo. Tenta novamente.",
     "No se pudo iniciar el video. Probá nuevamente.":"Não foi possível iniciar o vídeo. Tenta novamente.",
     "Reproducir video":"Reproduzir vídeo","← Anterior":"← Anterior","Siguiente →":"Seguinte →",
-    "Compartir":"Partilhar","Descargar":"Descarregar","Compartir ahora":"Partilhar agora",
+    "Compartir":"Partilhar","Compartir ahora":"Partilhar agora",
     "Preparando…":"A preparar…","Preparando ":"A preparar ","Compartir no disponible":"Partilha indisponível",
-    "Este navegador no permite compartir el archivo. Podés usar Descargar.":"Este navegador não permite partilhar o ficheiro. Podes usar Descarregar.",
+    "Este navegador no permite compartir el archivo.":"Este navegador não permite partilhar o ficheiro.",
     "Reintentar compartir":"Tentar partilhar novamente",
-    "Este navegador no admite compartir este formato. Podés usar Descargar para guardar el archivo.":"Este navegador não permite partilhar este formato. Podes usar Descarregar para guardar o ficheiro.",
+    "Este navegador no admite compartir este formato.":"Este navegador não permite partilhar este formato.",
     "No se pudo abrir el menú de compartir (":"Não foi possível abrir o menu de partilha (",
-    "). El archivo no se descargó.":"). O ficheiro não foi descarregado.",
-    "No se pudo descargar este material.":"Não foi possível descarregar este material."
+    "). Intentá nuevamente.":"). Tenta novamente."
   };
   function portuguese(text){
     return portugueseLabels[text] ?? text.replace(/^Elegí uno de los (\d+) días$/,"Escolhe um dos $1 dias")
@@ -281,8 +280,7 @@
         poster:hasStaticPoster(file)?file.poster:undefined,
         favorite:false,
         international:true,
-        prepareShare:control=>prepareInternationalShareFile(file,id,day,position,control),
-        download:()=>download(file,id,day,position)
+        prepareShare:control=>prepareInternationalShareFile(file,id,day,position,control)
       };
     }).filter(Boolean);
     if(!items.length)return;
@@ -395,7 +393,7 @@
       }
       if(pilotVideoObjectUrl)URL.revokeObjectURL(pilotVideoObjectUrl);
     };
-    actions.append(share,button(ui(id,"Descargar","Scarica"),()=>download(file,id,day,index),"nu-il-action"));
+    actions.append(share);
     list.append(actions);
   }
   async function readShareFile(item,id,day,index,onProgress,requestController){
@@ -483,7 +481,7 @@
         if(typeof navigator.share!=="function"||!navigator.canShare?.({files:[ready]})){
           control.disabled=false;
           setShareLabel(ui(id,"Compartir no disponible","Condivisione non disponibile"));
-          control.onclick=()=>window.NuDialogs.alert(ui(id,"Este navegador no permite compartir el archivo. Podés usar Descargar.","Questo browser non permette di condividere il file. Puoi usare Scarica."));
+          control.onclick=()=>window.NuDialogs.alert(ui(id,"Este navegador no permite compartir el archivo.","Questo browser non permette di condividere il file."));
           return;
         }
         onPrepared(ready);
@@ -525,30 +523,16 @@
   }
   function sharePreparedFile(file,id){
     if(typeof navigator.share!=="function"||!navigator.canShare?.({files:[file]})){
-      window.NuDialogs.alert(ui(id,"Este navegador no admite compartir este formato. Podés usar Descargar para guardar el archivo.","Questo browser non supporta la condivisione di questo formato. Puoi usare Scarica per salvare il file."));
+      window.NuDialogs.alert(ui(id,"Este navegador no admite compartir este formato.","Questo browser non supporta la condivisione di questo formato."));
       return;
     }
     const showError=error=>{
       if(error?.name==="AbortError")return;
       console.warn("No se pudo compartir el material internacional",error);
-      window.NuDialogs.alert(ui(id,"No se pudo abrir el menú de compartir (","Impossibile aprire il menu di condivisione (")+(error?.name||"error")+ui(id,"). El archivo no se descargó.","). Il file non è stato scaricato."));
+      window.NuDialogs.alert(ui(id,"No se pudo abrir el menú de compartir (","Impossibile aprire il menu di condivisione (")+(error?.name||"error")+ui(id,"). Intentá nuevamente.","). Riprova."));
     };
     try{Promise.resolve(navigator.share({files:[file]})).catch(showError);}
     catch(error){showError(error);}
-  }
-  async function download(file,id,day,index){
-    try{
-      const response=await fetch(file.src);
-      if(!response.ok)throw Error("Archivo no disponible");
-      const blob=await response.blob();
-      const originalType=blob.type.toLowerCase();
-      const ext=file.type==="video"?(originalType.includes("quicktime")?"mov":"mp4"):
-        originalType.includes("png")?"png":"jpg";
-      const url=URL.createObjectURL(blob),link=create("a");
-      link.href=url;link.download="nu-"+id.replace("/","-")+"-dia-"+day+"-"+(index+1)+"."+ext;
-      document.body.append(link);link.click();link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),60000);
-    }catch{window.NuDialogs.alert(ui(id,"No se pudo descargar este material.","Impossibile scaricare questo materiale."));}
   }
   let comboStatusRequest=null;
   function refreshComboAvailability(){
