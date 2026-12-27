@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v296-international-share-only";
+const CACHE="nuapp-v297-note-autosave";
 
 
 const CORE=[
@@ -158,7 +158,7 @@ const CORE=[
   "./nu-products-markets-v1.js?v=2-us-price-guide",
   "./nu-products-v1.js?v=13-us-price-guide",
   "./nu-products-v1.css?v=8",
-  "./nu-editorial-v15.js?v=69-adaptive-vision",
+  "./nu-editorial-v15.js?v=70-note-autosave",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",

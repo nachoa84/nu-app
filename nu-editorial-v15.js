@@ -1,4 +1,4 @@
-/* V15 integrated preview. Private draft data stays in memory pending account-scoped persistence. */
+/* V15 integrated view. Personal text notes are stored locally under the current user's ID. */
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
@@ -199,7 +199,7 @@ const journeyDemoKey=()=>{const k=progressKey();return k?k+":demo-v1":null};
 function isJourneyDemo(){try{const k=journeyDemoKey();return isJourneyDemoHost()&&!!k&&localStorage.getItem(k)!==null}catch{return false}}
 function loadProgress(){try{const key=isJourneyDemo()?journeyDemoKey():progressKey();const n=key?Number(localStorage.getItem(key)):0;return Number.isInteger(n)?Math.min(total,Math.max(0,n)):0}catch{return 0}}
 function saveProgress(){try{const key=isJourneyDemo()?journeyDemoKey():progressKey();if(key)localStorage.setItem(key,String(completed));}catch{}syncJourneyProgress(true);}
-// Sincroniza únicamente el contador. Los textos personales quedan en el dispositivo.
+// Sincroniza únicamente el contador. Los textos personales quedan guardados en el dispositivo.
 let journeySyncRunning=false,journeySyncPending=false;
 function syncJourneyProgress(started=false){
  if(isJourneyDemo())return;
@@ -239,20 +239,34 @@ function syncJourneyProgress(started=false){
   }
  })().finally(()=>{journeySyncRunning=false});
 }
-// Only the three personal goal notes are persisted; other session drafts are unchanged.
+// Keep the original goal key so existing goals (including empty edits) survive upgrades.
 const goalKeys=["goal0","goal1","goal2"];
+const noteKeys=new Set([...goalKeys,"story","invite","inviteSecond","presentationSecond","follow","followSecond","sales","team","strategy","sponsorMessage","travelGoal","travelAction",...Array.from({length:7},(_,i)=>"sale"+i)]);
 const goalsKey=()=>{const key=progressKey();return key?key+":goals-v1":null};
-function loadGoals(){
- try{const k=goalsKey(),raw=k?JSON.parse(localStorage.getItem(k)||"{}"):{};return Object.fromEntries(goalKeys.map(id=>[id,typeof raw?.[id]==="string"?raw[id]:""]))}
- catch{return {}}
-}
-function saveGoals(){
+const notesKey=()=>{const key=progressKey();return key?key+":notes-v1":null};
+function readNoteMap(key,allowed){
+ if(!key)return {};
  try{
-  const k=goalsKey();if(!k)return false;
-  localStorage.setItem(k,JSON.stringify(Object.fromEntries(goalKeys.map(id=>[id,data.fields[id]||""]))));
+  const raw=JSON.parse(localStorage.getItem(key)||"{}");
+  return Object.fromEntries(allowed.filter(id=>typeof raw?.[id]==="string").map(id=>[id,raw[id]]));
+ }catch{return {}}
+}
+function loadNotes(){
+ return {...readNoteMap(notesKey(),[...noteKeys].filter(id=>!goalKeys.includes(id))),...readNoteMap(goalsKey(),goalKeys)};
+}
+function saveNote(id,value){
+ if(!noteKeys.has(id)||typeof value!=="string")return false;
+ const isGoal=goalKeys.includes(id),key=isGoal?goalsKey():notesKey();
+ if(!key)return false;
+ try{
+  // Update only the edited field; don't overwrite other notes from a stale tab.
+  const current=readNoteMap(key,isGoal?goalKeys:[...noteKeys].filter(k=>!goalKeys.includes(k)));
+  current[id]=value;
+  localStorage.setItem(key,JSON.stringify(current));
   return true;
  }catch{return false}
 }
+let noteSaveWarned=false;
 function fitGoalNote(t){
  if(!t||!t.style||!Number.isFinite(t.scrollHeight))return;
  // scrollHeight handles wrapping, pasted text and line breaks even without field-sizing support.
@@ -335,7 +349,7 @@ function updateSponsorMessage(){
 async function copyMessage(id,b){
  const t=$(id),status=b.closest?.(".v15-share-controls")?.querySelector(".v15-copy-status");if(!t)return;try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(t.value);if(status)status.textContent="Texto copiado."}catch{t.focus();t.select();if(status)status.textContent="Texto seleccionado. Usá Copiar en tu dispositivo."}
 }
-function checkOwner(){const k=account();if(owner!==k){window.NuTripPlayer?.destroy();flushDreams();const wall=$("nuDreamWallpaper");if(wall?.open)wall.close();const editor=$("nuDreamEditor");if(editor?.open)editor.close();const savedWall=$("nuDreamSavedPreview");if(savedWall?.open)savedWall.close();window.NuDreamBoard?.clearGallery();const dlg=$("v15PointsDialog");if(dlg?.open)dlg.close();data=fresh();dreamSection="overview";travelPlaying="";owner=k;step=0;day=0;pendingContentDay=-1;guidedTask=null;completed=loadProgress();data.travel.points=loadTravelPoints();data.published=loadPublished();Object.assign(data.fields,loadGoals());loadDreams();refreshDreamMap();}}
+function checkOwner(){const k=account();if(owner!==k){const previousOwner=owner;noteSaveWarned=false;window.NuTripPlayer?.destroy();flushDreams();const wall=$("nuDreamWallpaper");if(wall?.open)wall.close();const editor=$("nuDreamEditor");if(editor?.open)editor.close();const savedWall=$("nuDreamSavedPreview");if(savedWall?.open)savedWall.close();window.NuDreamBoard?.clearGallery();const dlg=$("v15PointsDialog");if(dlg?.open)dlg.close();data=fresh();dreamSection="overview";travelPlaying="";owner=k;step=0;day=0;pendingContentDay=-1;guidedTask=null;completed=loadProgress();data.travel.points=loadTravelPoints();data.published=loadPublished();Object.assign(data.fields,loadNotes());loadDreams();refreshDreamMap();if(previousOwner!==null){if($("nuJourney")?.querySelector("[data-v15-field]"))journey();if($("nuDreams")?.querySelector("[data-v15-field]"))dreams();}}}
 const field=(key,placeholder)=>'<textarea data-v15-field="'+key+'" aria-label="'+esc(placeholder)+'" placeholder="'+esc(placeholder)+'">'+esc(data.fields[key])+'</textarea>';
 const go=v=>activateMainView(v);
 const tileArt={
@@ -800,9 +814,9 @@ function communityInstagramCard(){
   return '<a class="v15-action v15-instagram" style="--card:'+colors[1]+'" href="'+nuCommunityInstagramUrl+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir Instagram de Nu Comunidad">'+icon("instagram")+'<strong>Instagram</strong><small>Nu Comunidad</small></a>';
 }
 function tripImageCredits(){return "<details class=\"nu-trip-image-credits\"><summary>Créditos de imagen</summary><p>Foto de referencia de Punta Cana · <a href=\"https://commons.wikimedia.org/wiki/File:Punta_Cana.jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Ben Kucinski</a> · <a href=\"https://creativecommons.org/licenses/by/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 2.0</a> · recorte visual</p><p>Fotos de Mis sueños · París, <a href=\"https://commons.wikimedia.org/wiki/File:Eiffel_Tower_viewed_from_Jardins_du_Trocad%C3%A9ro_flower_beds,_Paris.jpg\" target=\"_blank\" rel=\"noopener noreferrer\">ItsNyoty</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0</a>. Vuelo al atardecer, <a href=\"https://commons.wikimedia.org/wiki/File:SUNSETgigKLM-PHBHE020916hbs-0213.jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Helio Bastos Salmon</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC0</a>. Santorini, <a href=\"https://commons.wikimedia.org/wiki/File:White_houses_of_Oia_on_Santorini_(52181448879).jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Radek Kucharski</a> · <a href=\"https://creativecommons.org/licenses/by/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 2.0</a>. Imágenes redimensionadas y recortadas visualmente.</p></details>";}
-function profile(){checkOwner();$("nuProfile").innerHTML='<div class="v15-profile-head"><button class="v15-avatar" data-v15="editprofile" aria-label="Editar perfil">'+avatar()+'</button><span class="v15-profile-name">'+esc(profileName())+'</span></div><h1>Mi perfil.</h1><p class="v15-profile-country">'+esc(getRoutineProfile()?.country||"")+'</p><button type="button" class="v15-edit-profile" data-v15="editprofile">Editar perfil '+icon("arrow")+'</button><div class="v15-actions">'+communityInstagramCard()+button("goal","Metas",0,"target")+button("dreams","Mapa de sueños",2,"spark")+button("iris","Iris",3)+button("favorites","Respuestas guardadas",4)+(window.NuProducts?.profileCard()||"")+(isJourneyDemoHost()?button("journeydemo","Reiniciar Tu inicio (prueba)",0,"target")+(isJourneyDemo()?button("journeydemoexit","Salir de la prueba",0,"back"):""):"")+'</div><p class="v15-status">'+(isJourneyDemo()?"Modo de prueba activo en este dispositivo. Tu avance guardado está protegido.":"El avance se sincroniza con tu cuenta.")+' Las metas y la foto de perfil se guardan en este dispositivo. El mapa de sueños se guarda en este dispositivo cuando el almacenamiento está disponible.</p>'+tripImageCredits()+sk()}
+function profile(){checkOwner();$("nuProfile").innerHTML='<div class="v15-profile-head"><button class="v15-avatar" data-v15="editprofile" aria-label="Editar perfil">'+avatar()+'</button><span class="v15-profile-name">'+esc(profileName())+'</span></div><h1>Mi perfil.</h1><p class="v15-profile-country">'+esc(getRoutineProfile()?.country||"")+'</p><button type="button" class="v15-edit-profile" data-v15="editprofile">Editar perfil '+icon("arrow")+'</button><div class="v15-actions">'+communityInstagramCard()+button("goal","Metas",0,"target")+button("dreams","Mapa de sueños",2,"spark")+button("iris","Iris",3)+button("favorites","Respuestas guardadas",4)+(window.NuProducts?.profileCard()||"")+(isJourneyDemoHost()?button("journeydemo","Reiniciar Tu inicio (prueba)",0,"target")+(isJourneyDemo()?button("journeydemoexit","Salir de la prueba",0,"back"):""):"")+'</div><p class="v15-status">'+(isJourneyDemo()?"Modo de prueba activo en este dispositivo. Tu avance guardado está protegido.":"El avance se sincroniza con tu cuenta.")+' Las notas y la foto de perfil se guardan en este dispositivo. El mapa de sueños se guarda en este dispositivo cuando el almacenamiento está disponible.</p>'+tripImageCredits()+sk()}
 function photo(target){if(target?.startsWith("d")){chooseDreamPhotos(Number(target.slice(1)));return}const input=document.createElement("input");input.type="file";input.accept="image/*";input.onchange=()=>{const f=input.files[0];if(!f)return;const reader=new FileReader();const currentOwner=owner;reader.onload=()=>{if(currentOwner!==account())return;const im=new Image();im.onload=()=>{if(currentOwner!==account())return;const scale=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);const v=c.toDataURL("image/jpeg",.8);if(target==="avatar"){data.avatar=v;profile();home()}else{const n=data.dreams[Number(target.slice(1))];if(n)n.photo=v;dreams()}};im.src=reader.result};reader.readAsDataURL(f)};input.click()}
-document.addEventListener("input",e=>{checkOwner();const t=e.target;if(t.id==="v15InitialPoints"||t.id==="v15NewPoints"){t.removeAttribute?.("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+t.value)));return}if(t.dataset.v15Field){data.fields[t.dataset.v15Field]=t.value;if(goalKeys.includes(t.dataset.v15Field)){fitGoalNote(t);updateGoalStatus(saveGoals())}}if(t.dataset.v15Dream!==undefined&&data.dreams[Number(t.dataset.v15Dream)]){data.dreams[Number(t.dataset.v15Dream)].text=t.value;queueDreamSave()}});
+document.addEventListener("input",e=>{const t=e.target;checkOwner();if(!t.isConnected)return;if(t.id==="v15InitialPoints"||t.id==="v15NewPoints"){t.removeAttribute?.("aria-invalid");$("v15PointsDialog")?.querySelectorAll("[data-v15^='pointspreset:']").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v15==="pointspreset:"+t.value)));return}if(noteKeys.has(t.dataset.v15Field)){const id=t.dataset.v15Field;data.fields[id]=t.value;const saved=saveNote(id,t.value);if(goalKeys.includes(id)){fitGoalNote(t);updateGoalStatus(saved)}else if(!saved&&!noteSaveWarned&&typeof toast==="function"){noteSaveWarned=true;toast("No se pudo guardar la nota en este dispositivo. Tu texto sigue en esta sesión.")}if(saved)noteSaveWarned=false}if(t.dataset.v15Dream!==undefined&&data.dreams[Number(t.dataset.v15Dream)]){data.dreams[Number(t.dataset.v15Dream)].text=t.value;queueDreamSave()}});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-v15]");if(!b)return;checkOwner();const [a,v]=b.dataset.v15.split(":");if(a==="home"){guidedTask=null;go("hoy")}else if(a==="journey"){syncJourneyProgress(true);guidedTask=null;returnTo="journey";go("recorrido")}else if(a==="day"){const n=Number(v);if(!dayOpen(n))return;syncJourneyProgress(true);day=n;guidedTask=null;returnTo="day";go("recorrido");detail()}else if(a==="detail"){guidedTask=null;returnTo="day";detail()}else if(a==="sponsor"){guidedTask=null;returnTo="day";sponsor()}else if(a==="video"){returnTo="day";video(Number(v))}else if(a==="step"){video(Number(v))}else if(a==="lessonplay"){openLesson(v,true)}else if(a==="lessonaction"){tool(v);window.scrollTo?.({top:0,behavior:"auto"})}else if(a==="practicecontent"){pendingContentDay=guidedTask?day:-1;go("misrutinas")}else if(a==="assist"){assistance(v==="sales"?"sales":"journey")}else if(a==="copytext"){copyMessage(v,b)}else if(a==="sharetext"){const msg=$(v)?.value.trim();if(msg)window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}else if(a==="profile"){go("perfil")}else if(a==="editprofile"){window.RoutineOnboarding?.open({mode:"edit"}) }else if(a==="journeydemo"){
  if(!isJourneyDemoHost())return;
  const key=journeyDemoKey();if(!key){toast("Primero completá tu perfil para iniciar la prueba.");return}
