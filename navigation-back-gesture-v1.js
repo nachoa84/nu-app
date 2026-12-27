@@ -5,7 +5,6 @@
   const stack = [];
   let current = "hoy";
   let goingBack = false;
-  let installed = false;
   let touch = null;
   let lastGesture = 0;
   const marker = "nuAppNavigationGuard";
@@ -83,15 +82,23 @@
   window.addEventListener("nu-main-view-change", event => {
     const next = logicalView(event.detail.view);
     if (next === current) return;
+    let forward = false;
     if (goingBack) {
       if (stack[stack.length - 1] === next) stack.pop();
     } else {
       if (stack[stack.length - 1] === next) stack.pop();
-      else stack.push(current);
+      else { stack.push(current); forward = true; }
       if (stack.length > 40) stack.shift();
     }
     current = next;
-    installGuard();
+    if (forward) {
+      installGuard();
+      const state = history.state || {};
+      if (state[marker] === "inside" && !state.irisFichaViewer && !state.nuappOverlay) {
+        try { history.pushState({ ...state, nuAppView: next }, "", location.href); }
+        catch (_) { /* Navigation still works through the app's back buttons. */ }
+      }
+    }
   });
 
   // Add a single in-app history boundary after a user interaction. This lets
@@ -100,28 +107,26 @@
     if (!window.history?.pushState) return;
     const state = history.state || {};
     if (state.irisFichaViewer || state.nuappOverlay) return;
-    if (state[marker] === "inside") { installed = true; return; }
+    if (state[marker] === "inside") return;
     if (state[marker] === "base") {
       try {
         history.pushState({ ...state, [marker]: "inside" }, "", location.href);
-        installed = true;
-      } catch (_) { installed = false; }
+      } catch (_) { /* Some embedded browsers restrict history changes. */ }
       return;
     }
     try {
       history.replaceState({ ...state, [marker]: "base" }, "", location.href);
       history.pushState({ ...state, [marker]: "inside" }, "", location.href);
-      installed = true;
     } catch (_) { /* Some embedded browsers restrict history changes. */ }
   }
 
   window.addEventListener("popstate", event => {
-    if (event.state?.[marker] !== "base") return;
-    try {
-      history.pushState({ ...event.state, [marker]: "inside" }, "", location.href);
-    } catch (_) { installed = false; }
+    if (!event.state?.[marker] || event.state.irisFichaViewer || event.state.nuappOverlay) return;
+    // Overlay listeners also handle popstate; let them close their own layer.
+    const preview = document.getElementById("mediaPreview");
+    if (document.querySelector(".iris-ficha-viewer") || (preview && !preview.hidden)) return;
     if (Date.now() - lastGesture >= 500) returnToPrevious();
-  });
+  }, true);
   document.addEventListener("pointerdown", installGuard, { passive: true, capture: true });
   document.addEventListener("keydown", installGuard, { capture: true });
   document.addEventListener("touchstart", installGuard, { passive: true, capture: true });
