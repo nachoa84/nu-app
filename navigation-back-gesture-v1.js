@@ -83,21 +83,31 @@
   window.addEventListener("nu-main-view-change", event => {
     const next = logicalView(event.detail.view);
     if (next === current) return;
-    if (!goingBack) {
+    if (goingBack) {
+      if (stack[stack.length - 1] === next) stack.pop();
+    } else {
       if (stack[stack.length - 1] === next) stack.pop();
       else stack.push(current);
       if (stack.length > 40) stack.shift();
     }
     current = next;
+    installGuard();
   });
 
   // Add a single in-app history boundary after a user interaction. This lets
   // browser Back and the platform edge gesture reach the same navigation.
   function installGuard() {
-    if (installed || !window.history?.pushState) return;
+    if (!window.history?.pushState) return;
     const state = history.state || {};
-    if (state[marker]) { installed = true; return; }
     if (state.irisFichaViewer || state.nuappOverlay) return;
+    if (state[marker] === "inside") { installed = true; return; }
+    if (state[marker] === "base") {
+      try {
+        history.pushState({ ...state, [marker]: "inside" }, "", location.href);
+        installed = true;
+      } catch (_) { installed = false; }
+      return;
+    }
     try {
       history.replaceState({ ...state, [marker]: "base" }, "", location.href);
       history.pushState({ ...state, [marker]: "inside" }, "", location.href);

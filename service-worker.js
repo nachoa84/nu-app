@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v292-mindset-audio";
+const CACHE="nuapp-v293-content-navigation";
 
 
 const CORE=[
@@ -97,7 +97,7 @@ const CORE=[
   "./product-content-v1.js?v=14-product-sections",
   "./product-guides-data-v1.js?v=2-collagen-resources",
   "./product-guides-v1.js?v=3-product-sections",
-  "./product-content-v1.css?v=8-product-guides",
+  "./product-content-v1.css?v=9-content-navigation",
   "./notification-visual-v1.js?v=6",
   "./notification-entry-v1.js?v=3",
   "./notification-entry-v1.css?v=1",
