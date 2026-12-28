@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v299-hide-legacy-guide";
+const CACHE="nuapp-v300-dream-collage";
 
 
 const CORE=[
@@ -142,8 +142,8 @@ const CORE=[
   "./ui-core.js?v=mindset-view-1",
   "./nu-editorial-v15.css?v=40-pexels",
   "./journey-slider-v1.js?v=1",
-  "./dream-board-v1.js?v=reference-lettering-16",
-  "./dream-board-v1.css?v=reference-lettering-16",
+  "./dream-board-v1.js?v=dream-collage-1",
+  "./dream-board-v1.css?v=dream-collage-1",
   "./assets/vision-fonts/fredoka-bold.ttf",
   "./dream-feature-cards-v1.css?v=dream-editor-centered",
   "./assets/dream-features/punta-cana.jpg",
@@ -158,7 +158,7 @@ const CORE=[
   "./nu-products-markets-v1.js?v=2-us-price-guide",
   "./nu-products-v1.js?v=13-us-price-guide",
   "./nu-products-v1.css?v=8",
-  "./nu-editorial-v15.js?v=72-hide-legacy-guide",
+  "./nu-editorial-v15.js?v=73-dream-collage",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
@@ -686,6 +686,7 @@ self.addEventListener(
     );
   }
 );
+
 
 
 

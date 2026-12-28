@@ -41,7 +41,7 @@ let savedDreamWalls=[],wallReady=false,wallCanSave=false,wallBusy=false;
 let dreamTemplate="vision",dreamChoosing=false,dreamTemplateConfirmed=true;
 const dreamTemplateNames={vision:"Vision board",mosaic:"Mosaico",focus:"Editorial"};
 const dreamTemplateDescriptions={
- vision:"Doce fotos con frase, año, 11:11 y 444.",
+ vision:"Doce fotos superpuestas con una frase central.",
  mosaic:"Dos fotos por fila, de distintos tamaños.",
  focus:"Una foto principal y cinco complementarias."
 };
@@ -981,3 +981,4 @@ document.addEventListener("click",e=>{const button=e.target.closest("[data-goal-
 
 home();journey();dreams();profile();syncJourneyProgress();
 })();
+

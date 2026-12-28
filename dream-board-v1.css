@@ -534,3 +534,12 @@ html body #app main > #view-suenos.nu-editorial-view.active:has(#nuDreams > [dat
   width: min(100%, 320px);
   max-width: 100%;
 }
+
+
+/* Layered photo collage: the source order matches the wallpaper renderer. */
+#app #nuDreams .nu-dream-template-board[data-vision-layout="true"] {
+  overflow: hidden;
+}
+#app #nuDreams .nu-dream-template-board[data-vision-layout="true"] .nu-dream-slot {
+  border: 0 !important;
+}
