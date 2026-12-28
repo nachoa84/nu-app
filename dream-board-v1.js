@@ -325,16 +325,16 @@
   // The paper is drawn in the same normalized coordinates for the editor and export.
   function visionArtwork() {
     return '<svg class="nu-vision-art" viewBox="0 0 900 1600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="I am creating the life of my dreams">' +
-      '<rect x="225" y="600" width="450" height="400" fill="#faf6f0"/>' +
+      '<rect x="250" y="438" width="400" height="506" fill="#faf6f0"/>' +
       '<g fill="#171717" font-family="Arial, sans-serif" font-size="42" font-weight="400" letter-spacing="8" text-anchor="middle">' +
-      '<text x="454" y="680">I AM</text><text x="454" y="744">CREATING</text>' +
-      '<text x="454" y="808">THE LIFE</text><text x="454" y="872">OF MY</text>' +
-      '<text x="454" y="936">DREAMS</text></g></svg>';
+      '<text x="454" y="565">I AM</text><text x="454" y="635">CREATING</text>' +
+      '<text x="454" y="705">THE LIFE</text><text x="454" y="775">OF MY</text>' +
+      '<text x="454" y="845">DREAMS</text></g></svg>';
   }
   function mountVisionContrast() {} // Kept for compatibility with the editor.
   function drawVisionArt(ctx,w,h) {
     ctx.save(); ctx.scale(w/900,h/1600);
-    ctx.fillStyle="#faf6f0"; ctx.fillRect(225,600,450,400);
+    ctx.fillStyle="#faf6f0"; ctx.fillRect(250,438,400,506);
     ctx.fillStyle="#171717"; ctx.font="42px Arial, sans-serif";
     ctx.textAlign="center"; ctx.textBaseline="alphabetic";
     const lines=["I AM","CREATING","THE LIFE","OF MY","DREAMS"];
@@ -342,7 +342,7 @@
     lines.forEach((line,i) => {
       const letters=Array.from(line), widths=letters.map(letter=>ctx.measureText(letter).width);
       let x=450-(widths.reduce((a,b)=>a+b,0)+8*(letters.length-1))/2;
-      letters.forEach((letter,j) => { ctx.fillText(letter,x+widths[j]/2,680+i*64); x+=widths[j]+8; });
+      letters.forEach((letter,j) => { ctx.fillText(letter,x+widths[j]/2,565+i*70); x+=widths[j]+8; });
     });
     ctx.restore();
   }
