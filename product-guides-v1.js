@@ -37,6 +37,29 @@
   function icon(name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[name] + '"/></svg>';
   }
+  function videoCard(action) {
+    let url;
+    try { url = new URL(action.url, window.location.href); } catch (_) { return null; }
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    let id = "";
+    if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
+    else if (host === "youtube.com" || host === "m.youtube.com") {
+      const parts = url.pathname.split("/").filter(Boolean);
+      id = url.searchParams.get("v") || (["shorts", "embed", "live"].includes(parts[0]) ? parts[1] : "") || "";
+    }
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) return null;
+    const link = el("a", "nu-guide-video");
+    link.href = action.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", (action.title || "Ver video") + " en YouTube");
+    const cover = el("span", "nu-guide-video-cover");
+    const img = el("img"); img.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+    img.alt = ""; img.loading = "lazy";
+    img.onerror = () => { cover.hidden = true; };
+    const play = el("span", "nu-guide-video-play", "▶"); play.setAttribute("aria-hidden", "true");
+    cover.append(img, play);
+    link.append(cover, el("span", "nu-guide-video-title", action.title || "Ver video"));
+    return link;
+  }
   function tile(title, subtitle, click) {
     const button = el("button", "npc-tile npc-tone-0");
     button.type = "button";
@@ -111,6 +134,8 @@
             videos.append(el("summary", "", "Videos de uso"));
             for (const action of block.actions) {
               if (!action.url) continue;
+              const card = videoCard(action);
+              if (card) { videos.append(card); continue; }
               const link = el("a", "nu-guide-link", action.title || "Abrir recurso");
               link.href = action.url; link.target = "_blank"; link.rel = "noopener noreferrer";
               videos.append(link);
@@ -156,6 +181,8 @@
         }
         for (const action of block.actions || []) {
           if (!action.url) continue;
+          const card = videoCard(action);
+          if (card) { article.append(card); continue; }
           const link = el("a", "nu-guide-link", action.title || "Abrir recurso");
           link.href = action.url; link.target = "_blank"; link.rel = "noopener noreferrer";
           if (action.download) { link.download = action.filename || action.title || "recurso"; link.removeAttribute("target"); }
