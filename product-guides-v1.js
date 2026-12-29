@@ -8,6 +8,7 @@
   };
   const destinations = {
     "galvanic-usage": ["galvanicspa-10", "faq"],
+    "como-usar-facial-spa": ["galvanicspa-10", "faq"],
     "collagen-usage": ["collagen-30", "faq"],
     "como-usar-lumispa": ["lumispa-10", "faq"],
     "asesorar-lumispa": ["lumispa-10", "advice"],
@@ -17,7 +18,8 @@
   const sectionGuides = {
     "lumispa-10:faq": "como-usar-lumispa",
     "lumispa-10:advice": "asesorar-lumispa",
-    "wellspa-10:faq": "como-usar-wellspa"
+    "wellspa-10:faq": "como-usar-wellspa",
+    "galvanicspa-10:faq": "como-usar-facial-spa"
   };
   const messageDrafts = new Map();
   let locationState = null;
@@ -80,7 +82,7 @@
       container.append(el("h2", "npc-heading", "Guías"));
       const list = el("div", "npc-sections");
       for (const [key, entry] of Object.entries(guides)) {
-        if (["como-usar-lumispa", "asesorar-lumispa", "como-usar-wellspa", "estrategia-colageno-europa", "como-usar-boost", "como-usar-face-wash-180", "box-colageno"].includes(key)) continue;
+        if (["como-usar-lumispa", "asesorar-lumispa", "como-usar-wellspa", "estrategia-colageno-europa", "como-usar-boost", "como-usar-face-wash-180", "box-colageno", "como-usar-facial-spa"].includes(key)) continue;
         list.append(tile(entry.title, "Abrir guía", () => open(key, "index")));
       }
       container.append(list);
@@ -97,9 +99,9 @@
         const intro = el("p", "npc-note nu-guide-text", block.content);
         container.append(intro);
       } else if (block.type === "document") {
-        if (compact && id === "como-usar-lumispa") {
+        if (compact && ["como-usar-lumispa", "como-usar-facial-spa"].includes(id)) {
           for (const section of block.sections || []) {
-            if (section.title === "Carga inicial") continue;
+            if (id === "como-usar-lumispa" && section.title === "Carga inicial") continue;
             const item = el("details", "npc-faq nu-guide-document");
             item.append(el("summary", "", section.title), el("p", "nu-guide-text", section.body));
             container.append(item);

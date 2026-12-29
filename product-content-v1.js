@@ -327,7 +327,7 @@
             ? (globalThis.NuProductGuideData?.["como-usar-lumispa"]?.blocks || []).flatMap(b => b.sections || []).find(s => s.title === "Carga inicial")?.body || ref.answers[i]
             : ref.answers[i]) + '</p></details>').join("") +
         (productId === "collagen-30" ? '<section class="npc-message"><h2>Capacitación</h2>' + boxResourceLinks("Conocé el producto") + '</section>' : "") +
-        (["lumispa-10", "wellspa-10"].includes(productId) ? '<p class="npc-note">Material de uso archivado. Verificá las indicaciones con el manual del modelo.</p><div data-npc-guide-resources></div>' : "");
+        (["lumispa-10", "wellspa-10", "galvanicspa-10"].includes(productId) ? '<p class="npc-note">Material de uso archivado. Verificá las indicaciones con el manual del modelo.</p><div data-npc-guide-resources></div>' : "");
     } else if (section === "docs") body = '<p class="npc-note">Documentación archivada · Argentina.</p>' + documentLinks();
     el.innerHTML = header(current[1], p.name) + body;
     const resources = el.querySelector("[data-npc-guide-resources]");

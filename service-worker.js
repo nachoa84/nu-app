@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v303-iris-guides";
+const CACHE="nuapp-v304-galvanic-faq";
 
 
 const CORE=[
@@ -94,9 +94,9 @@ const CORE=[
   "./content-calendar-client-v1.js?v=1",
   "./mindset-daily-v1.js?v=9",
   "./mindset-daily-v1.css?v=9",
-  "./product-content-v1.js?v=15-compact-guides",
+  "./product-content-v1.js?v=16-galvanic-faq",
   "./product-guides-data-v1.js?v=2-collagen-resources",
-  "./product-guides-v1.js?v=5-iris-guides",
+  "./product-guides-v1.js?v=6-galvanic-faq",
   "./product-content-v1.css?v=9-content-navigation",
   "./notification-visual-v1.js?v=6",
   "./notification-entry-v1.js?v=3",
