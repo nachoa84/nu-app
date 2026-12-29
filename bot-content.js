@@ -1458,7 +1458,7 @@
       "type": "content-link",
       "guideId": "como-usar-boost",
       "title": "Cómo usar · Boost",
-      "description": "Abrir en Contenido"
+      "description": "Abrir guía"
     }
   ],
   "sourceFlow": "COMO USAR",
@@ -1611,7 +1611,7 @@
       "type": "content-link",
       "guideId": "como-usar-face-wash-180",
       "title": "Cómo usar · Face Wash 180",
-      "description": "Abrir en Contenido"
+      "description": "Abrir guía"
     }
   ],
   "sourceFlow": "COMO USAR",

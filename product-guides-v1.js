@@ -73,14 +73,14 @@
     backButton.type = "button"; backButton.setAttribute("aria-label", "Volver");
     backButton.innerHTML = icon("back"); backButton.onclick = back;
     const heading = el("div");
-    heading.append(el("span", "", "Contenido"), el("h1", "", title));
+    heading.append(el("span", "", locationState?.origin === "iris" ? "IRIS" : "Contenido"), el("h1", "", title));
     top.append(backButton, heading); container.append(top);
     if (id === "index") {
       container.append(el("p", "npc-sub", "Uso, asesoramiento y recursos de productos."));
       container.append(el("h2", "npc-heading", "Guías"));
       const list = el("div", "npc-sections");
       for (const [key, entry] of Object.entries(guides)) {
-        if (["como-usar-lumispa", "asesorar-lumispa", "como-usar-wellspa", "estrategia-colageno-europa"].includes(key)) continue;
+        if (["como-usar-lumispa", "asesorar-lumispa", "como-usar-wellspa", "estrategia-colageno-europa", "como-usar-boost", "como-usar-face-wash-180", "box-colageno"].includes(key)) continue;
         list.append(tile(entry.title, "Abrir guía", () => open(key, "index")));
       }
       container.append(list);

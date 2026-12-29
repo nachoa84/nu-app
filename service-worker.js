@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v302-compact-guides";
+const CACHE="nuapp-v303-iris-guides";
 
 
 const CORE=[
@@ -96,7 +96,7 @@ const CORE=[
   "./mindset-daily-v1.css?v=9",
   "./product-content-v1.js?v=15-compact-guides",
   "./product-guides-data-v1.js?v=2-collagen-resources",
-  "./product-guides-v1.js?v=4-compact-guides",
+  "./product-guides-v1.js?v=5-iris-guides",
   "./product-content-v1.css?v=9-content-navigation",
   "./notification-visual-v1.js?v=6",
   "./notification-entry-v1.js?v=3",
@@ -138,7 +138,7 @@ const CORE=[
   "./bot.css?v=143-iris-layout-9",
   "./favorites.css?v=94-bot-folders",
   "./favorites-redesign-v1.css?v=146-wellspa-scale",
-  "./bot-content.js?v=monthly-community-1",
+  "./bot-content.js?v=monthly-community-2",
   "./ui-core.js?v=mindset-view-1",
   "./nu-editorial-v15.css?v=40-pexels",
   "./journey-slider-v1.js?v=1",
