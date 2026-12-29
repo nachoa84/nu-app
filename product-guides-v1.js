@@ -54,10 +54,10 @@
     const cover = el("span", "nu-guide-video-cover");
     const img = el("img"); img.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
     img.alt = ""; img.loading = "lazy";
-    img.onerror = () => { cover.hidden = true; };
+    img.onerror = () => { img.style.display = "none"; };
     const play = el("span", "nu-guide-video-play", "▶"); play.setAttribute("aria-hidden", "true");
     cover.append(img, play);
-    link.append(cover, el("span", "nu-guide-video-title", action.title || "Ver video"));
+    link.append(cover);
     return link;
   }
   function tile(title, subtitle, click) {

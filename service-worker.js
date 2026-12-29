@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v305-video-covers";
+const CACHE="nuapp-v306-video-cover-only";
 
 
 const CORE=[
@@ -96,7 +96,7 @@ const CORE=[
   "./mindset-daily-v1.css?v=9",
   "./product-content-v1.js?v=16-galvanic-faq",
   "./product-guides-data-v1.js?v=2-collagen-resources",
-  "./product-guides-v1.js?v=7-video-covers",
+  "./product-guides-v1.js?v=8-video-cover-only",
   "./product-content-v1.css?v=10-video-covers",
   "./notification-visual-v1.js?v=6",
   "./notification-entry-v1.js?v=3",
