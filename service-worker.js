@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v301-dream-paper";
+const CACHE="nuapp-v302-compact-guides";
 
 
 const CORE=[
@@ -94,9 +94,9 @@ const CORE=[
   "./content-calendar-client-v1.js?v=1",
   "./mindset-daily-v1.js?v=9",
   "./mindset-daily-v1.css?v=9",
-  "./product-content-v1.js?v=14-product-sections",
+  "./product-content-v1.js?v=15-compact-guides",
   "./product-guides-data-v1.js?v=2-collagen-resources",
-  "./product-guides-v1.js?v=3-product-sections",
+  "./product-guides-v1.js?v=4-compact-guides",
   "./product-content-v1.css?v=9-content-navigation",
   "./notification-visual-v1.js?v=6",
   "./notification-entry-v1.js?v=3",
