@@ -7,7 +7,7 @@ const skool="https://www.skool.com/nu-comunidad-5204";
 const tiktokClassroom=skool; // Replace with the confirmed TikTok classroom link when supplied.
 const dreamFeatureAssets="./assets/dream-features/";
 const tripVideos={
- spring:{id:"WXxDOVNx0qc",title:"Punta Cana · Primavera 2027",channel:"Nu Skin North America"},
+ spring:{title:"Orlando · Viaje de Éxito 2027",channel:"Nu Skin Latinoamérica",url:"https://www.facebook.com/reel/2596169444204720/"},
  far:{id:"i7HTyT1rw2Q",title:"We Go Far · Shanghái 2026",channel:"Nu Skin Europe and Africa Opportunity"}
 };
 let dreamSection="overview",travelPlaying="";
@@ -707,7 +707,7 @@ function dreamEditor(){
 function travelMedia(){
  const card=(id,region,destination,poster)=>'<article class="nu-trip-clip"><div class="nu-trip-clip-thumb" data-trip-poster="'+id+'">'+(poster?'<img src="'+esc(poster)+'" alt="">':'')+'</div>'+
   '<div class="nu-trip-clip-copy"><strong>Viaje de Éxito '+region+'</strong><small>'+destination+'</small></div>'+
-  (id==="spring"?'<a class="v15-round light" href="https://www.facebook.com/reel/2596169444204720/" target="_blank" rel="noopener noreferrer" aria-label="Ver video de Orlando en Facebook" title="Ver video en Facebook">'+icon("play")+'</a>':round("travelplay:"+id,"play","Reproducir video de "+region,true))+'</article>';
+  round("travelplay:"+id,"play","Reproducir video de "+region,true)+'</article>';
  return '<section class="nu-trip-clips" aria-label="Videos del viaje"><h2>Videos del viaje.</h2>'+
   card("spring","LATAM","Orlando, Florida 2027",dreamFeatureAssets+"orlando-fondo.jpg")+
   card("far","Europa","Shanghái 2026","https://i.ytimg.com/vi/"+tripVideos.far.id+"/mqdefault.jpg")+'</section>';
@@ -718,20 +718,26 @@ function travelWallpaper(){
 }
 function travelWatch(id){
  if(!Object.hasOwn(tripVideos,id))return;
- const video=tripVideos[id],title=video.title;
- const destination=id==="far"?"Shanghái 2026":"Punta Cana 2027";
- const poster=id==="far"?"https://i.ytimg.com/vi/"+video.id+"/mqdefault.jpg":dreamFeatureAssets+"spring.webp";
+ const video=tripVideos[id],title=video.title,isFacebook=id==="spring";
+ const destination=isFacebook?"Orlando, Florida 2027":"Shanghái 2026";
+ const poster=isFacebook?dreamFeatureAssets+"orlando-fondo.jpg":"https://i.ytimg.com/vi/"+video.id+"/mqdefault.jpg";
  window.NuTripPlayer?.destroy();
  travelPlaying=id;dreamSection="tripwatch";
- const stage=window.NuTripPlayer?'<div class="nu-trip-player" data-trip-player style="--trip-poster:url('+poster+')"></div>':
+ const facebookPlayer="https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(video.url||"")+"&show_text=0&width=560&autoplay=1";
+ const stage=isFacebook?
+  '<iframe class="nu-trip-native" src="'+esc(facebookPlayer)+'" title="'+esc(title)+'" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>':
+  window.NuTripPlayer?'<div class="nu-trip-player" data-trip-player style="--trip-poster:url('+poster+')"></div>':
   '<iframe class="nu-trip-native" src="https://www.youtube-nocookie.com/embed/'+video.id+'?autoplay=1&amp;playsinline=1" title="'+esc(title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
+ const external=isFacebook?video.url:"https://www.youtube.com/watch?v="+video.id;
+ const service=isFacebook?"Facebook":"YouTube";
  $("nuDreams").innerHTML='<section class="nu-trip-lesson" aria-label="Reproductor de '+esc(title)+'">'+
   '<header class="nu-trip-lesson-top">'+round("travelback","back","Volver al Viaje de Éxito",true)+'<span>VIDEO DEL VIAJE</span><i aria-hidden="true"></i></header>'+
   '<div class="nu-trip-lesson-stage">'+stage+'</div>'+
-  '<div class="nu-trip-lesson-copy"><small>VIAJE DE ÉXITO '+(id==="far"?"EUROPA":"LATAM")+'</small><h1>'+esc(destination)+'</h1><p>Video oficial · '+esc(video.channel)+'</p>'+
-  '<a class="nu-trip-external" href="https://www.youtube.com/watch?v='+video.id+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir en YouTube" title="Abrir en YouTube">'+icon("arrow")+'</a></div></section>';
+  '<div class="nu-trip-lesson-copy"><small>VIAJE DE ÉXITO '+(isFacebook?"LATAM":"EUROPA")+'</small><h1>'+esc(destination)+'</h1><p>Video oficial · '+esc(video.channel)+'</p>'+
+  '<a class="nu-trip-external" href="'+esc(external)+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir en '+service+'" title="Abrir en '+service+'">'+icon("arrow")+'</a></div></section>'+
+  (isFacebook?travelWallpaper():"");
  const host=$("nuDreams")?.querySelector?.("[data-trip-player]");
- if(host&&window.NuTripPlayer)window.NuTripPlayer.mount(host,{id:video.id,title:title+" · "+video.channel});
+ if(host&&window.NuTripPlayer&&!isFacebook)window.NuTripPlayer.mount(host,{id:video.id,title:title+" · "+video.channel});
  window.scrollTo?.({top:0,behavior:"auto"});
 }
 function travelBack(){
@@ -835,7 +841,7 @@ function unifyTravelNotes(){
 function travel(){
  window.NuTripPlayer?.destroy();travelPlaying="";dreamSection="trips";unifyTravelNotes();
  $("nuDreams").innerHTML=top("Mapa de sueños","dreams")+'<h1>Viaje de Éxito.</h1>'+
-  travelMedia()+travelWallpaper()+qualificationEntry()+
+  travelMedia()+qualificationEntry()+
   '<article class="v15-write" style="--card:'+colors[2]+'"><h2>Visualizalo.</h2>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article>'+
   '<article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>';
 }
