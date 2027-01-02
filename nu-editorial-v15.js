@@ -709,8 +709,12 @@ function travelMedia(){
   '<div class="nu-trip-clip-copy"><strong>Viaje de Éxito '+region+'</strong><small>'+destination+'</small></div>'+
   (id==="spring"?'<a class="v15-round light" href="https://www.facebook.com/reel/2596169444204720/" target="_blank" rel="noopener noreferrer" aria-label="Ver video de Orlando en Facebook" title="Ver video en Facebook">'+icon("play")+'</a>':round("travelplay:"+id,"play","Reproducir video de "+region,true))+'</article>';
  return '<section class="nu-trip-clips" aria-label="Videos del viaje"><h2>Videos del viaje.</h2>'+
-  card("spring","LATAM","Orlando, Florida 2027",null)+
+  card("spring","LATAM","Orlando, Florida 2027",dreamFeatureAssets+"orlando-fondo.jpg")+
   card("far","Europa","Shanghái 2026","https://i.ytimg.com/vi/"+tripVideos.far.id+"/mqdefault.jpg")+'</section>';
+}
+function travelWallpaper(){
+ const url=dreamFeatureAssets+"orlando-fondo.jpg";
+ return '<section class="nu-trip-wallpaper" aria-label="Fondo de pantalla de Orlando"><h2>Fondo de pantalla.</h2><div class="nu-trip-wallpaper-card"><img src="'+esc(url)+'" alt="Fondo de pantalla de Orlando con el castillo y fuegos artificiales" loading="lazy"><div><strong>Orlando 2027</strong><p>Guardá la imagen en tu celular.</p><a href="'+esc(url)+'" download="Orlando-fondo-de-pantalla.jpg" aria-label="Descargar fondo de pantalla de Orlando">Descargar fondo</a></div></div></section>';
 }
 function travelWatch(id){
  if(!Object.hasOwn(tripVideos,id))return;
@@ -831,7 +835,7 @@ function unifyTravelNotes(){
 function travel(){
  window.NuTripPlayer?.destroy();travelPlaying="";dreamSection="trips";unifyTravelNotes();
  $("nuDreams").innerHTML=top("Mapa de sueños","dreams")+'<h1>Viaje de Éxito.</h1>'+
-  travelMedia()+qualificationEntry()+
+  travelMedia()+travelWallpaper()+qualificationEntry()+
   '<article class="v15-write" style="--card:'+colors[2]+'"><h2>Visualizalo.</h2>'+field("travelGoal","¿Qué significa para vos ganar este viaje?")+'</article>'+
   '<article class="v15-write" style="--card:'+colors[1]+'"><h2>Mi próximo paso.</h2>'+field("travelAction","¿Qué podés hacer hoy?")+'</article>';
 }
