@@ -714,7 +714,7 @@ function travelMedia(){
 }
 function travelWallpaper(){
  const url=dreamFeatureAssets+"orlando-fondo.jpg";
- return '<section class="nu-trip-wallpaper" aria-label="Fondo de pantalla de Orlando"><h2>Fondo de pantalla.</h2><div class="nu-trip-wallpaper-card"><img src="'+esc(url)+'" alt="Fondo de pantalla de Orlando con el castillo y fuegos artificiales" loading="lazy"><div><strong>Orlando 2027</strong><p>Guardá la imagen en tu celular.</p><a href="'+esc(url)+'" download="Orlando-fondo-de-pantalla.jpg" aria-label="Descargar fondo de pantalla de Orlando">Descargar fondo</a></div></div></section>';
+ return '<section class="nu-trip-wallpaper" aria-label="Fondo de pantalla de Orlando"><h2>Fondo de pantalla.</h2><div class="nu-trip-wallpaper-card"><img src="'+esc(url)+'" alt="Fondo de pantalla de Orlando con el castillo y fuegos artificiales" loading="lazy"><div><strong>Orlando 2027</strong><p>Guardá la imagen en tu celular.</p><a href="'+esc(url)+'" download="Orlando-fondo-de-pantalla.jpg" aria-label="Descargar fondo de pantalla de Orlando">Descargar</a></div></div></section>';
 }
 function travelWatch(id){
  if(!Object.hasOwn(tripVideos,id))return;
