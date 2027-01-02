@@ -631,7 +631,7 @@ function dreamOverview(){
   action("travel","Abrir Viaje de Éxito")+'</article>'+
   '<article class="nu-feature-card nu-feature-dream">'+
   '<div class="nu-dream-entry-icon" aria-hidden="true">'+icon("spark")+'</div>'+
-  '<div class="nu-feature-copy"><span>Tu mapa personal</span><h2>Mis sueños</h2></div>'+action("dreamboard","Abrir Mis sueños")+'</article></section>';
+  '<div class="nu-feature-copy"><span>Tu mapa personal</span><h2>Mapa de sueños</h2></div>'+action("dreamboard","Abrir Mapa de sueños")+'</article></section>';
 }
 function dreams(){
  window.NuTripPlayer?.destroy();
