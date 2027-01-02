@@ -705,11 +705,11 @@ function dreamEditor(){
 }
 
 function travelMedia(){
- const card=(id,region,destination,poster)=>'<article class="nu-trip-clip"><div class="nu-trip-clip-thumb" data-trip-poster="'+id+'"><img src="'+esc(poster)+'" alt=""></div>'+
+ const card=(id,region,destination,poster)=>'<article class="nu-trip-clip"><div class="nu-trip-clip-thumb" data-trip-poster="'+id+'">'+(poster?'<img src="'+esc(poster)+'" alt="">':'')+'</div>'+
   '<div class="nu-trip-clip-copy"><strong>Viaje de Éxito '+region+'</strong><small>'+destination+'</small></div>'+
-  round("travelplay:"+id,"play","Reproducir video de "+region,true)+'</article>';
+  (id==="spring"?'<a class="v15-round light" href="https://www.facebook.com/reel/2596169444204720/" target="_blank" rel="noopener noreferrer" aria-label="Ver video de Orlando en Facebook" title="Ver video en Facebook">'+icon("play")+'</a>':round("travelplay:"+id,"play","Reproducir video de "+region,true))+'</article>';
  return '<section class="nu-trip-clips" aria-label="Videos del viaje"><h2>Videos del viaje.</h2>'+
-  card("spring","LATAM","Punta Cana 2027",dreamFeatureAssets+"spring.webp")+
+  card("spring","LATAM","Orlando, Florida 2027",null)+
   card("far","Europa","Shanghái 2026","https://i.ytimg.com/vi/"+tripVideos.far.id+"/mqdefault.jpg")+'</section>';
 }
 function travelWatch(id){
