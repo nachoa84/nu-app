@@ -395,3 +395,22 @@ dialog.nu-dream-editor .nu-dream-wall-head button:focus-visible {
 
 /* Portada de ejemplo de Mis sueños. */
 #app #nuDreams .nu-feature-dream-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+
+/* Acceso a Mis sueños: tipografía y detalle gráfico. */
+#app #nuDreams .nu-feature-dream {
+  background: linear-gradient(140deg, #e8eff6 0%, #d5e2ef 58%, #f2e8d7 100%);
+}
+#app #nuDreams .nu-feature-dream::after { background: none; }
+#app #nuDreams .nu-feature-dream .nu-feature-copy { color: #263e5c; }
+#app #nuDreams .nu-feature-dream .nu-feature-copy span {
+  color: #667a91; text-shadow: none;
+}
+#app #nuDreams .nu-feature-dream .nu-feature-copy h2 {
+  color: #263e5c !important; text-shadow: none;
+}
+#app #nuDreams .nu-dream-entry-icon {
+  position: absolute; top: 22px; left: 20px; display: grid; place-items: center;
+  width: 46px; height: 46px; border: 1px solid #8198b2;
+  border-radius: 50%; color: #364e73; background: #ffffff88;
+}
+#app #nuDreams .nu-dream-entry-icon svg { width: 22px; height: 22px; }
