@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v306-video-cover-only";
+const CACHE="nuapp-v307-orlando-video";
 
 
 const CORE=[
@@ -158,7 +158,7 @@ const CORE=[
   "./nu-products-markets-v1.js?v=2-us-price-guide",
   "./nu-products-v1.js?v=13-us-price-guide",
   "./nu-products-v1.css?v=8",
-  "./nu-editorial-v15.js?v=73-dream-collage",
+  "./nu-editorial-v15.js?v=74-orlando",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
