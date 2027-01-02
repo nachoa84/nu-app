@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const skool="https://www.skool.com/nu-comunidad-5204";
-const tiktokClassroom=skool; // Replace with the confirmed TikTok classroom link when supplied.
+const tiktokClassroom="https://www.skool.com/teamelites/classroom/bc57aadb?md=e239118f5828424f8ce1085c7d397a19";
 const dreamFeatureAssets="./assets/dream-features/";
 const tripVideos={
  spring:{title:"Orlando · Viaje de Éxito 2027",channel:"Nu Skin Latinoamérica",url:"https://www.facebook.com/reel/2596169444204720/"},
