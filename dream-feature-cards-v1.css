@@ -387,3 +387,7 @@ dialog.nu-dream-editor .nu-dream-wall-head button:focus-visible {
 #app #nuDreams .nu-trip-wallpaper-card p { color: #526887; font-size: 13px; margin: 6px 0 14px; }
 #app #nuDreams .nu-trip-wallpaper-card a { display: inline-block; padding: 10px 14px; border-radius: 999px; background: #364e73; color: white; font-size: 13px; text-decoration: none; }
 #app #nuDreams .nu-trip-wallpaper-card a:focus-visible { outline: 3px solid #e6a94b; outline-offset: 2px; }
+
+/* Logo del Viaje de Éxito sin recortar. */
+#app #nuDreams .nu-feature-trip { background: linear-gradient(110deg,#32a9d8,#ca6caa); }
+#app #nuDreams .nu-feature-trip-image { object-fit: contain; object-position: center 32%; }

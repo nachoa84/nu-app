@@ -634,8 +634,8 @@ function dreamOverview(){
  const action=(id,label)=>'<button type="button" class="nu-feature-hit" data-v15="'+id+'" aria-label="'+label+'" title="'+label+'"><span class="nu-feature-arrow" aria-hidden="true">'+icon("arrow")+'</span></button>';
  root.innerHTML='<div class="v15-top nu-feature-heading" data-dream-overview><h1>Mapa de sueños</h1></div>'+
   '<section class="nu-feature-cards" aria-label="Viaje y sueños">'+
-  '<article class="nu-feature-card nu-feature-trip"><img class="nu-feature-trip-image" src="'+esc(dreamFeatureAssets+"punta-cana.jpg")+'" alt="">'+
-  '<div class="nu-feature-copy"><span>Punta Cana · referencia</span><h2>Viaje de Éxito</h2></div>'+action("travel","Abrir Viaje de Éxito")+'</article>'+
+  '<article class="nu-feature-card nu-feature-trip"><img class="nu-feature-trip-image" src="'+esc(dreamFeatureAssets+"nu-success-trip.png")+'" alt="">'+
+  '<div class="nu-feature-copy"><h2>Viaje de Éxito</h2></div>'+action("travel","Abrir Viaje de Éxito")+'</article>'+
   '<article class="nu-feature-card nu-feature-dream"><div class="nu-feature-mosaic" aria-hidden="true">'+tiles+'</div>'+
   '<div class="nu-feature-copy"><span>'+(personal.length?"Mi mapa personal":"Ejemplo de mapa")+'</span><h2>Mis sueños</h2></div>'+action("dreamboard","Abrir Mis sueños")+'</article></section>';
 }
