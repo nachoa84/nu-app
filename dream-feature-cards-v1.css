@@ -390,4 +390,5 @@ dialog.nu-dream-editor .nu-dream-wall-head button:focus-visible {
 
 /* Logo del Viaje de Éxito sin recortar. */
 #app #nuDreams .nu-feature-trip { background: #2993d6; }
-#app #nuDreams .nu-feature-trip-image { object-fit: contain; object-position: center; }
+#app #nuDreams .nu-feature-trip-image { object-fit: cover; object-position: center; }
+#app #nuDreams .nu-feature-trip::after { background: none; }

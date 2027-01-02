@@ -1,5 +1,5 @@
 importScripts("./notification-visual-v1.js?v=6");
-const CACHE="nuapp-v312-trip-sky";
+const CACHE="nuapp-v313-trip-cover-fit";
 
 
 const CORE=[
@@ -145,14 +145,14 @@ const CORE=[
   "./dream-board-v1.js?v=dream-collage-2",
   "./dream-board-v1.css?v=dream-collage-1",
   "./assets/vision-fonts/fredoka-bold.ttf",
-  "./dream-feature-cards-v1.css?v=13-trip-sky",
+  "./dream-feature-cards-v1.css?v=14-trip-cover-fit",
   "./assets/dream-features/punta-cana.jpg",
   "./assets/dream-features/plane.webp",
   "./assets/dream-features/car.webp",
   "./assets/dream-features/family.webp",
   "./assets/dream-features/spring.webp",
   "./assets/dream-features/orlando-fondo.jpg",
-  "./assets/dream-features/viaje-exito-cielo.png",
+  "./assets/dream-features/viaje-exito-tarjeta.png",
   "./assets/dream-features/default-paris.webp",
   "./assets/dream-features/default-flight.webp",
   "./assets/dream-features/default-santorini.webp",
@@ -160,7 +160,7 @@ const CORE=[
   "./nu-products-markets-v1.js?v=2-us-price-guide",
   "./nu-products-v1.js?v=13-us-price-guide",
   "./nu-products-v1.css?v=8",
-  "./nu-editorial-v15.js?v=79-trip-sky",
+  "./nu-editorial-v15.js?v=80-trip-cover-fit",
   "./routine-content.js?v=103a-unified-app-store",
   "./routine-content-collagen-8-30.js?v=63-collagen-30",
   "./routine-products-v92.js?v=routine-replay-1",
